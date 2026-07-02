@@ -1,0 +1,35 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { toProjectInvitationReadModel } from '../project-invitation.mapper';
+import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
+import type { ListProjectInvitationsQuery } from '../types/list-project-invitations.query';
+import type { ProjectInvitationReadModel } from '../types/project-invitation-read-model.interface';
+import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
+
+/** Lists project invitations through the same membership-read permission used by member lists. */
+@Injectable()
+export class ListProjectInvitationsUseCase implements UseCase<
+	ListProjectInvitationsQuery,
+	readonly ProjectInvitationReadModel[]
+> {
+	constructor(
+		@Inject(PROJECT_INVITATION_REPOSITORY)
+		private readonly invitations: ProjectInvitationRepository,
+		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+	) {}
+
+	async execute(
+		query: ListProjectInvitationsQuery,
+	): Promise<readonly ProjectInvitationReadModel[]> {
+		await this.authorizeProjectAction.execute({
+			projectId: query.projectId,
+			actorUserId: query.actorUserId,
+			permission: 'project.invitations.read',
+		});
+
+		const invitations = await this.invitations.listByProject(query.projectId);
+		return invitations.map(toProjectInvitationReadModel);
+	}
+}

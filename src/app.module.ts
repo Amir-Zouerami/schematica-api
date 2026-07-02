@@ -1,119 +1,84 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
-import { EventEmitterModule } from '@nestjs/event-emitter';
-import { ScheduleModule } from '@nestjs/schedule';
-import { ServerResponse } from 'http';
-import { LoggerModule } from 'nestjs-pino';
-import { AccessControlModule } from './access-control/access-control.module';
-import { AdminModule } from './admin/admin.module';
-import { ApiLintingModule } from './api-linting/api-linting.module';
-import { AuditModule } from './audit/audit.module';
-import { AuthModule } from './auth/auth.module';
-import { ChangelogModule } from './changelog/changelog.module';
-import { CleanupModule } from './cleanup/cleanup.module';
-import { FilesService } from './common/files/files.service';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { ResourceRelationsGuard } from './common/guards/resource-relations.guard';
-import { InjectUserInterceptor } from './common/interceptors/inject-user.interceptor';
-import { TransformInterceptor } from './common/interceptors/transform/transform.interceptor';
-import appConfig from './config/app.config';
-import authConfig from './config/auth.config';
-import { AllConfigTypes } from './config/config.type';
-import databaseConfig from './config/database.config';
-import encryptionConfig from './config/encryption.config';
-import fileConfig from './config/file.config';
-import oauthConfig from './config/oauth.config';
-import { EncryptionModule } from './encryption/encryption.module';
-import { LockingModule } from './locking/locking.module';
-import { MockServerModule } from './mock-server/mock-server.module';
-import { NotificationModule } from './notifications/notification.module';
-import { PrismaModule } from './prisma/prisma.module';
-import { ProfileModule } from './profile/profile.module';
-import { ProjectsModule } from './projects/projects.module';
-import { TeamsModule } from './teams/teams.module';
-import { UsersModule } from './users/users.module';
 
+import { ActivityModule } from './modules/activity/activity.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { ApiComponentsModule } from './modules/api-components/api-components.module';
+import { ApiDocsModule } from './modules/api-docs/api-docs.module';
+import { ApiDocumentsModule } from './modules/api-documents/api-documents.module';
+import { ApiEnvironmentsModule } from './modules/api-environments/api-environments.module';
+import { ApiMetadataModule } from './modules/api-metadata/api-metadata.module';
+import { ApiMockModule } from './modules/api-mock/api-mock.module';
+import { ApiOperationsModule } from './modules/api-operations/api-operations.module';
+import { ApiPathsModule } from './modules/api-paths/api-paths.module';
+import { ApiRequestsModule } from './modules/api-requests/api-requests.module';
+import { ApiResponsesModule } from './modules/api-responses/api-responses.module';
+import { ApiWebhooksModule } from './modules/api-webhooks/api-webhooks.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { AuditLogModule } from './modules/audit-log/audit-log.module';
+import { CollaborationModule } from './modules/collaboration/collaboration.module';
+import { CommentsModule } from './modules/comments/comments.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { DiagnosticsModule } from './modules/diagnostics/diagnostics.module';
+import { HealthModule } from './modules/health/health.module';
+import { ExportsModule } from './modules/exports/exports.module';
+import { ImportsModule } from './modules/imports/imports.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { OpenApiCoreModule } from './modules/openapi-core/openapi-core.module';
+import { ProjectInvitationsModule } from './modules/project-invitations/project-invitations.module';
+import { ProjectsModule } from './modules/projects/projects.module';
+import { SystemModule } from './modules/system/system.module';
+import { WorkspaceModule } from './modules/workspace/workspace.module';
+import { EnvModule } from './platform/config/env.module';
+import { DatabaseModule } from './platform/database/database.module';
+import { FrontendModule } from './platform/frontend/frontend.module';
+import { HttpModule } from './platform/http/http.module';
+import { LoggerModule } from './platform/logger/logger.module';
+import { PersistenceModule } from './platform/persistence/persistence.module';
+import { ReleaseModule } from './platform/release/release.module';
+import { StorageModule } from './platform/storage/storage.module';
+
+/**
+ * Root composition module. It wires platform adapters and feature modules without letting outer
+ * infrastructure details leak into domain/application code.
+ */
 @Module({
 	imports: [
-		ConfigModule.forRoot({
-			isGlobal: true,
-			load: [
-				databaseConfig,
-				appConfig,
-				authConfig,
-				fileConfig,
-				encryptionConfig,
-				oauthConfig,
-			],
-		}),
-
-		EventEmitterModule.forRoot(),
-
-		ScheduleModule.forRoot(),
-
-		LoggerModule.forRootAsync({
-			imports: [ConfigModule],
-			inject: [ConfigService],
-			useFactory: (configService: ConfigService<AllConfigTypes, true>) => {
-				const isProduction =
-					configService.get('app.nodeEnv', { infer: true }) === 'production';
-				const forcePrettyPrint = configService.get('app.logPrettyPrint', { infer: true });
-				const usePrettyLogs = !isProduction || forcePrettyPrint;
-
-				return {
-					pinoHttp: {
-						transport: usePrettyLogs
-							? {
-									target: 'pino-pretty',
-									options: {
-										singleLine: false,
-										colorize: true,
-									},
-								}
-							: undefined,
-						level: isProduction ? 'info' : 'debug',
-						customProps: (_req, res: ServerResponse) => {
-							return res.customProps || {};
-						},
-					},
-				};
-			},
-		}),
-
-		AccessControlModule,
-		PrismaModule,
+		EnvModule,
+		LoggerModule,
+		HttpModule,
+		DatabaseModule,
+		StorageModule,
+		PersistenceModule,
+		FrontendModule,
+		ReleaseModule,
+		HealthModule,
+		DiagnosticsModule,
 		AuthModule,
-		UsersModule,
-		TeamsModule,
-		ProjectsModule,
 		AdminModule,
-		ProfileModule,
-		AuditModule,
-		ChangelogModule,
-		CleanupModule,
-		NotificationModule,
-		ApiLintingModule,
-		LockingModule,
-		EncryptionModule,
-		MockServerModule,
-	],
-	controllers: [],
-	providers: [
-		{
-			provide: APP_INTERCEPTOR,
-			useClass: InjectUserInterceptor,
-		},
-		{
-			provide: APP_INTERCEPTOR,
-			useClass: TransformInterceptor,
-		},
-		{
-			provide: APP_FILTER,
-			useClass: AllExceptionsFilter,
-		},
-		FilesService,
-		ResourceRelationsGuard,
+		ActivityModule,
+		CollaborationModule,
+		CommentsModule,
+		DashboardModule,
+		NotificationsModule,
+		ProjectInvitationsModule,
+		ProjectsModule,
+		SystemModule,
+		WorkspaceModule,
+		ApiComponentsModule,
+		ApiDocsModule,
+		ApiDocumentsModule,
+		ApiEnvironmentsModule,
+		ApiMetadataModule,
+		ApiMockModule,
+		ApiOperationsModule,
+		ApiPathsModule,
+		ApiRequestsModule,
+		ApiResponsesModule,
+		ApiWebhooksModule,
+		AuditLogModule,
+		OpenApiCoreModule,
+		ImportsModule,
+		ExportsModule,
 	],
 })
 export class AppModule {}

@@ -1,0 +1,50 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_NOTIFICATION_REPOSITORY } from '../tokens/notifications.tokens';
+import type { MarkProjectNotificationReadCommand } from '../types/mark-project-notification-read.command';
+import type { ProjectNotificationResult } from '../types/project-notification.result';
+import type { ProjectNotificationRepository } from '../types/project-notification-repository.interface';
+
+/** Updates only the caller's notification read state, preserving notification ownership isolation. */
+@Injectable()
+export class MarkProjectNotificationReadUseCase implements UseCase<
+	MarkProjectNotificationReadCommand,
+	ProjectNotificationResult
+> {
+	constructor(
+		private readonly authorize: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_NOTIFICATION_REPOSITORY)
+		private readonly notifications: ProjectNotificationRepository,
+		@Inject(CLOCK)
+		private readonly clock: Clock,
+	) {}
+
+	async execute(command: MarkProjectNotificationReadCommand): Promise<ProjectNotificationResult> {
+		await this.authorize.execute({
+			projectId: command.projectId,
+			actorUserId: command.actor.userId,
+			permission: 'notification.read',
+		});
+
+		const notification = await this.notifications.findById(command.notificationId);
+		if (
+			notification === null ||
+			notification.projectId !== command.projectId ||
+			notification.recipientUserId !== command.actor.userId
+		) {
+			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project notification was not found.');
+		}
+
+		const nextNotification = command.read
+			? notification.markRead(this.clock.now())
+			: notification.markUnread(this.clock.now());
+		await this.notifications.save(nextNotification);
+
+		return { notification: nextNotification.toState() };
+	}
+}

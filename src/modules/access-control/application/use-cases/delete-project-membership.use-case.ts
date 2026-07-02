@@ -1,0 +1,56 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+import type { DeleteProjectMembershipCommand } from '../types/delete-project-membership.command';
+import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
+import { AuthorizeProjectActionUseCase } from './authorize-project-action.use-case';
+
+/**
+ * Removes a direct project membership while preserving the mandatory owner invariant. This endpoint
+ * intentionally deletes only direct memberships; team-based access can be layered later.
+ */
+@Injectable()
+export class DeleteProjectMembershipUseCase implements UseCase<
+	DeleteProjectMembershipCommand,
+	void
+> {
+	constructor(
+		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
+		private readonly memberships: ProjectMembershipRepository,
+		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+	) {}
+
+	async execute(command: DeleteProjectMembershipCommand): Promise<void> {
+		await this.authorizeProjectAction.execute({
+			projectId: command.projectId,
+			actorUserId: command.actorUserId,
+			permission: 'project.members.manage',
+		});
+
+		const existing = await this.memberships.findByProjectAndUser(
+			command.projectId,
+			command.targetUserId,
+		);
+		if (existing === null) {
+			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project membership was not found.');
+		}
+
+		if (existing.role === 'owner') {
+			const projectMemberships = await this.memberships.listByProjectId(command.projectId);
+			const otherOwnerExists = projectMemberships.some(
+				(membership) =>
+					membership.userId !== command.targetUserId && membership.role === 'owner',
+			);
+			if (!otherOwnerExists) {
+				throw new ApplicationError(
+					'RESOURCE_CONFLICT',
+					'A project must keep at least one owner.',
+				);
+			}
+		}
+
+		await this.memberships.deleteByProjectAndUser(command.projectId, command.targetUserId);
+	}
+}

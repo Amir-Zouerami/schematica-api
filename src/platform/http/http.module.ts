@@ -1,0 +1,35 @@
+import { MiddlewareConsumer, Module, RequestMethod, type NestModule } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
+
+import { PlatformAuthModule } from '../auth/platform-auth.module';
+import { EnvModule } from '../config/env.module';
+import { LoggerModule } from '../logger/logger.module';
+import { AllExceptionsFilter } from './all-exceptions.filter';
+import { ApiContractHeadersMiddleware } from './api-contract-headers.middleware';
+import { RequestContextMiddleware } from './request-context.middleware';
+import { RequestContextService } from './request-context.service';
+
+/**
+ * Platform HTTP module. It owns request correlation and exception translation so controllers stay
+ * thin and inner layers remain independent from Nest/Express transport details.
+ */
+@Module({
+	imports: [EnvModule, LoggerModule, PlatformAuthModule],
+	providers: [
+		RequestContextService,
+		ApiContractHeadersMiddleware,
+		RequestContextMiddleware,
+		{
+			provide: APP_FILTER,
+			useClass: AllExceptionsFilter,
+		},
+	],
+	exports: [RequestContextService],
+})
+export class HttpModule implements NestModule {
+	configure(consumer: MiddlewareConsumer): void {
+		consumer
+			.apply(ApiContractHeadersMiddleware, RequestContextMiddleware)
+			.forRoutes({ path: '*path', method: RequestMethod.ALL });
+	}
+}

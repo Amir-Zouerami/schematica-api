@@ -1,0 +1,50 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { toProjectReadModel } from '../project.mapper';
+import type { ProjectReadModel } from '../types/project-read-model.interface';
+import { PROJECT_REPOSITORY } from '../types/project-repository.token';
+import type { ProjectRepository } from '../types/project-repository.interface';
+import type { UpdateProjectCommand } from '../types/update-project.command';
+
+/**
+ * Updates project metadata after a membership authorization check. Undefined fields stay unchanged;
+ * null description explicitly clears the description.
+ */
+@Injectable()
+export class UpdateProjectUseCase implements UseCase<UpdateProjectCommand, ProjectReadModel> {
+	constructor(
+		@Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
+		@Inject(CLOCK) private readonly clock: Clock,
+		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+	) {}
+
+	async execute(command: UpdateProjectCommand): Promise<ProjectReadModel> {
+		const project = await this.projectRepository.findById(command.projectId);
+		if (project === null) {
+			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
+		}
+
+		await this.authorizeProjectAction.execute({
+			projectId: command.projectId,
+			actorUserId: command.actorUserId,
+			permission: 'project.update',
+		});
+
+		project.update(
+			{
+				...(command.name === undefined ? {} : { name: command.name }),
+				...(command.description === undefined ? {} : { description: command.description }),
+				...(command.validation === undefined ? {} : { validation: command.validation }),
+			},
+			this.clock.now(),
+		);
+		await this.projectRepository.save(project);
+
+		return toProjectReadModel(project);
+	}
+}

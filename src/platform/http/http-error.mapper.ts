@@ -1,0 +1,90 @@
+import { HttpException, HttpStatus } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { DomainError } from '@/shared/domain/domain-error';
+
+export interface MappedHttpError {
+	readonly statusCode: number;
+	readonly errorCode: string;
+	readonly message: string;
+	readonly details?: unknown;
+}
+
+const applicationStatusByCode: Record<string, number> = {
+	VALIDATION_FAILED: HttpStatus.BAD_REQUEST,
+	RESOURCE_NOT_FOUND: HttpStatus.NOT_FOUND,
+	RESOURCE_CONFLICT: HttpStatus.CONFLICT,
+	PRECONDITION_REQUIRED: 428,
+	PRECONDITION_FAILED: HttpStatus.PRECONDITION_FAILED,
+	UNAUTHORIZED: HttpStatus.UNAUTHORIZED,
+	FORBIDDEN: HttpStatus.FORBIDDEN,
+	UNPROCESSABLE_OPERATION: HttpStatus.UNPROCESSABLE_ENTITY,
+	INTERNAL_APPLICATION_ERROR: HttpStatus.INTERNAL_SERVER_ERROR,
+};
+
+const domainStatusByCode: Record<string, number> = {
+	DOMAIN_RULE_VIOLATION: HttpStatus.UNPROCESSABLE_ENTITY,
+	ENTITY_NOT_FOUND: HttpStatus.NOT_FOUND,
+	ENTITY_ALREADY_EXISTS: HttpStatus.CONFLICT,
+	CONCURRENCY_CONFLICT: HttpStatus.CONFLICT,
+};
+
+/**
+ * Converts inner-layer errors into an HTTP-neutral intermediate shape. The exception filter owns the
+ * final Express response, while this mapper keeps translation rules testable without HTTP plumbing.
+ */
+export function mapExceptionToHttpError(exception: unknown): MappedHttpError {
+	if (exception instanceof ApplicationError) {
+		return {
+			statusCode: applicationStatusByCode[exception.code] ?? HttpStatus.INTERNAL_SERVER_ERROR,
+			errorCode: exception.code,
+			message: exception.message,
+			details: exception.details,
+		};
+	}
+
+	if (exception instanceof DomainError) {
+		return {
+			statusCode: domainStatusByCode[exception.code] ?? HttpStatus.UNPROCESSABLE_ENTITY,
+			errorCode: exception.code,
+			message: exception.message,
+			details: exception.details,
+		};
+	}
+
+	if (exception instanceof HttpException) {
+		const response = exception.getResponse();
+		const responseObject =
+			typeof response === 'object' && response !== null
+				? (response as Record<string, unknown>)
+				: undefined;
+
+		return {
+			statusCode: exception.getStatus(),
+			errorCode:
+				typeof responseObject?.errorCode === 'string'
+					? responseObject.errorCode
+					: 'HTTP_EXCEPTION',
+			message: extractHttpExceptionMessage(response, exception.message),
+			details: responseObject?.message,
+		};
+	}
+
+	return {
+		statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+		errorCode: 'INTERNAL_SERVER_ERROR',
+		message: 'An unexpected internal error occurred.',
+	};
+}
+
+function extractHttpExceptionMessage(response: string | object, fallback: string): string {
+	if (typeof response === 'string') return response;
+	if (typeof response !== 'object' || response === null) return fallback;
+
+	const responseObject = response as Record<string, unknown>;
+	if (typeof responseObject.error === 'string') return responseObject.error;
+	if (typeof responseObject.message === 'string') return responseObject.message;
+	if (Array.isArray(responseObject.message)) return responseObject.message.join('; ');
+
+	return fallback;
+}

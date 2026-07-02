@@ -1,0 +1,133 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import type { AuditAction } from '@/modules/audit-log/domain/types/audit-action.type';
+import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import type { ApiResponseObjectKind } from '@/modules/api-responses/domain/types/api-response-object-kind.type';
+import { OpenApiResponseEditor } from '@/modules/api-responses/domain/openapi-response-editor.service';
+import { toAuditActor } from '../support/audit-actor.mapper';
+import type {
+	UpsertApiResponseObjectCommand,
+	UpsertApiResponseObjectResult,
+} from '../types/api-response-object-command.types';
+
+/** Creates or replaces one response header or link object without touching sibling objects. */
+@Injectable()
+export class UpsertApiResponseObjectUseCase implements UseCase<
+	UpsertApiResponseObjectCommand,
+	UpsertApiResponseObjectResult
+> {
+	constructor(
+		@Inject(PROJECT_REPOSITORY)
+		private readonly projects: ProjectRepository,
+		@Inject(API_DOCUMENT_REPOSITORY)
+		private readonly documents: ApiDocumentRepository,
+		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		private readonly responseEditor: OpenApiResponseEditor,
+		private readonly parseOpenApiDocument: ParseOpenApiDocumentUseCase,
+		@Inject(CLOCK)
+		private readonly clock: Clock,
+		private readonly recordAuditEvent: RecordAuditEventUseCase,
+	) {}
+
+	async execute(command: UpsertApiResponseObjectCommand): Promise<UpsertApiResponseObjectResult> {
+		const project = await this.projects.findById(command.projectId);
+		if (project === null)
+			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
+
+		await this.authorizeProjectAction.execute({
+			projectId: command.projectId,
+			actorUserId: command.actor.userId,
+			permission: 'api_document.update',
+		});
+
+		const currentDocument = await this.documents.findCurrentByProjectId(command.projectId);
+		if (currentDocument === null) {
+			throw new ApplicationError(
+				'RESOURCE_NOT_FOUND',
+				'Project does not have an imported API document.',
+			);
+		}
+		if (currentDocument.revision !== command.expectedRevision) {
+			throw new ApplicationError(
+				'PRECONDITION_FAILED',
+				'Active API document revision does not match If-Match.',
+				{
+					details: {
+						expectedRevision: command.expectedRevision,
+						currentRevision: currentDocument.revision,
+					},
+				},
+			);
+		}
+
+		const nextDocumentJson = this.responseEditor.upsertResponseObject(
+			currentDocument.document.document,
+			command.path,
+			command.method,
+			command.statusCode,
+			command,
+		);
+		const parsed = await this.parseOpenApiDocument.execute({
+			sourceFormat: 'json',
+			content: JSON.stringify(nextDocumentJson),
+		});
+		const nextRevision = currentDocument.revision + 1;
+		await this.documents.saveCurrentDocument({
+			projectId: command.projectId,
+			sourceImportJobId: currentDocument.sourceImportJobId,
+			document: parsed.document,
+			revision: nextRevision,
+			importedAt: currentDocument.importedAt,
+			updatedAt: this.clock.now(),
+		});
+		await this.recordAuditEvent.execute({
+			projectId: command.projectId,
+			action: toUpsertAuditAction(command.kind),
+			actor: toAuditActor(command.actor),
+			subject: { type: 'api_response' },
+			summary: `Saved response ${singularKindLabel(command.kind)} ${command.name} for ${command.statusCode} ${command.method.toUpperCase()} ${command.path}.`,
+			metadata: {
+				path: command.path,
+				method: command.method,
+				statusCode: command.statusCode,
+				kind: command.kind,
+				name: command.name,
+				revision: nextRevision,
+			},
+		});
+
+		const object = this.responseEditor.getResponseObject(
+			parsed.document.document,
+			command.path,
+			command.method,
+			command.statusCode,
+			command.kind,
+			command.name,
+		);
+		if (object === null) {
+			throw new ApplicationError(
+				'UNPROCESSABLE_OPERATION',
+				'Saved response header or link object could not be read back.',
+			);
+		}
+		return { object, revision: nextRevision };
+	}
+}
+
+function toUpsertAuditAction(kind: ApiResponseObjectKind): AuditAction {
+	return kind === 'headers' ? 'api_response_header.upserted' : 'api_response_link.upserted';
+}
+
+function singularKindLabel(kind: ApiResponseObjectKind): string {
+	return kind === 'headers' ? 'header' : 'link';
+}

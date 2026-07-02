@@ -1,0 +1,211 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
+import { OpenApiImportMergeService } from '@/modules/imports/domain/services/openapi-import-merge.service';
+import { IMPORT_JOB_REPOSITORY } from '../tokens/imports.tokens';
+import type { ApplyImportCommand } from '../types/apply-import.command';
+import type { ImportApplySelectionSummary } from '../types/import-apply-selection-summary.interface';
+import type { ApplyImportResult } from '../types/apply-import.result';
+import type { ImportJobRepository } from '../types/import-job-repository.interface';
+import type { ImportApplySelection } from '@/modules/imports/domain/types/import-apply-selection.interface';
+
+/**
+ * Applies a staged import to project document state. Apply supports destructive replace and
+ * conservative merge mode. In both cases the final OpenAPI JSON is reparsed through the core parser
+ * before becoming current so generated documents stay structurally safe.
+ */
+@Injectable()
+export class ApplyImportUseCase implements UseCase<ApplyImportCommand, ApplyImportResult> {
+	constructor(
+		@Inject(PROJECT_REPOSITORY)
+		private readonly projects: ProjectRepository,
+		@Inject(IMPORT_JOB_REPOSITORY)
+		private readonly importJobs: ImportJobRepository,
+		@Inject(API_DOCUMENT_REPOSITORY)
+		private readonly documents: ApiDocumentRepository,
+		@Inject(CLOCK)
+		private readonly clock: Clock,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
+		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		private readonly parseOpenApiDocument: ParseOpenApiDocumentUseCase,
+		private readonly mergeService: OpenApiImportMergeService,
+		private readonly diffService: OpenApiImportDiffService,
+		private readonly recordAuditEvent: RecordAuditEventUseCase,
+	) {}
+
+	async execute(command: ApplyImportCommand): Promise<ApplyImportResult> {
+		const project = await this.projects.findById(command.projectId);
+
+		if (project === null) {
+			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
+		}
+
+		await this.authorizeProjectAction.execute({
+			projectId: command.projectId,
+			actorUserId: command.actor.userId,
+			permission: 'import.apply',
+		});
+
+		const importJob = await this.importJobs.findById(command.importJobId);
+
+		if (importJob === null || importJob.projectId !== command.projectId) {
+			throw new ApplicationError(
+				'RESOURCE_NOT_FOUND',
+				'Import job was not found for this project.',
+			);
+		}
+
+		if (importJob.status === 'applied') {
+			throw new ApplicationError('RESOURCE_CONFLICT', 'Import job has already been applied.');
+		}
+
+		const currentDocument = await this.documents.findCurrentByProjectId(command.projectId);
+		if (command.selection !== undefined) {
+			if (command.mode !== 'merge') {
+				throw new ApplicationError(
+					'VALIDATION_FAILED',
+					'Selected import apply is only supported in merge mode.',
+				);
+			}
+
+			if (command.deleteMissing) {
+				throw new ApplicationError(
+					'VALIDATION_FAILED',
+					'Selected import apply cannot delete missing OpenAPI keys.',
+				);
+			}
+
+			if (currentDocument === null) {
+				throw new ApplicationError(
+					'VALIDATION_FAILED',
+					'Selected import apply requires an existing API document.',
+				);
+			}
+		}
+		if (currentDocument === null && command.expectedRevision !== 0) {
+			throw new ApplicationError(
+				'PRECONDITION_FAILED',
+				'Active API document is absent; use revision 0 when applying the first import.',
+				{
+					details: {
+						expectedRevision: command.expectedRevision,
+						currentRevision: null,
+					},
+				},
+			);
+		}
+
+		if (currentDocument !== null && currentDocument.revision !== command.expectedRevision) {
+			throw new ApplicationError(
+				'PRECONDITION_FAILED',
+				'Active API document revision does not match If-Match.',
+				{
+					details: {
+						expectedRevision: command.expectedRevision,
+						currentRevision: currentDocument.revision,
+					},
+				},
+			);
+		}
+
+		const diff = this.diffService.diff(
+			currentDocument?.document ?? null,
+			importJob.document,
+			currentDocument?.revision ?? null,
+		);
+		const nextDocumentJson = this.mergeService.buildNextDocument(
+			command.selection === undefined
+				? {
+						current: currentDocument?.document ?? null,
+						incoming: importJob.document,
+						mode: command.mode,
+						deleteMissing: command.deleteMissing,
+					}
+				: {
+						current: currentDocument?.document ?? null,
+						incoming: importJob.document,
+						mode: command.mode,
+						deleteMissing: command.deleteMissing,
+						selection: command.selection,
+					},
+		);
+		const parsed = await this.parseOpenApiDocument.execute({
+			content: JSON.stringify(nextDocumentJson),
+			sourceFormat: 'json',
+			lintPolicy: project.validation.lintPolicy,
+		});
+		const importedAt = this.clock.now();
+		const nextRevision = currentDocument === null ? 1 : currentDocument.revision + 1;
+		const appliedJob = importJob.markApplied(importedAt);
+
+		await this.transactions.withTransaction(
+			async () => {
+				await this.documents.saveCurrentDocument({
+					projectId: command.projectId,
+					sourceImportJobId: importJob.id,
+					document: parsed.document,
+					revision: nextRevision,
+					importedAt,
+					updatedAt: importedAt,
+				});
+				await this.importJobs.save(appliedJob);
+				await this.recordAuditEvent.execute({
+					projectId: command.projectId,
+					action: 'project.import_applied',
+					subject: { type: 'import_job', id: importJob.id },
+					summary: `Applied ${importJob.sourceFormat} import to project with ${command.mode} mode.`,
+					metadata: {
+						sourceFormat: importJob.sourceFormat,
+						mode: command.mode,
+						deleteMissing: command.deleteMissing,
+						selectedImport: command.selection !== undefined,
+						revision: nextRevision,
+						warningCount: importJob.warnings.length,
+						diffSummary: diff.summary,
+					},
+				});
+			},
+			{ label: 'import.apply' },
+		);
+
+		return {
+			projectId: command.projectId,
+			importJobId: importJob.id,
+			importedAt: importedAt.toISOString(),
+			mode: command.mode,
+			deleteMissing: command.deleteMissing,
+			selection: summarizeSelection(command.selection),
+			revision: nextRevision,
+			document: parsed.document,
+			diff,
+		};
+	}
+}
+
+function summarizeSelection(
+	selection: ImportApplySelection | undefined,
+): ImportApplySelectionSummary {
+	return {
+		selected: selection !== undefined,
+		includeMetadata: selection?.includeMetadata === true,
+		pathCount: selection?.paths?.length ?? 0,
+		operationCount: selection?.operations?.length ?? 0,
+		schemaCount: selection?.schemas?.length ?? 0,
+		componentCount: selection?.components?.length ?? 0,
+		webhookCount: selection?.webhooks?.length ?? 0,
+	};
+}

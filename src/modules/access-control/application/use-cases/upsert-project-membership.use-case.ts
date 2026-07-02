@@ -1,0 +1,79 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { toProjectMembershipReadModel } from '../project-membership.mapper';
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+import type { ProjectMembershipReadModel } from '../types/project-membership-read-model.interface';
+import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
+import type { UpsertProjectMembershipCommand } from '../types/upsert-project-membership.command';
+import { AuthorizeProjectActionUseCase } from './authorize-project-action.use-case';
+
+/**
+ * Grants or changes a project member role. The use-case protects the last owner invariant here so
+ * storage adapters never need to understand project ownership semantics.
+ */
+@Injectable()
+export class UpsertProjectMembershipUseCase implements UseCase<
+	UpsertProjectMembershipCommand,
+	ProjectMembershipReadModel
+> {
+	constructor(
+		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
+		private readonly memberships: ProjectMembershipRepository,
+		@Inject(CLOCK)
+		private readonly clock: Clock,
+		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+	) {}
+
+	async execute(command: UpsertProjectMembershipCommand): Promise<ProjectMembershipReadModel> {
+		await this.authorizeProjectAction.execute({
+			projectId: command.projectId,
+			actorUserId: command.actorUserId,
+			permission: 'project.members.manage',
+		});
+
+		const existing = await this.memberships.findByProjectAndUser(
+			command.projectId,
+			command.targetUserId,
+		);
+		if (existing !== null) {
+			if (existing.role === 'owner' && command.role !== 'owner') {
+				await this.assertAnotherOwnerExists(command.projectId, command.targetUserId);
+			}
+
+			const changed = existing.changeRole(command.role, this.clock.now());
+			await this.memberships.save(changed);
+			return toProjectMembershipReadModel(changed);
+		}
+
+		const membership = ProjectMembership.create({
+			projectId: command.projectId,
+			userId: command.targetUserId,
+			role: command.role,
+			createdAt: this.clock.now(),
+		});
+
+		await this.memberships.save(membership);
+		return toProjectMembershipReadModel(membership);
+	}
+
+	private async assertAnotherOwnerExists(
+		projectId: UpsertProjectMembershipCommand['projectId'],
+		userId: UpsertProjectMembershipCommand['targetUserId'],
+	): Promise<void> {
+		const memberships = await this.memberships.listByProjectId(projectId);
+		const otherOwnerExists = memberships.some(
+			(membership) => membership.userId !== userId && membership.role === 'owner',
+		);
+		if (!otherOwnerExists) {
+			throw new ApplicationError(
+				'RESOURCE_CONFLICT',
+				'A project must keep at least one owner.',
+			);
+		}
+	}
+}

@@ -1,0 +1,115 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { createEntityId } from '@/shared/domain/entity-id';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { CollaborationLock } from '@/modules/collaboration/domain/collaboration-lock.entity';
+import { toAuditActorState } from '../support/audit-actor.mapper';
+import { toCollaborationActorState } from '../support/collaboration-actor.mapper';
+import { COLLABORATION_POLICY, COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
+import type { CollaborationPolicy } from '../types/collaboration-policy.interface';
+import type { CollaborationRepository } from '../types/collaboration-repository.interface';
+import type { AcquireCollaborationLockCommand } from '../types/collaboration-commands';
+import type { CollaborationLockResult } from '../types/collaboration-results';
+
+/** Acquires an exclusive short-lived edit lock for one project resource. */
+@Injectable()
+export class AcquireCollaborationLockUseCase implements UseCase<
+	AcquireCollaborationLockCommand,
+	CollaborationLockResult
+> {
+	constructor(
+		private readonly authorize: AuthorizeProjectActionUseCase,
+		@Inject(COLLABORATION_REPOSITORY)
+		private readonly collaboration: CollaborationRepository,
+		@Inject(COLLABORATION_POLICY)
+		private readonly policy: CollaborationPolicy,
+		@Inject(CLOCK)
+		private readonly clock: Clock,
+		private readonly audit: RecordAuditEventUseCase,
+	) {}
+
+	async execute(command: AcquireCollaborationLockCommand): Promise<CollaborationLockResult> {
+		await this.authorize.execute({
+			projectId: command.projectId,
+			actorUserId: command.actor.userId,
+			permission: 'api_document.update',
+		});
+
+		const now = this.clock.now();
+		await this.collaboration.deleteExpired(now);
+		const existing = await this.collaboration.findLockByResourceKey(
+			command.projectId,
+			command.resource.key,
+		);
+		const expiresAt = new Date(now.getTime() + this.policy.lockTtlSeconds * 1000);
+
+		if (existing !== null && !existing.isOwnedBy(command.actor.userId)) {
+			throw new ApplicationError(
+				'RESOURCE_CONFLICT',
+				'This resource is currently locked by another editor.',
+				{
+					details: {
+						lock: toConflictLockDetails(existing.toState()),
+					},
+				},
+			);
+		}
+
+		const lock =
+			existing ??
+			CollaborationLock.create({
+				id: createEntityId(),
+				projectId: command.projectId,
+				resource: command.resource,
+				owner: toCollaborationActorState(command.actor),
+				reason: command.reason ?? null,
+				clientId: command.clientId ?? null,
+				now,
+				expiresAt,
+			});
+
+		if (existing !== null) {
+			lock.renew({
+				now,
+				expiresAt,
+				reason: command.reason ?? null,
+				clientId: command.clientId ?? null,
+			});
+		}
+
+		await this.collaboration.saveLock(lock);
+
+		if (existing === null) {
+			await this.audit.execute({
+				projectId: command.projectId,
+				action: 'collaboration.lock_acquired',
+				actor: toAuditActorState(command.actor),
+				subject: { type: 'collaboration_lock', id: lock.id },
+				summary: 'A collaboration edit lock was acquired.',
+				metadata: {
+					resourceKind: command.resource.kind,
+					resourceKey: command.resource.key,
+				},
+			});
+		}
+
+		return { lock: lock.toState() };
+	}
+}
+
+function toConflictLockDetails(
+	lock: ReturnType<CollaborationLock['toState']>,
+): Record<string, unknown> {
+	return {
+		id: lock.id,
+		ownerUserId: lock.owner.userId,
+		ownerDisplayName: lock.owner.displayName,
+		expiresAt: lock.expiresAt.toISOString(),
+		resource: lock.resource,
+	};
+}

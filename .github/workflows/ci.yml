@@ -1,190 +1,32 @@
-name: Continuous Integration
+name: Backend CI
 
 on:
     push:
         branches: [main]
-        paths-ignore:
-            # 📝 Documentation
-            - "README.md"
-            - "LICENSE"
-            - "CHANGELOG.md"
-            - "CONTRIBUTING.md"
-            - "docs/**"
-            # 🧰 Project config & editor settings (safe to skip for CI)
-            - ".vscode/**"
-            - ".idea/**"
-            - ".editorconfig"
-            # 🧾 Non-source files
-            - "*.md"
-            - "*.txt"
-            # ⚙️ GitHub & meta files
-            - ".gitignore"
-            - ".gitattributes"
-            # 🎨 Assets and static files
-            - "assets/**"
-            - "public/**"
-            - "static/**"
-
     pull_request:
         branches: [main]
-        paths-ignore:
-            # 📝 Documentation
-            - "README.md"
-            - "LICENSE"
-            - "CHANGELOG.md"
-            - "CONTRIBUTING.md"
-            - "docs/**"
-            # 🧰 Project config & editor settings (safe to skip for CI)
-            - ".vscode/**"
-            - ".idea/**"
-            - ".editorconfig"
-            # 🧾 Non-source files
-            - "*.md"
-            - "*.txt"
-            # ⚙️ GitHub & meta files
-            - ".gitignore"
-            - ".gitattributes"
-            # 🎨 Assets and static files
-            - "assets/**"
-            - "public/**"
-            - "static/**"
 
 jobs:
-    lint-and-format:
-        name: Lint & Format
+    check:
         runs-on: ubuntu-latest
-
         steps:
-            - name: Checkout repository
-              uses: actions/checkout@v5
-
-            - name: Setup Bun
-              uses: oven-sh/setup-bun@v2
+            - uses: actions/checkout@v5
+            - uses: oven-sh/setup-bun@v2
               with:
                   bun-version: latest
-
-            - name: Cache Bun dependencies
-              uses: actions/cache@v4
-              with:
-                  path: ~/.bun/install/cache
-                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lockb') }}
-                  restore-keys: |
-                      bun-${{ runner.os }}-
-
-            - name: Install dependencies
-              run: bun install --frozen-lockfile
-
-            - name: Run linter
-              run: bun run lint
-
-            - name: Check formatting
-              run: bun x prettier --check "src/**/*.ts" "test/**/*.ts"
-
-    test:
-        name: Run Tests
-        runs-on: ubuntu-latest
-        needs: lint-and-format
-
-        env:
-            NODE_ENV: "test"
-            PORT: 3001
-            DATABASE_URL: "file:./ci-test.db"
-
-            # --- Secrets ---
-            JWT_SECRET: ${{ secrets.JWT_SECRET }}
-            JWT_EXPIRATION_TIME: "5m"
-
-            # --- App Config ---
-            APP_TITLE: "Schematica CI"
-            APP_DESCRIPTION: "API Docs"
-            APP_VERSION: "2.0"
-            APP_TAG: "Schematica"
-            APP_SERVER_URL: "http://localhost:3001"
-            APP_GLOBAL_PREFIX: "api"
-            APP_DOCS_PATH: "docs"
-            CORS_ORIGIN: "*"
-            UPLOAD_DESTINATION: "./public/uploads"
-            WEBSOCKET_PATH: "/socket.io"
-            LOCK_DURATION_MS: 180000
-            LOCK_CLEANUP_INTERVAL_MS: 60000
-
-            # --- Encryption ---
-            ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
-            ENCRYPTION_ALGORITHM: aes-256-gcm
-            ENCRYPTION_IV_LENGTH: 16
-            ENCRYPTION_AUTH_TAG_LENGTH: 16
-
-            # --- OAuth ---
-            GITLAB_BASE_URL: "https://gitlab.com"
-            GITLAB_CLIENT_ID: "test"
-            GITLAB_CLIENT_SECRET: "test"
-            GITLAB_CALLBACK_URL: "http://localhost:3000/api/v2/auth/gitlab/callback"
-            OAUTH_REDIRECT_SUCCESS_URL: http://localhost:3000/auth/callback
-            SESSION_SECRET: "65383459b68b5261088fa31fb7906c1489dce3709e10cc078be8e4edc3dd5d25"
-            SESSION_SALT: "5b986603ae79d9e8"
-
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v5
-
-            - name: Setup Bun
-              uses: oven-sh/setup-bun@v2
-              with:
-                  bun-version: latest
-
-            - name: Cache Bun dependencies
-              uses: actions/cache@v4
-              with:
-                  path: ~/.bun/install/cache
-                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lockb') }}
-                  restore-keys: |
-                      bun-${{ runner.os }}-
-
-            - name: Install dependencies
-              run: bun install --frozen-lockfile
-
-            - name: Run tests
-              id: run-tests
-              run: bun run test -- --runInBand --coverage
-
-            - name: Upload coverage artifact (on failure)
-              if: failure()
-              uses: actions/upload-artifact@v4
-              with:
-                  name: failed-test-coverage
-                  path: coverage
-
-    build:
-        name: Build Project
-        runs-on: ubuntu-latest
-        needs: test
-
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v5
-
-            - name: Setup Bun
-              uses: oven-sh/setup-bun@v2
-              with:
-                  bun-version: latest
-
-            - name: Cache Bun dependencies
-              uses: actions/cache@v4
-              with:
-                  path: ~/.bun/install/cache
-                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lockb') }}
-                  restore-keys: |
-                      bun-${{ runner.os }}-
-
-            - name: Install dependencies
-              run: bun install --frozen-lockfile
-
-            - name: Build the project
-              run: bun run build
-
-            - name: Upload build artifact
-              if: success()
-              uses: actions/upload-artifact@v4
-              with:
-                  name: build-dist
-                  path: dist
+            - run: bun install
+            - run: bun run check
+            - run: bun run build
+            - run: bun run database:check
+            - run: node dist/main.js production-check
+              env:
+                  NODE_ENV: production
+                  APP_PUBLIC_URL: https://schematica-ci.example.test
+                  AUTH_MODE: local
+                  AUTH_ALLOW_DEVELOPMENT_HEADERS: false
+                  CORS_ORIGIN: https://schematica-ci.example.test
+                  API_DOCS_ENABLED: false
+                  LOG_PRETTY: false
+                  RELEASE_COMMIT_SHA: ci
+                  RELEASE_BUILD_TIME: 1970-01-01T00:00:00.000Z
+            - run: bun run smoke:api:built

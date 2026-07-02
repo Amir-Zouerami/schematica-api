@@ -1,0 +1,40 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { CommentResource } from '@/modules/comments/domain/comment-resource';
+import { COMMENT_THREAD_REPOSITORY } from '../tokens/comments.tokens';
+import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
+import type { CommentThreadListResult } from '../types/comment-thread.result';
+import type { ListCommentThreadsQuery } from '../types/list-comment-threads.query';
+
+/** Reads project discussion threads, optionally narrowed to one OpenAPI/editor resource. */
+@Injectable()
+export class ListCommentThreadsUseCase implements UseCase<
+	ListCommentThreadsQuery,
+	CommentThreadListResult
+> {
+	constructor(
+		private readonly authorize: AuthorizeProjectActionUseCase,
+		@Inject(COMMENT_THREAD_REPOSITORY)
+		private readonly threads: CommentThreadRepository,
+	) {}
+
+	async execute(query: ListCommentThreadsQuery): Promise<CommentThreadListResult> {
+		await this.authorize.execute({
+			projectId: query.projectId,
+			actorUserId: query.actor.userId,
+			permission: 'comment.read',
+		});
+
+		const resourceKey =
+			query.resource === undefined ? undefined : CommentResource.create(query.resource).key;
+		const items = await this.threads.listByProject({
+			projectId: query.projectId,
+			includeResolved: query.includeResolved,
+			...(resourceKey === undefined ? {} : { resourceKey }),
+		});
+
+		return { items: items.map((thread) => thread.toState()) };
+	}
+}

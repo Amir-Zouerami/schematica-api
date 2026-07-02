@@ -1,0 +1,105 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { OpenApiComponentSchemaEditor } from '@/modules/api-components/domain/openapi-component-schema-editor.service';
+import { toAuditActor } from '../support/audit-actor.mapper';
+import type { UpsertApiComponentSchemaCommand } from '../types/upsert-api-component-schema.command';
+import type { UpsertApiComponentSchemaResult } from '../types/upsert-api-component-schema.result';
+
+/** Creates or replaces one reusable component schema at the next active-document revision. */
+@Injectable()
+export class UpsertApiComponentSchemaUseCase implements UseCase<
+	UpsertApiComponentSchemaCommand,
+	UpsertApiComponentSchemaResult
+> {
+	constructor(
+		@Inject(PROJECT_REPOSITORY)
+		private readonly projects: ProjectRepository,
+		@Inject(API_DOCUMENT_REPOSITORY)
+		private readonly documents: ApiDocumentRepository,
+		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		private readonly schemaEditor: OpenApiComponentSchemaEditor,
+		private readonly parseOpenApiDocument: ParseOpenApiDocumentUseCase,
+		@Inject(CLOCK)
+		private readonly clock: Clock,
+		private readonly recordAuditEvent: RecordAuditEventUseCase,
+	) {}
+
+	async execute(
+		command: UpsertApiComponentSchemaCommand,
+	): Promise<UpsertApiComponentSchemaResult> {
+		const project = await this.projects.findById(command.projectId);
+		if (project === null)
+			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
+
+		await this.authorizeProjectAction.execute({
+			projectId: command.projectId,
+			actorUserId: command.actor.userId,
+			permission: 'api_document.update',
+		});
+
+		const currentDocument = await this.documents.findCurrentByProjectId(command.projectId);
+		if (currentDocument === null) {
+			throw new ApplicationError(
+				'RESOURCE_NOT_FOUND',
+				'Project does not have an imported API document.',
+			);
+		}
+		if (currentDocument.revision !== command.expectedRevision) {
+			throw new ApplicationError(
+				'PRECONDITION_FAILED',
+				'Active API document revision does not match If-Match.',
+				{
+					details: {
+						expectedRevision: command.expectedRevision,
+						currentRevision: currentDocument.revision,
+					},
+				},
+			);
+		}
+
+		const nextDocumentJson = this.schemaEditor.upsertSchema(
+			currentDocument.document.document,
+			command,
+		);
+		const parsed = await this.parseOpenApiDocument.execute({
+			sourceFormat: 'json',
+			content: JSON.stringify(nextDocumentJson),
+		});
+		const nextRevision = currentDocument.revision + 1;
+		await this.documents.saveCurrentDocument({
+			projectId: command.projectId,
+			sourceImportJobId: currentDocument.sourceImportJobId,
+			document: parsed.document,
+			revision: nextRevision,
+			importedAt: currentDocument.importedAt,
+			updatedAt: this.clock.now(),
+		});
+		await this.recordAuditEvent.execute({
+			projectId: command.projectId,
+			action: 'api_component_schema.upserted',
+			actor: toAuditActor(command.actor),
+			subject: { type: 'api_component_schema' },
+			summary: `Upserted component schema ${command.name}.`,
+			metadata: { name: command.name, revision: nextRevision },
+		});
+
+		const schema = this.schemaEditor.getSchema(parsed.document.document, command.name);
+		if (schema === null)
+			throw new ApplicationError(
+				'UNPROCESSABLE_OPERATION',
+				'Saved component schema could not be read back.',
+			);
+		return { schema, revision: nextRevision };
+	}
+}

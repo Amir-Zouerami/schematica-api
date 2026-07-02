@@ -1,0 +1,15 @@
+import type { PaginationInput, PaginatedResult } from '@/shared/application/types/pagination.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+import type { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
+
+/**
+ * Persistence port for audit history. Implementations must preserve append order and avoid mutating
+ * previous event payloads after they are written.
+ */
+export interface AuditEventRepository {
+	append(event: AuditEvent): Promise<void>;
+	listByProjectId(
+		projectId: EntityId,
+		input: PaginationInput,
+	): Promise<PaginatedResult<AuditEvent>>;
+}

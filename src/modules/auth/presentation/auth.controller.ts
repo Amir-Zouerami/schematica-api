@@ -1,0 +1,171 @@
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	Headers,
+	Param,
+	ParseUUIDPipe,
+	Patch,
+	Post,
+} from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+import { LocalAuthService } from '@/platform/auth/local-auth.service';
+import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { parseEntityId } from '@/shared/domain/entity-id';
+import { AuthApiTokenCreatedResponseDto } from './dto/auth-api-token-created-response.dto';
+import { AuthApiTokenListResponseDto } from './dto/auth-api-token-list-response.dto';
+import { ChangePasswordRequestDto } from './dto/change-password-request.dto';
+import { ChangePasswordResponseDto } from './dto/change-password-response.dto';
+import { AuthApiTokenResponseDto } from './dto/auth-api-token-response.dto';
+import { AuthSessionListResponseDto } from './dto/auth-session-list-response.dto';
+import { AuthSessionResponseDto } from './dto/auth-session-response.dto';
+import { AuthTokenResponseDto } from './dto/auth-token-response.dto';
+import { AuthUserResponseDto } from './dto/auth-user-response.dto';
+import { CreateApiTokenRequestDto } from './dto/create-api-token-request.dto';
+import { LoginRequestDto } from './dto/login-request.dto';
+import { LogoutResponseDto } from './dto/logout-response.dto';
+import { RegisterRequestDto } from './dto/register-request.dto';
+import { UpdateCurrentUserRequestDto } from './dto/update-current-user-request.dto';
+import {
+	toAuthApiTokenCreatedResponseDto,
+	toAuthApiTokenListResponseDto,
+	toAuthApiTokenResponseDto,
+	toAuthSessionListResponseDto,
+	toAuthSessionResponseDto,
+	toAuthTokenResponseDto,
+	toAuthUserResponseDto,
+} from './mappers/auth-response.mapper';
+
+/** HTTP adapter for local self-hosted authentication. */
+@ApiTags('Auth')
+@Controller('auth')
+export class AuthController {
+	constructor(
+		private readonly auth: LocalAuthService,
+		private readonly currentActor: CurrentActorService,
+	) {}
+
+	@Post('register')
+	@ApiOperation({ summary: 'Register a local user and create a bearer session' })
+	@ApiCreatedResponse({ type: AuthTokenResponseDto })
+	async register(@Body() body: RegisterRequestDto): Promise<AuthTokenResponseDto> {
+		const result = await this.auth.register(body);
+		return toAuthTokenResponseDto(result);
+	}
+
+	@Post('login')
+	@ApiOperation({ summary: 'Create a bearer session for a local user' })
+	@ApiOkResponse({ type: AuthTokenResponseDto })
+	async login(@Body() body: LoginRequestDto): Promise<AuthTokenResponseDto> {
+		const result = await this.auth.login(body);
+		return toAuthTokenResponseDto(result);
+	}
+
+	@Post('logout')
+	@ApiOperation({ summary: 'Revoke the current bearer token when one is supplied' })
+	@ApiOkResponse({ type: LogoutResponseDto })
+	async logout(
+		@Headers('authorization') authorization: string | undefined,
+	): Promise<LogoutResponseDto> {
+		const token = readBearerToken(authorization);
+		return { revoked: token === null ? false : await this.auth.revokeBearerToken(token) };
+	}
+
+	@Get('me')
+	@ApiOperation({ summary: 'Read the current authenticated user' })
+	@ApiOkResponse({ type: AuthUserResponseDto })
+	async me(): Promise<AuthUserResponseDto> {
+		const user = await this.auth.getUser(this.currentActor.getRequiredActor());
+		return toAuthUserResponseDto(user);
+	}
+
+	@Patch('me')
+	@ApiOperation({ summary: 'Update the current authenticated user profile' })
+	@ApiOkResponse({ type: AuthUserResponseDto })
+	async updateMe(@Body() body: UpdateCurrentUserRequestDto): Promise<AuthUserResponseDto> {
+		const user = await this.auth.updateCurrentUser(this.currentActor.getRequiredActor(), body);
+		return toAuthUserResponseDto(user);
+	}
+
+	@Patch('password')
+	@ApiOperation({
+		summary: 'Change the current local-auth password and revoke bearer credentials',
+	})
+	@ApiOkResponse({ type: ChangePasswordResponseDto })
+	async changePassword(
+		@Body() body: ChangePasswordRequestDto,
+	): Promise<ChangePasswordResponseDto> {
+		const result = await this.auth.changeCurrentPassword(
+			this.currentActor.getRequiredActor(),
+			body,
+		);
+		return {
+			changed: true,
+			sessionsRevoked: result.sessionsRevoked,
+			apiTokensRevoked: result.apiTokensRevoked,
+		};
+	}
+
+	@Get('sessions')
+	@ApiOperation({ summary: 'List sessions for the current authenticated user' })
+	@ApiOkResponse({ type: AuthSessionListResponseDto })
+	async sessions(): Promise<AuthSessionListResponseDto> {
+		const sessions = await this.auth.listSessions(this.currentActor.getRequiredActor());
+		return toAuthSessionListResponseDto(sessions);
+	}
+
+	@Get('api-tokens')
+	@ApiOperation({ summary: 'List personal API tokens for the current authenticated user' })
+	@ApiOkResponse({ type: AuthApiTokenListResponseDto })
+	async apiTokens(): Promise<AuthApiTokenListResponseDto> {
+		const tokens = await this.auth.listApiTokens(this.currentActor.getRequiredActor());
+		return toAuthApiTokenListResponseDto(tokens);
+	}
+
+	@Post('api-tokens')
+	@ApiOperation({ summary: 'Create a personal API token for automation and integrations' })
+	@ApiCreatedResponse({ type: AuthApiTokenCreatedResponseDto })
+	async createApiToken(
+		@Body() body: CreateApiTokenRequestDto,
+	): Promise<AuthApiTokenCreatedResponseDto> {
+		const result = await this.auth.createApiToken(this.currentActor.getRequiredActor(), {
+			name: body.name,
+			...(body.expiresAt === undefined ? {} : { expiresAt: body.expiresAt }),
+		});
+		return toAuthApiTokenCreatedResponseDto(result);
+	}
+
+	@Delete('api-tokens/:apiTokenId')
+	@ApiOperation({ summary: 'Revoke one personal API token owned by the current user' })
+	@ApiOkResponse({ type: AuthApiTokenResponseDto })
+	async revokeApiToken(
+		@Param('apiTokenId', new ParseUUIDPipe({ version: '4' })) apiTokenId: string,
+	): Promise<AuthApiTokenResponseDto> {
+		const token = await this.auth.revokeApiToken(
+			this.currentActor.getRequiredActor(),
+			parseEntityId(apiTokenId),
+		);
+		return toAuthApiTokenResponseDto(token);
+	}
+
+	@Delete('sessions/:sessionId')
+	@ApiOperation({ summary: 'Revoke one session owned by the current user' })
+	@ApiOkResponse({ type: AuthSessionResponseDto })
+	async revokeSession(
+		@Param('sessionId', new ParseUUIDPipe({ version: '4' })) sessionId: string,
+	): Promise<AuthSessionResponseDto> {
+		const session = await this.auth.revokeSession(
+			this.currentActor.getRequiredActor(),
+			parseEntityId(sessionId),
+		);
+		return toAuthSessionResponseDto(session);
+	}
+}
+
+function readBearerToken(authorization: string | undefined): string | null {
+	if (!authorization) return null;
+	const match = /^Bearer\s+(.+)$/iu.exec(authorization.trim());
+	return match?.[1]?.trim() || null;
+}

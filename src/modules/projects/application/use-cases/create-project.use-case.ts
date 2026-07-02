@@ -1,0 +1,53 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { createEntityId } from '@/shared/domain/entity-id';
+import { GrantProjectOwnerUseCase } from '@/modules/access-control/application/use-cases/grant-project-owner.use-case';
+import { Project } from '@/modules/projects/domain/project.entity';
+import { toProjectReadModel } from '../project.mapper';
+import type { CreateProjectCommand } from '../types/create-project.command';
+import type { ProjectReadModel } from '../types/project-read-model.interface';
+import { PROJECT_REPOSITORY } from '../types/project-repository.token';
+import type { ProjectRepository } from '../types/project-repository.interface';
+
+/**
+ * Creates a project shell before any OpenAPI document exists. The creator becomes the first owner so
+ * every project-scoped use-case can immediately rely on membership-based authorization.
+ */
+@Injectable()
+export class CreateProjectUseCase implements UseCase<CreateProjectCommand, ProjectReadModel> {
+	constructor(
+		@Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
+		@Inject(CLOCK) private readonly clock: Clock,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
+		private readonly grantProjectOwner: GrantProjectOwnerUseCase,
+	) {}
+
+	async execute(command: CreateProjectCommand): Promise<ProjectReadModel> {
+		const project = Project.create({
+			id: createEntityId(),
+			name: command.name,
+			description: command.description ?? null,
+			...(command.validation === undefined ? {} : { validation: command.validation }),
+			createdAt: this.clock.now(),
+		});
+
+		await this.transactions.withTransaction(
+			async () => {
+				await this.projectRepository.save(project);
+				await this.grantProjectOwner.execute({
+					projectId: project.id,
+					ownerUserId: command.actor.userId,
+				});
+			},
+			{ label: 'project.create' },
+		);
+
+		return toProjectReadModel(project);
+	}
+}

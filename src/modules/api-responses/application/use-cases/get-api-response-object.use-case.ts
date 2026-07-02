@@ -1,0 +1,76 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { OpenApiResponseEditor } from '@/modules/api-responses/domain/openapi-response-editor.service';
+import type {
+	GetApiResponseObjectQuery,
+	GetApiResponseObjectResult,
+} from '../types/api-response-object-query.types';
+
+/** Reads one response header or link object through the project authorization boundary. */
+@Injectable()
+export class GetApiResponseObjectUseCase implements UseCase<
+	GetApiResponseObjectQuery,
+	GetApiResponseObjectResult
+> {
+	constructor(
+		@Inject(PROJECT_REPOSITORY)
+		private readonly projects: ProjectRepository,
+		@Inject(API_DOCUMENT_REPOSITORY)
+		private readonly documents: ApiDocumentRepository,
+		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		private readonly responseEditor: OpenApiResponseEditor,
+	) {}
+
+	async execute(query: GetApiResponseObjectQuery): Promise<GetApiResponseObjectResult> {
+		const project = await this.projects.findById(query.projectId);
+		if (project === null)
+			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
+
+		await this.authorizeProjectAction.execute({
+			projectId: query.projectId,
+			actorUserId: query.actor.userId,
+			permission: 'api_document.read',
+		});
+
+		const currentDocument = await this.documents.findCurrentByProjectId(query.projectId);
+		if (currentDocument === null) {
+			throw new ApplicationError(
+				'RESOURCE_NOT_FOUND',
+				'Project does not have an imported API document.',
+			);
+		}
+
+		const object = this.responseEditor.getResponseObject(
+			currentDocument.document.document,
+			query.path,
+			query.method,
+			query.statusCode,
+			query.kind,
+			query.name,
+		);
+		if (object === null) {
+			throw new ApplicationError(
+				'RESOURCE_NOT_FOUND',
+				'Response header or link object was not found.',
+				{
+					details: {
+						path: query.path,
+						method: query.method,
+						statusCode: query.statusCode,
+						kind: query.kind,
+						name: query.name,
+					},
+				},
+			);
+		}
+
+		return { object, revision: currentDocument.revision };
+	}
+}
