@@ -12,3 +12,5 @@ data
 public/assets
 public/uploads
 public/*.wasm
+.env.prod
+*-source-dump.md
