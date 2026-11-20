@@ -1,15 +1,14 @@
-# Schematica API v3 Rewrite Foundation
+# Schematica API
 
-This backend is the clean-architecture foundation for the Schematica v3 rewrite.
+The backend for Schematica: import, validate, edit, document and export OpenAPI documents, with projects, members, comments, history and an admin area. NestJS with a layered architecture (domain, application, infrastructure, presentation).
 
-## Current scope
+## Stack
 
 - NestJS on the default Express platform.
 - TypeScript 6 compile path with Bun as the official package manager/dev runner.
 - Dedicated Pino-backed platform logger.
 - Typed runtime environment facade.
 - Health, diagnostics, Swagger, and frontend bootstrap endpoints.
-- No legacy database migration runner.
 - SQL-backed persistence for SQLite by default and PostgreSQL through `pg`, behind repository ports.
 
 ## Architecture rules
@@ -65,6 +64,21 @@ Diagnostics:
 curl http://localhost:3000/api/v3/diagnostics
 ```
 
+## OpenAPI validation
+
+Imports and edits are checked with the Spectral `oas` ruleset. Every finding has a category, so a document is never rejected for style:
+
+| Category    | Meaning                                             | Blocks in `strict` |
+| ----------- | --------------------------------------------------- | ------------------ |
+| `structure` | The file cannot be parsed or is not an OpenAPI file | Always             |
+| `spec`      | A violation of the OpenAPI specification            | Yes                |
+| `style`     | Advice such as missing descriptions or tags         | Never              |
+
+The policy is `off` (no findings), `warn` (report everything, block nothing) or `strict` (block on `spec` findings). The installation default is `VALIDATION_POLICY` (`warn`), and a project can set its own `lintPolicy`.
+
+- Only local `$ref`s are resolved. References to files or URLs are refused, so an uploaded document cannot make the server read local files or call other hosts.
+- A report holds at most 500 findings, with `spec` findings first and an `OPENAPI_FINDINGS_TRUNCATED` notice when it is cut.
+
 ## Release helpers
 
 ```bash
@@ -73,6 +87,21 @@ bun run release:binary
 ```
 
 Release artifacts are written under `release/` with a `release-manifest.json` used by diagnostics. Docker remains optional.
+
+## Tests
+
+```bash
+bun run test
+```
+
+The persistence tests always run on SQLite. To run them on PostgreSQL too, start a throwaway database and pass its URL:
+
+```bash
+docker run -d --name schematica-test-pg -e POSTGRES_PASSWORD=secret -p 127.0.0.1:55432:5432 postgres:17-alpine
+TEST_POSTGRES_URL=postgres://postgres:secret@127.0.0.1:55432/postgres bun run test
+```
+
+CI runs both.
 
 ## SQL persistence and local state backups
 
