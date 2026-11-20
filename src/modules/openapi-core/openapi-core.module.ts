@@ -11,7 +11,7 @@ import {
 } from './application/tokens/openapi-core.tokens';
 import { ParseOpenApiDocumentUseCase } from './application/use-cases/parse-openapi-document.use-case';
 import { ValidateOpenApiDocumentUseCase } from './application/use-cases/validate-openapi-document.use-case';
-import { BasicOpenApiLinterService } from './infrastructure/linting/basic-openapi-linter.service';
+import { SpectralOpenApiLinterService } from './infrastructure/linting/spectral-openapi-linter.service';
 import { EnvOpenApiLintPolicyEvaluatorService } from './infrastructure/linting/env-openapi-lint-policy-evaluator.service';
 import { BasicOpenApiNormalizerService } from './infrastructure/normalization/basic-openapi-normalizer.service';
 import { JsonOpenApiParserService } from './infrastructure/parsers/json-openapi-parser.service';
@@ -33,7 +33,7 @@ import { OpenApiCoreController } from './presentation/openapi-core.controller';
 		{ provide: OPENAPI_YAML_PARSER, useClass: YamlOpenApiParserService },
 		{ provide: OPENAPI_NORMALIZER, useClass: BasicOpenApiNormalizerService },
 		{ provide: OPENAPI_STRUCTURAL_VALIDATOR, useClass: BasicOpenApiStructuralValidatorService },
-		{ provide: OPENAPI_LINTER, useClass: BasicOpenApiLinterService },
+		{ provide: OPENAPI_LINTER, useClass: SpectralOpenApiLinterService },
 		{ provide: OPENAPI_LINT_POLICY_EVALUATOR, useClass: EnvOpenApiLintPolicyEvaluatorService },
 	],
 	exports: [ParseOpenApiDocumentUseCase, ValidateOpenApiDocumentUseCase],

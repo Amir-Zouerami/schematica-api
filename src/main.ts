@@ -20,7 +20,9 @@ import {
 	corsExposedResponseHeaders,
 } from './platform/http/api-contract.constants';
 import { setupSwagger } from './platform/openapi/swagger.setup';
-import { createSqlJsonStoreBackend } from './platform/persistence/sql/sql-json-store.backend';
+import { schemaMigrations } from './platform/database/migrations';
+import { migrateDatabase } from './platform/database/migrations/migrate';
+import { createSqlDatabase } from './platform/database/sql/create-sql-database';
 import { ReleaseInfoService } from './platform/release/release-info.service';
 import { cliHelpText } from './platform/runtime/cli/help-text';
 import { parseCliCommand, readBooleanFlag } from './platform/runtime/cli/cli-command';
@@ -107,11 +109,11 @@ function writeProductionReadinessReport(
 async function databaseCheck(flags: Readonly<Record<string, string>>): Promise<void> {
 	loadRuntimeEnvironment({ flags });
 	const env = new EnvService();
-	const backend = await createSqlJsonStoreBackend({
+	const database = createSqlDatabase({
 		provider: env.databaseProvider,
-		databaseUrl: env.databaseUrl,
+		url: env.databaseUrl,
 		workingDirectory: process.cwd(),
-		postgresql: {
+		postgres: {
 			poolMax: env.databasePoolMax,
 			connectionTimeoutMs: env.databaseConnectionTimeoutMs,
 			idleTimeoutMs: env.databaseIdleTimeoutMs,
@@ -120,13 +122,17 @@ async function databaseCheck(flags: Readonly<Record<string, string>>): Promise<v
 	});
 
 	try {
-		const schema = await backend.getSchemaInfo();
+		const migration = await migrateDatabase(database, schemaMigrations);
+		const applied =
+			migration.appliedVersions.length === 0
+				? 'none'
+				: migration.appliedVersions.map(String).join(',');
 		process.stdout.write(
-			`Database check passed for ${backend.provider} JSON collection store. ` +
-				`schemaVersion=${String(schema.version)} location=${backend.location}\n`,
+			`Database check passed for ${database.dialect}. ` +
+				`schemaVersion=${String(migration.currentVersion)} appliedMigrations=${applied} location=${database.location}\n`,
 		);
 	} finally {
-		await backend.close();
+		await database.close();
 	}
 }
 

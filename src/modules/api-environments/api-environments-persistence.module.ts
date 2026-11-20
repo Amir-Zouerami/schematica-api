@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { API_ENVIRONMENT_REPOSITORY } from './application/tokens/api-environments.tokens';
-import { JsonFileApiEnvironmentRepository } from './infrastructure/repositories/json-file-api-environment.repository';
+import { SqlApiEnvironmentRepository } from './infrastructure/repositories/sql-api-environment.repository';
 
 /**
  * Persistence-only composition for project environments. Feature modules that need environment data
@@ -12,7 +12,7 @@ import { JsonFileApiEnvironmentRepository } from './infrastructure/repositories/
 	providers: [
 		{
 			provide: API_ENVIRONMENT_REPOSITORY,
-			useClass: JsonFileApiEnvironmentRepository,
+			useClass: SqlApiEnvironmentRepository,
 		},
 	],
 	exports: [API_ENVIRONMENT_REPOSITORY],

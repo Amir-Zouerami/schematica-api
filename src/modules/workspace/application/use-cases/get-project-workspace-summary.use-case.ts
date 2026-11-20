@@ -97,7 +97,7 @@ export class GetProjectWorkspaceSummaryUseCase implements UseCase<
 			this.notifications.countUnreadByProject(query.projectId, query.actor.userId),
 			this.invitations.listByProject(query.projectId),
 			this.imports.listByProjectId(query.projectId),
-			this.exportJobs.listByProjectId(query.projectId),
+			this.exportJobs.listSummariesByProjectId(query.projectId),
 			this.environments.listByProject(query.projectId),
 		]);
 		const now = this.clock.now();
@@ -138,9 +138,9 @@ export class GetProjectWorkspaceSummaryUseCase implements UseCase<
 					? null
 					: {
 							id: exportJobs[0].id,
-							format: exportJobs[0].artifact.format,
-							fileName: exportJobs[0].artifact.fileName,
-							generatedAt: exportJobs[0].artifact.metadata.generatedAt,
+							format: exportJobs[0].format,
+							fileName: exportJobs[0].fileName,
+							generatedAt: exportJobs[0].generatedAt,
 						},
 			counts: {
 				memberCount: members.length,

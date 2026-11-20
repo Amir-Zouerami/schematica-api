@@ -1,23 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import type { JsonStoreProvider } from '@/platform/persistence/types/json-store-provider.type';
+import type { DatabaseProvider } from '@/platform/config/env.schema';
+
+const issueCodes = [
+	'INVALID_JSON',
+	'INVALID_RECORD',
+	'DATABASE_INTEGRITY',
+	'FOREIGN_KEY_VIOLATION',
+] as const;
 
 class StateIntegrityIssueDto {
-	@ApiProperty({
-		enum: [
-			'INVALID_JSON',
-			'INVALID_COLLECTION_FILE',
-			'INVALID_RECORD',
-			'DUPLICATE_RECORD_IDENTITY',
-			'ORPHAN_TEMPORARY_FILE',
-		],
-	})
-	readonly code!:
-		| 'INVALID_JSON'
-		| 'INVALID_COLLECTION_FILE'
-		| 'INVALID_RECORD'
-		| 'DUPLICATE_RECORD_IDENTITY'
-		| 'ORPHAN_TEMPORARY_FILE';
+	@ApiProperty({ enum: issueCodes })
+	readonly code!: (typeof issueCodes)[number];
 
 	@ApiProperty()
 	readonly message!: string;
@@ -25,19 +19,16 @@ class StateIntegrityIssueDto {
 	@ApiProperty({ nullable: true })
 	readonly collectionName!: string | null;
 
-	@ApiProperty({ nullable: true })
-	readonly recordIndex!: number | null;
-
-	@ApiProperty({ nullable: true })
-	readonly fileName!: string | null;
+	@ApiProperty({
+		nullable: true,
+		description: 'Primary key of the affected row; composite keys are joined with a colon.',
+	})
+	readonly recordKey!: string | null;
 }
 
 class StateCollectionIntegrityDto {
 	@ApiProperty()
 	readonly name!: string;
-
-	@ApiProperty()
-	readonly exists!: boolean;
 
 	@ApiProperty()
 	readonly valid!: boolean;
@@ -49,43 +40,28 @@ class StateCollectionIntegrityDto {
 	readonly malformedRecordCount!: number;
 
 	@ApiProperty({ minimum: 0 })
-	readonly duplicateIdentityCount!: number;
-
-	@ApiProperty({ minimum: 0 })
 	readonly sizeBytes!: number;
-
-	@ApiProperty({ format: 'date-time', nullable: true })
-	readonly updatedAt!: string | null;
 
 	@ApiProperty({ type: [StateIntegrityIssueDto] })
 	readonly issues!: readonly StateIntegrityIssueDto[];
 }
 
-/** Integrity report for configured persistence store. */
+/** Integrity report for the configured database. */
 export class StateIntegrityResponseDto {
 	@ApiProperty({ format: 'date-time' })
 	readonly checkedAt!: string;
 
-	@ApiProperty({ enum: ['local-json-files', 'sqlite', 'postgresql'] })
-	readonly provider!: JsonStoreProvider;
+	@ApiProperty({ enum: ['sqlite', 'postgresql'] })
+	readonly provider!: DatabaseProvider;
 
-	@ApiProperty()
-	readonly rootDir!: string;
+	@ApiProperty({ description: 'Database file path or redacted connection target.' })
+	readonly location!: string;
 
-	@ApiProperty()
-	readonly transactional!: boolean;
+	@ApiProperty({ minimum: 0 })
+	readonly schemaVersion!: number;
 
-	@ApiProperty({ nullable: true, minimum: 1 })
-	readonly schemaVersion!: number | null;
-
-	@ApiProperty({ format: 'date-time', nullable: true })
-	readonly schemaInitializedAt!: string | null;
-
-	@ApiProperty({ format: 'date-time', nullable: true })
-	readonly schemaUpdatedAt!: string | null;
-
-	@ApiProperty({ nullable: true, minimum: 0 })
-	readonly schemaMigrationCount!: number | null;
+	@ApiProperty({ minimum: 0 })
+	readonly schemaMigrationCount!: number;
 
 	@ApiProperty()
 	readonly valid!: boolean;
@@ -94,16 +70,10 @@ export class StateIntegrityResponseDto {
 	readonly collectionCount!: number;
 
 	@ApiProperty({ minimum: 0 })
-	readonly existingCollectionCount!: number;
-
-	@ApiProperty({ minimum: 0 })
 	readonly recordCount!: number;
 
 	@ApiProperty({ minimum: 0 })
 	readonly issueCount!: number;
-
-	@ApiProperty({ minimum: 0 })
-	readonly temporaryFileCount!: number;
 
 	@ApiProperty({ type: [StateCollectionIntegrityDto] })
 	readonly collections!: readonly StateCollectionIntegrityDto[];

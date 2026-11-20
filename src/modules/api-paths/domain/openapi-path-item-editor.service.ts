@@ -186,5 +186,5 @@ function applyNullableObjectArray(
 }
 
 function cloneObject(value: OpenApiJsonObject): OpenApiJsonObject {
-	return JSON.parse(JSON.stringify(value)) as OpenApiJsonObject;
+	return structuredClone(value);
 }

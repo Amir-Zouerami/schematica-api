@@ -58,7 +58,8 @@ export class PreviewImportUseCase implements UseCase<ImportPreviewCommand, Impor
 			lintPolicy: project.validation.lintPolicy,
 		});
 		const warnings = preview.warnings.map((warning) => ({
-			severity: 'warning' as const,
+			severity: warning.severity === 'info' ? ('info' as const) : ('warning' as const),
+			category: warning.category,
 			code: warning.code,
 			message: warning.message,
 			path: warning.path,

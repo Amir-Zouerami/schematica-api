@@ -610,5 +610,5 @@ function writeOptionalObject(
 }
 
 function cloneObject(value: OpenApiJsonObject): MutableOpenApiJsonObject {
-	return JSON.parse(JSON.stringify(value)) as MutableOpenApiJsonObject;
+	return structuredClone(value);
 }

@@ -1,7 +1,7 @@
 import type { DatabaseProvider, DatabaseSslMode } from '@/platform/config/env.schema';
 
-export type DatabaseConnectionState = 'sql-json-store-active';
-export type DatabaseAdapter = `${DatabaseProvider}-json-collection-store`;
+export type DatabaseConnectionState = 'connected';
+export type DatabaseAdapter = `${DatabaseProvider}-sql`;
 
 /**
  * Runtime database metadata exposed through diagnostics. Database clients stay behind platform

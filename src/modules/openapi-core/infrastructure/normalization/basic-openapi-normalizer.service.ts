@@ -30,7 +30,7 @@ export class BasicOpenApiNormalizerService implements OpenApiNormalizer {
 }
 
 function cloneJsonObject(value: OpenApiJsonObject): MutableOpenApiJsonObject {
-	return JSON.parse(JSON.stringify(value)) as MutableOpenApiJsonObject;
+	return structuredClone(value);
 }
 
 function isJsonObject(value: OpenApiJsonValue | undefined): value is OpenApiJsonObject {

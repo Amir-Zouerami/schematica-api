@@ -3,6 +3,7 @@ import { IsIn, IsOptional, IsString, MinLength } from 'class-validator';
 
 import {
 	openApiLintPolicies,
+	openApiLintPolicyDescription,
 	type OpenApiLintPolicy,
 } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
 
@@ -22,7 +23,11 @@ export class ParseOpenApiPreviewDto {
 	@MinLength(2)
 	readonly content!: string;
 
-	@ApiPropertyOptional({ enum: openApiLintPolicies, example: 'warn' })
+	@ApiPropertyOptional({
+		enum: openApiLintPolicies,
+		example: 'warn',
+		description: openApiLintPolicyDescription,
+	})
 	@IsOptional()
 	@IsIn(openApiLintPolicies)
 	readonly lintPolicy?: OpenApiLintPolicy;

@@ -5,8 +5,11 @@ import { ApiProperty } from '@nestjs/swagger';
  * never reach this DTO because they fail before preview job creation.
  */
 export class ImportWarningDto {
-	@ApiProperty({ enum: ['warning'], example: 'warning' })
-	readonly severity!: 'warning';
+	@ApiProperty({ enum: ['warning', 'info'], example: 'warning' })
+	readonly severity!: 'warning' | 'info';
+
+	@ApiProperty({ enum: ['structure', 'spec', 'style'], example: 'style' })
+	readonly category!: 'structure' | 'spec' | 'style';
 
 	@ApiProperty({ example: 'OPENAPI_NO_SERVERS' })
 	readonly code!: string;

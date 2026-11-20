@@ -72,7 +72,7 @@ export class ParseOpenApiDocumentUseCase implements UseCase<
 		}
 
 		const lintPolicyResult = this.lintPolicy.evaluate({
-			issues: this.linter.lint(normalized),
+			issues: await this.linter.lint(normalized),
 			...(command.lintPolicy === undefined ? {} : { policy: command.lintPolicy }),
 		});
 
@@ -88,7 +88,7 @@ export class ParseOpenApiDocumentUseCase implements UseCase<
 
 		const document = OpenApiDocument.create(buildOpenApiDocumentState(normalized));
 		const structuralWarnings = structuralValidation.issues.filter(
-			(issue) => issue.severity === 'warning',
+			(issue) => issue.severity !== 'error',
 		);
 
 		return {

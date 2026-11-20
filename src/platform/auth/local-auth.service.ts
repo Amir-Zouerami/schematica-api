@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import { ApplicationError } from '@/shared/application/application-error';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
 import { createEntityId } from '@/shared/domain/entity-id';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import { EnvService } from '../config/env.service';
@@ -51,6 +53,8 @@ export class LocalAuthService {
 		private readonly sessions: LocalAuthSessionRepository,
 		@Inject(LOCAL_AUTH_API_TOKEN_REPOSITORY)
 		private readonly apiTokens: LocalAuthApiTokenRepository,
+		@Inject(CLOCK)
+		private readonly clock: Clock,
 	) {}
 
 	async register(input: {
@@ -68,7 +72,7 @@ export class LocalAuthService {
 			);
 		}
 
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const existingUsers = await this.users.list();
 		const password = await this.passwordHasher.hashPassword(input.password);
 		const user: LocalAuthUserState = {
@@ -105,14 +109,14 @@ export class LocalAuthService {
 			throw new ApplicationError('UNAUTHORIZED', 'Invalid email or password.');
 		}
 
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const updatedUser: LocalAuthUserState = { ...user, lastLoginAt: now, updatedAt: now };
 		await this.users.save(updatedUser);
 		return this.createSession(updatedUser, now);
 	}
 
 	async resolveBearerToken(token: string): Promise<AuthenticatedActor | null> {
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const tokenHash = this.tokens.hash(token);
 		const session = await this.sessions.findByTokenHash(tokenHash);
 		if (session !== null && isSessionActive(session, now)) {
@@ -150,7 +154,7 @@ export class LocalAuthService {
 		const nextSystemRole = input.systemRole ?? normalizeSystemRole(target.systemRole);
 		await this.assertAdminInvariantIsPreserved(target.id, nextStatus, nextSystemRole);
 
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const updated: LocalAuthUserState = {
 			...target,
 			status: nextStatus,
@@ -170,7 +174,7 @@ export class LocalAuthService {
 	}
 
 	async pruneInactiveCredentials(): Promise<AuthCredentialMaintenanceResult> {
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const sessionsDeletedCount = await this.sessions.deleteInactive(now);
 		const apiTokensDeletedCount = await this.apiTokens.deleteInactive(now);
 		return {
@@ -181,7 +185,7 @@ export class LocalAuthService {
 	}
 
 	async pruneInactiveSessions(): Promise<number> {
-		return this.sessions.deleteInactive(new Date().toISOString());
+		return this.sessions.deleteInactive(this.timestamp());
 	}
 
 	async getUser(actor: AuthenticatedActor): Promise<PublicAuthUser> {
@@ -210,7 +214,7 @@ export class LocalAuthService {
 			throw new ApplicationError('UNAUTHORIZED', 'Authentication is required.');
 		}
 
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const updated: LocalAuthUserState = {
 			...user,
 			displayName: normalizeDisplayName(input.displayName),
@@ -240,7 +244,7 @@ export class LocalAuthService {
 
 		this.assertPasswordPolicy(input.newPassword);
 		const password = await this.passwordHasher.hashPassword(input.newPassword);
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		await this.users.save({
 			...user,
 			passwordHash: password.hash,
@@ -257,7 +261,7 @@ export class LocalAuthService {
 	}
 
 	async listSessions(actor: AuthenticatedActor): Promise<readonly PublicAuthSession[]> {
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const sessions = await this.sessions.listByUserId(actor.userId);
 		return sessions.map((session) => toPublicSession(session, now));
 	}
@@ -270,7 +274,7 @@ export class LocalAuthService {
 		if (session === null || session.userId !== actor.userId) {
 			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Session was not found.');
 		}
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const revoked: LocalAuthSessionState = {
 			...session,
 			revokedAt: session.revokedAt ?? now,
@@ -284,7 +288,7 @@ export class LocalAuthService {
 		const tokenHash = this.tokens.hash(token);
 		const session = await this.sessions.findByTokenHash(tokenHash);
 		if (session !== null) {
-			const now = new Date().toISOString();
+			const now = this.timestamp();
 			await this.sessions.save({
 				...session,
 				revokedAt: session.revokedAt ?? now,
@@ -295,7 +299,7 @@ export class LocalAuthService {
 
 		const apiToken = await this.apiTokens.findByTokenHash(tokenHash);
 		if (apiToken === null) return false;
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		await this.apiTokens.save({
 			...apiToken,
 			revokedAt: apiToken.revokedAt ?? now,
@@ -312,7 +316,7 @@ export class LocalAuthService {
 			throw new ApplicationError('UNAUTHORIZED', 'Authentication is required.');
 		}
 
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const name = normalizeApiTokenName(input.name);
 		const expiresAt = normalizeApiTokenExpiry(input.expiresAt ?? null, now);
 		const rawToken = `schematica_pat_${this.tokens.issue().token}`;
@@ -336,7 +340,7 @@ export class LocalAuthService {
 	}
 
 	async listApiTokens(actor: AuthenticatedActor): Promise<readonly PublicAuthApiToken[]> {
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const tokens = await this.apiTokens.listByUserId(actor.userId);
 		return tokens.map((token) => toPublicApiToken(token, now));
 	}
@@ -350,7 +354,7 @@ export class LocalAuthService {
 			throw new ApplicationError('RESOURCE_NOT_FOUND', 'API token was not found.');
 		}
 
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const revoked: LocalAuthApiTokenState = {
 			...apiToken,
 			revokedAt: apiToken.revokedAt ?? now,
@@ -360,7 +364,7 @@ export class LocalAuthService {
 	}
 
 	async getDiagnostics(): Promise<AuthDiagnostics> {
-		const now = new Date().toISOString();
+		const now = this.timestamp();
 		const [
 			users,
 			activeSessions,
@@ -442,6 +446,10 @@ export class LocalAuthService {
 				'At least one active admin user is required.',
 			);
 		}
+	}
+
+	private timestamp(): string {
+		return this.clock.now().toISOString();
 	}
 }
 

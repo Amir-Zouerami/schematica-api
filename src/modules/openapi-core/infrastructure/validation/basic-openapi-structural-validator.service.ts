@@ -36,6 +36,7 @@ export class BasicOpenApiStructuralValidatorService implements OpenApiStructural
 		if (typeof value !== 'string') {
 			issues.push({
 				severity: 'error',
+				category: 'structure',
 				code: 'OPENAPI_VERSION_MISSING',
 				message: 'The document must contain an openapi version string.',
 				path: '$.openapi',
@@ -46,6 +47,7 @@ export class BasicOpenApiStructuralValidatorService implements OpenApiStructural
 		if (!value.startsWith('3.0.') && !value.startsWith('3.1.')) {
 			issues.push({
 				severity: 'error',
+				category: 'structure',
 				code: 'OPENAPI_VERSION_UNSUPPORTED',
 				message: 'Only OpenAPI 3.0.x and 3.1.x documents are supported in this rewrite.',
 				path: '$.openapi',
@@ -60,6 +62,7 @@ export class BasicOpenApiStructuralValidatorService implements OpenApiStructural
 		if (!isJsonObject(value)) {
 			issues.push({
 				severity: 'error',
+				category: 'structure',
 				code: 'OPENAPI_INFO_INVALID',
 				message: 'The document must contain an info object.',
 				path: '$.info',
@@ -70,6 +73,7 @@ export class BasicOpenApiStructuralValidatorService implements OpenApiStructural
 		if (typeof value.title !== 'string' || value.title.trim().length === 0) {
 			issues.push({
 				severity: 'error',
+				category: 'structure',
 				code: 'OPENAPI_INFO_TITLE_MISSING',
 				message: 'The info.title field is required.',
 				path: '$.info.title',
@@ -79,6 +83,7 @@ export class BasicOpenApiStructuralValidatorService implements OpenApiStructural
 		if (typeof value.version !== 'string' || value.version.trim().length === 0) {
 			issues.push({
 				severity: 'error',
+				category: 'structure',
 				code: 'OPENAPI_INFO_VERSION_MISSING',
 				message: 'The info.version field is required.',
 				path: '$.info.version',
@@ -93,8 +98,21 @@ export class BasicOpenApiStructuralValidatorService implements OpenApiStructural
 		if (!isJsonObject(value)) {
 			issues.push({
 				severity: 'error',
+				category: 'structure',
 				code: 'OPENAPI_PATHS_INVALID',
 				message: 'The document must contain a paths object.',
+				path: '$.paths',
+			});
+			return;
+		}
+
+		if (Object.keys(value).length === 0) {
+			issues.push({
+				severity: 'info',
+				category: 'style',
+				code: 'OPENAPI_PATHS_EMPTY',
+				message:
+					'The document has no paths. It can be imported, but the viewer will be empty.',
 				path: '$.paths',
 			});
 		}

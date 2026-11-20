@@ -76,7 +76,7 @@ Release artifacts are written under `release/` with a `release-manifest.json` us
 
 ## SQL persistence and local state backups
 
-Runtime repositories persist through SQL-backed JSON collection tables when `DATABASE_PROVIDER` is `sqlite` or `postgresql`. The default configuration uses SQLite at `file:./data/schematica.sqlite`; PostgreSQL uses `DATABASE_PROVIDER=postgresql` plus a PostgreSQL connection string in `DATABASE_URL`. Admin state backup and integrity routes operate through the same repository-port-backed collection store:
+Runtime repositories persist to relational tables when `DATABASE_PROVIDER` is `sqlite` or `postgresql`. The default configuration uses SQLite at `file:./data/schematica.sqlite`; PostgreSQL uses `DATABASE_PROVIDER=postgresql` plus a PostgreSQL connection string in `DATABASE_URL`. The schema is created and upgraded automatically at startup. Admin state backup, restore, integrity and compaction routes operate on the same tables, and a backup taken on one engine restores onto the other:
 
 ```text
 GET    /api/v3/admin/state/snapshot

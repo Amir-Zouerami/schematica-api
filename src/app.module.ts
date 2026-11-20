@@ -33,7 +33,6 @@ import { DatabaseModule } from './platform/database/database.module';
 import { FrontendModule } from './platform/frontend/frontend.module';
 import { HttpModule } from './platform/http/http.module';
 import { LoggerModule } from './platform/logger/logger.module';
-import { PersistenceModule } from './platform/persistence/persistence.module';
 import { ReleaseModule } from './platform/release/release.module';
 import { StorageModule } from './platform/storage/storage.module';
 
@@ -48,7 +47,6 @@ import { StorageModule } from './platform/storage/storage.module';
 		HttpModule,
 		DatabaseModule,
 		StorageModule,
-		PersistenceModule,
 		FrontendModule,
 		ReleaseModule,
 		HealthModule,

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '../config/env.service';
-import { sqlJsonStoreSchemaVersion } from '../persistence/sql/sql-json-store.backend';
 
 import { redactDatabaseUrl } from './database-url-redactor';
+import { latestSchemaVersion } from './migrations';
 import type { DatabaseDiagnostics } from './types/database-diagnostics.interface';
 
 /**
@@ -17,21 +17,20 @@ export class DatabasePlatformService {
 	getDiagnostics(): DatabaseDiagnostics {
 		return {
 			configuredProvider: this.env.databaseProvider,
-			connectionState: 'sql-json-store-active',
+			connectionState: 'connected',
 			configured: this.env.databaseUrl.trim().length > 0,
 			urlConfigured: this.env.databaseUrl.trim().length > 0,
 			redactedUrl: redactDatabaseUrl(this.env.databaseUrl),
 			transactional: true,
-			schemaVersion: sqlJsonStoreSchemaVersion,
-			adapter: `${this.env.databaseProvider}-json-collection-store`,
+			schemaVersion: latestSchemaVersion,
+			adapter: `${this.env.databaseProvider}-sql`,
 			poolMax: this.env.databasePoolMax,
 			connectionTimeoutMs: this.env.databaseConnectionTimeoutMs,
 			idleTimeoutMs: this.env.databaseIdleTimeoutMs,
 			sslMode: this.env.databaseSslMode,
 			notes: [
-				'Database provider and URL are parsed from environment configuration.',
-				'Runtime repositories persist through SQL-backed JSON collection tables behind application repository ports.',
-				'Collection writes use database transactions plus the application transaction boundary.',
+				'Schema migrations are applied automatically at startup, before requests are served.',
+				'Use cases that write through several repositories run in a single database transaction.',
 			],
 		};
 	}

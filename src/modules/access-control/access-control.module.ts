@@ -8,7 +8,7 @@ import { DeleteProjectMembershipUseCase } from './application/use-cases/delete-p
 import { GrantProjectOwnerUseCase } from './application/use-cases/grant-project-owner.use-case';
 import { ListProjectMembershipsUseCase } from './application/use-cases/list-project-memberships.use-case';
 import { UpsertProjectMembershipUseCase } from './application/use-cases/upsert-project-membership.use-case';
-import { JsonFileProjectMembershipRepository } from './infrastructure/repositories/json-file-project-membership.repository';
+import { SqlProjectMembershipRepository } from './infrastructure/repositories/sql-project-membership.repository';
 import { ProjectMembershipsController } from './presentation/project-memberships.controller';
 
 /**
@@ -26,7 +26,7 @@ import { ProjectMembershipsController } from './presentation/project-memberships
 		DeleteProjectMembershipUseCase,
 		{
 			provide: PROJECT_MEMBERSHIP_REPOSITORY,
-			useClass: JsonFileProjectMembershipRepository,
+			useClass: SqlProjectMembershipRepository,
 		},
 	],
 	exports: [

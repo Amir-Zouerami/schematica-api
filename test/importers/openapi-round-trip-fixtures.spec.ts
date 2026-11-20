@@ -1,7 +1,7 @@
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 
-import { BasicOpenApiLinterService } from '@/modules/openapi-core/infrastructure/linting/basic-openapi-linter.service';
+import { SpectralOpenApiLinterService } from '@/modules/openapi-core/infrastructure/linting/spectral-openapi-linter.service';
 import { BasicOpenApiNormalizerService } from '@/modules/openapi-core/infrastructure/normalization/basic-openapi-normalizer.service';
 import { JsonOpenApiParserService } from '@/modules/openapi-core/infrastructure/parsers/json-openapi-parser.service';
 import { YamlOpenApiParserService } from '@/modules/openapi-core/infrastructure/parsers/yaml-openapi-parser.service';
@@ -126,7 +126,7 @@ function createParserUseCase(): ParseOpenApiDocumentUseCase {
 		new YamlOpenApiParserService(),
 		new BasicOpenApiNormalizerService(),
 		new BasicOpenApiStructuralValidatorService(),
-		new BasicOpenApiLinterService(),
+		new SpectralOpenApiLinterService(),
 		lintPolicy,
 	);
 }

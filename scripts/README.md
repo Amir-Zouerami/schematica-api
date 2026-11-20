@@ -16,9 +16,9 @@ This directory is reserved for release/build helper scripts. Keep scripts small 
 
 ## SQL persistence
 
-The runtime collection store uses `DATABASE_PROVIDER=sqlite` by default and stores collection records in SQL tables. Use `DATABASE_PROVIDER=postgresql` with a PostgreSQL `DATABASE_URL` for PostgreSQL deployments. SQLite uses Bun's native `bun:sqlite` module during Bun development runs and `better-sqlite3` when the compiled backend runs on Node. PostgreSQL requires the `pg` package declared in `package.json`. Run `bun install` after backend patches that change persistence dependencies.
+Data lives in relational tables. `DATABASE_PROVIDER=sqlite` is the default and uses the runtime's built-in `node:sqlite` driver, which works on both Node and Bun without a native addon. Use `DATABASE_PROVIDER=postgresql` with a PostgreSQL `DATABASE_URL` for PostgreSQL deployments. The schema is created and upgraded automatically at startup by versioned migrations, and a database that is newer than the running build is refused.
 
-Run `bun run database:check:build` after changing database settings. The command builds the backend, initializes the configured SQL JSON collection store, validates schema metadata, and closes the provider connection without starting the HTTP server. PostgreSQL deployments can tune `DATABASE_POOL_MAX`, `DATABASE_CONNECTION_TIMEOUT_MS`, `DATABASE_IDLE_TIMEOUT_MS`, and `DATABASE_SSL_MODE` (`disable`, `require`, or `allow-unauthorized`).
+Run `bun run database:check:build` after changing database settings. The command builds the backend, opens the configured database, applies any pending migrations, reports the schema version, and closes the connection without starting the HTTP server. PostgreSQL deployments can tune `DATABASE_POOL_MAX`, `DATABASE_CONNECTION_TIMEOUT_MS`, `DATABASE_IDLE_TIMEOUT_MS`, and `DATABASE_SSL_MODE` (`disable`, `require`, or `allow-unauthorized`).
 
 ## Production readiness check
 

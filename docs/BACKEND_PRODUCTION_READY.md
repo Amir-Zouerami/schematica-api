@@ -46,7 +46,7 @@ This split is intentional. Bun is the package manager and local TypeScript watch
 
 ## Persistence model
 
-The backend no longer depends on local JSON files as runtime persistence. Runtime repositories persist through the SQL-backed JSON collection store behind existing repository ports.
+Runtime repositories persist to relational tables behind repository ports. Use cases that write through several repositories run in a single database transaction, and the schema is migrated automatically at startup.
 
 Supported providers:
 

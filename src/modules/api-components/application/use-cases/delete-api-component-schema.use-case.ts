@@ -2,7 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
@@ -32,6 +34,8 @@ export class DeleteApiComponentSchemaUseCase implements UseCase<
 		private readonly parseOpenApiDocument: ParseOpenApiDocumentUseCase,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 		private readonly recordAuditEvent: RecordAuditEventUseCase,
 	) {}
 
@@ -48,52 +52,54 @@ export class DeleteApiComponentSchemaUseCase implements UseCase<
 			permission: 'api_document.update',
 		});
 
-		const currentDocument = await this.documents.findCurrentByProjectId(command.projectId);
-		if (currentDocument === null) {
-			throw new ApplicationError(
-				'RESOURCE_NOT_FOUND',
-				'Project does not have an imported API document.',
-			);
-		}
-		if (currentDocument.revision !== command.expectedRevision) {
-			throw new ApplicationError(
-				'PRECONDITION_FAILED',
-				'Active API document revision does not match If-Match.',
-				{
-					details: {
-						expectedRevision: command.expectedRevision,
-						currentRevision: currentDocument.revision,
+		return this.transactions.withTransaction(async () => {
+			const currentDocument = await this.documents.findCurrentByProjectId(command.projectId);
+			if (currentDocument === null) {
+				throw new ApplicationError(
+					'RESOURCE_NOT_FOUND',
+					'Project does not have an imported API document.',
+				);
+			}
+			if (currentDocument.revision !== command.expectedRevision) {
+				throw new ApplicationError(
+					'PRECONDITION_FAILED',
+					'Active API document revision does not match If-Match.',
+					{
+						details: {
+							expectedRevision: command.expectedRevision,
+							currentRevision: currentDocument.revision,
+						},
 					},
-				},
+				);
+			}
+
+			const nextDocumentJson = this.schemaEditor.deleteSchema(
+				currentDocument.document.document,
+				command.name,
 			);
-		}
+			const parsed = await this.parseOpenApiDocument.execute({
+				sourceFormat: 'json',
+				content: JSON.stringify(nextDocumentJson),
+			});
+			const nextRevision = currentDocument.revision + 1;
+			await this.documents.saveCurrentDocument({
+				projectId: command.projectId,
+				sourceImportJobId: currentDocument.sourceImportJobId,
+				document: parsed.document,
+				revision: nextRevision,
+				importedAt: currentDocument.importedAt,
+				updatedAt: this.clock.now(),
+			});
+			await this.recordAuditEvent.execute({
+				projectId: command.projectId,
+				action: 'api_component_schema.deleted',
+				actor: toAuditActor(command.actor),
+				subject: { type: 'api_component_schema' },
+				summary: `Deleted component schema ${command.name}.`,
+				metadata: { name: command.name, revision: nextRevision },
+			});
 
-		const nextDocumentJson = this.schemaEditor.deleteSchema(
-			currentDocument.document.document,
-			command.name,
-		);
-		const parsed = await this.parseOpenApiDocument.execute({
-			sourceFormat: 'json',
-			content: JSON.stringify(nextDocumentJson),
+			return { deleted: true, revision: nextRevision };
 		});
-		const nextRevision = currentDocument.revision + 1;
-		await this.documents.saveCurrentDocument({
-			projectId: command.projectId,
-			sourceImportJobId: currentDocument.sourceImportJobId,
-			document: parsed.document,
-			revision: nextRevision,
-			importedAt: currentDocument.importedAt,
-			updatedAt: this.clock.now(),
-		});
-		await this.recordAuditEvent.execute({
-			projectId: command.projectId,
-			action: 'api_component_schema.deleted',
-			actor: toAuditActor(command.actor),
-			subject: { type: 'api_component_schema' },
-			summary: `Deleted component schema ${command.name}.`,
-			metadata: { name: command.name, revision: nextRevision },
-		});
-
-		return { deleted: true, revision: nextRevision };
 	}
 }

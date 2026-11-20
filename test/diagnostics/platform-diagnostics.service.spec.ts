@@ -6,8 +6,8 @@ import type { LocalAuthService } from '@/platform/auth/local-auth.service';
 import type { EnvService } from '@/platform/config/env.service';
 import type { ValidationPolicy } from '@/platform/config/env.schema';
 import type { DatabasePlatformService } from '@/platform/database/database-platform.service';
+import type { DatabaseStatisticsService } from '@/platform/database/database-statistics.service';
 import type { FrontendAssetsService } from '@/platform/frontend/frontend-assets.service';
-import type { PersistenceDiagnosticsReader } from '@/platform/persistence/persistence-diagnostics.port';
 import type { ReleaseInfoService } from '@/platform/release/release-info.service';
 import type { RuntimeInfoService } from '@/platform/runtime/runtime-info.service';
 import type { StorageDiagnosticsReader } from '@/platform/storage/storage-diagnostics.port';
@@ -22,7 +22,7 @@ describe('PlatformDiagnosticsService', () => {
 			createReleaseFixture(),
 			createFrontendFixture(),
 			createDatabaseFixture(),
-			createPersistenceFixture(),
+			createStatisticsFixture(),
 			createStorageFixture(),
 		);
 
@@ -41,7 +41,7 @@ describe('PlatformDiagnosticsService', () => {
 			docsJsonPath: 'api/v3/docs-json',
 		});
 		expect(diagnostics.auth.userCount).toBe(2);
-		expect(diagnostics.database.connectionState).toBe('sql-json-store-active');
+		expect(diagnostics.database.connectionState).toBe('connected');
 		expect(diagnostics.persistence.provider).toBe('sqlite');
 		expect(diagnostics.storage.provider).toBe('local-filesystem');
 		expect(diagnostics.release.manifestValid).toBe(true);
@@ -146,13 +146,13 @@ function createDatabaseFixture(): DatabasePlatformService {
 	return {
 		getDiagnostics: () => ({
 			configuredProvider: 'sqlite',
-			connectionState: 'sql-json-store-active',
+			connectionState: 'connected',
 			configured: true,
 			urlConfigured: true,
 			redactedUrl: 'file:./data/schematica.sqlite',
 			transactional: true,
 			schemaVersion: 1,
-			adapter: 'sqlite-json-collection-store',
+			adapter: 'sqlite-sql',
 			poolMax: 10,
 			connectionTimeoutMs: 5000,
 			idleTimeoutMs: 10000,
@@ -162,20 +162,18 @@ function createDatabaseFixture(): DatabasePlatformService {
 	} as unknown as DatabasePlatformService;
 }
 
-function createPersistenceFixture(): PersistenceDiagnosticsReader {
+function createStatisticsFixture(): DatabaseStatisticsService {
 	return {
-		getDiagnostics: async () => ({
-			provider: 'sqlite',
-			rootDir: 'file:./data/schematica.sqlite',
-			initialized: true,
-			transactional: true,
-			schemaVersion: 1,
-			schemaInitializedAt: '2026-01-01T00:00:00.000Z',
-			schemaUpdatedAt: '2026-01-01T00:00:00.000Z',
-			schemaMigrationCount: 0,
-			collections: [],
-		}),
-	};
+		getStatistics: () =>
+			Promise.resolve({
+				provider: 'sqlite',
+				location: 'file:./data/schematica.sqlite',
+				transactional: true,
+				schemaVersion: 1,
+				schemaMigrationCount: 1,
+				tables: [],
+			}),
+	} as Pick<DatabaseStatisticsService, 'getStatistics'> as DatabaseStatisticsService;
 }
 
 function createStorageFixture(): StorageDiagnosticsReader {

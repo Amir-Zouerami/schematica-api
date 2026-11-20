@@ -44,6 +44,7 @@ function toOpenApiWarning(warning: {
 }): OpenApiValidationIssue {
 	return {
 		severity: 'warning',
+		category: 'style',
 		code: warning.code,
 		message: warning.message,
 		path: warning.path,

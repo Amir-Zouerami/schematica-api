@@ -4,5 +4,5 @@
  */
 export interface TransactionContext {
 	readonly id: string;
-	readonly provider: 'local-json' | 'sqlite' | 'postgresql';
+	readonly provider: 'sqlite' | 'postgresql';
 }

@@ -6,7 +6,6 @@ import { AuthorizeProjectActionUseCase } from '@/modules/access-control/applicat
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import { EXPORT_JOB_REPOSITORY } from '../tokens/exports.tokens';
-import { toExportJobSummary } from '../support/export-job-summary.mapper';
 import type { ExportJobRepository } from '../types/export-job-repository.interface';
 import type { ListExportsQuery } from '../types/list-exports.query';
 import type { ListExportsResult } from '../types/list-exports.result';
@@ -33,7 +32,6 @@ export class ListExportsUseCase implements UseCase<ListExportsQuery, ListExports
 			permission: 'export.read',
 		});
 
-		const exports = await this.exportJobs.listByProjectId(query.projectId);
-		return { exports: exports.map(toExportJobSummary) };
+		return { exports: await this.exportJobs.listSummariesByProjectId(query.projectId) };
 	}
 }

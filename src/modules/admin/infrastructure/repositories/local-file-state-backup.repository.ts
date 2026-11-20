@@ -22,7 +22,7 @@ interface StoredBackupFile {
 	readonly snapshot: LocalStateSnapshot;
 }
 
-/** Durable local-state backup files stored outside the mutable JSON collection directory. */
+/** Durable local-state backup files stored outside the database. */
 @Injectable()
 export class LocalFileStateBackupRepository implements LocalStateBackupRepository {
 	private readonly rootDir: string;

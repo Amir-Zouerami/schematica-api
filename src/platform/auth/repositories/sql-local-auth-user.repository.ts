@@ -1,0 +1,84 @@
+import { Inject, Injectable } from '@nestjs/common';
+
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
+import { readOptionalRow, readRows } from '@/platform/database/sql/row-reader';
+import type { RowReader } from '@/platform/database/sql/row-reader';
+import { upsertRow } from '@/platform/database/sql/upsert';
+import { systemRoles } from '@/shared/application/types/system-role.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+import type { LocalAuthUserRepository } from '../types/local-auth-repository.interface';
+import type { LocalAuthUserState } from '../types/local-auth-user-state.interface';
+
+const userStatuses = ['active', 'disabled'] as const;
+
+@Injectable()
+export class SqlLocalAuthUserRepository implements LocalAuthUserRepository {
+	constructor(@Inject(SQL_DATABASE) private readonly database: SqlDatabase) {}
+
+	async findById(userId: EntityId): Promise<LocalAuthUserState | null> {
+		const rows = await this.database.all('SELECT * FROM auth_users WHERE id = ?', [userId]);
+		return readOptionalRow(rows, toUserState);
+	}
+
+	async findByEmail(email: string): Promise<LocalAuthUserState | null> {
+		const rows = await this.database.all('SELECT * FROM auth_users WHERE email = ?', [
+			normalizeEmail(email),
+		]);
+		return readOptionalRow(rows, toUserState);
+	}
+
+	async list(): Promise<readonly LocalAuthUserState[]> {
+		const rows = await this.database.all('SELECT * FROM auth_users ORDER BY created_at, id');
+		return readRows(rows, toUserState);
+	}
+
+	async save(user: LocalAuthUserState): Promise<void> {
+		await this.database.transaction(async () => {
+			const duplicates = await this.database.all(
+				'SELECT id FROM auth_users WHERE email = ? AND id <> ?',
+				[user.email, user.id],
+			);
+			if (duplicates.length > 0) {
+				throw new Error(`Local auth user email already exists: ${user.email}.`);
+			}
+
+			await upsertRow(
+				this.database,
+				{ table: 'auth_users', key: ['id'] },
+				{
+					id: user.id,
+					email: user.email,
+					display_name: user.displayName,
+					password_hash: user.passwordHash,
+					password_salt: user.passwordSalt,
+					status: user.status,
+					system_role: user.systemRole ?? null,
+					created_at: user.createdAt,
+					updated_at: user.updatedAt,
+					last_login_at: user.lastLoginAt,
+				},
+			);
+		});
+	}
+}
+
+function toUserState(row: RowReader): LocalAuthUserState {
+	const systemRole = row.nullableOneOf('system_role', systemRoles);
+	return {
+		id: row.entityId('id'),
+		email: row.text('email'),
+		displayName: row.text('display_name'),
+		passwordHash: row.text('password_hash'),
+		passwordSalt: row.text('password_salt'),
+		status: row.oneOf('status', userStatuses),
+		...(systemRole === null ? {} : { systemRole }),
+		createdAt: row.text('created_at'),
+		updatedAt: row.text('updated_at'),
+		lastLoginAt: row.nullableText('last_login_at'),
+	};
+}
+
+function normalizeEmail(email: string): string {
+	return email.trim().toLowerCase();
+}

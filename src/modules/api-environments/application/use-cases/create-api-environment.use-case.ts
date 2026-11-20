@@ -2,7 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
@@ -25,6 +27,8 @@ export class CreateApiEnvironmentUseCase implements UseCase<
 		private readonly environments: ApiEnvironmentRepository,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 		private readonly audit: RecordAuditEventUseCase,
 	) {}
 
@@ -34,26 +38,28 @@ export class CreateApiEnvironmentUseCase implements UseCase<
 			actorUserId: command.actor.userId,
 			permission: 'environment.manage',
 		});
-		const existing = await this.environments.findByProjectAndName(
-			command.projectId,
-			command.name,
-		);
-		if (existing !== null) {
-			throw new ApplicationError(
-				'RESOURCE_CONFLICT',
-				'An environment with this name already exists.',
+		return this.transactions.withTransaction(async () => {
+			const existing = await this.environments.findByProjectAndName(
+				command.projectId,
+				command.name,
 			);
-		}
-		const environment = ApiEnvironment.create(command.projectId, command, this.clock.now());
-		await this.environments.save(environment);
-		await this.audit.execute({
-			projectId: command.projectId,
-			action: 'api_environment.created',
-			actor: toAuditActor(command.actor),
-			subject: { type: 'api_environment', id: environment.id },
-			summary: `Created API environment ${environment.name}.`,
-			metadata: { variableCount: environment.variables.length },
+			if (existing !== null) {
+				throw new ApplicationError(
+					'RESOURCE_CONFLICT',
+					'An environment with this name already exists.',
+				);
+			}
+			const environment = ApiEnvironment.create(command.projectId, command, this.clock.now());
+			await this.environments.save(environment);
+			await this.audit.execute({
+				projectId: command.projectId,
+				action: 'api_environment.created',
+				actor: toAuditActor(command.actor),
+				subject: { type: 'api_environment', id: environment.id },
+				summary: `Created API environment ${environment.name}.`,
+				metadata: { variableCount: environment.variables.length },
+			});
+			return { environment: environment.toState() };
 		});
-		return { environment: environment.toState() };
 	}
 }

@@ -1,3 +1,4 @@
+import { resolveComponentReference } from './openapi-component-reference';
 import { Injectable } from '@nestjs/common';
 
 import { ApplicationError } from '@/shared/application/application-error';
@@ -152,7 +153,7 @@ export class OpenApiDocsViewer {
 			);
 		}
 
-		return this.toOperationDetail(path, method, operation, pathItem);
+		return this.toOperationDetail(documentState.document, path, method, operation, pathItem);
 	}
 
 	listSchemas(documentState: OpenApiDocumentState): readonly ApiDocsSchemaSummaryState[] {
@@ -318,21 +319,29 @@ export class OpenApiDocsViewer {
 	}
 
 	private toOperationDetail(
+		document: OpenApiJsonObject,
 		path: string,
 		method: ApiDocsMethod,
 		operation: OpenApiJsonObject,
 		pathItem: OpenApiJsonObject,
 	): ApiDocsOperationDetailState {
+		const resolveParameter = (value: OpenApiJsonValue): ApiDocsParameterState | null =>
+			readParameter(resolveComponentReference(document, value, 'parameters') ?? value);
 		const pathLevelParameters = readArray(pathItem.parameters)
-			.map(readParameter)
+			.map(resolveParameter)
 			.filter(isDefined);
 		const operationParameters = readArray(operation.parameters)
-			.map(readParameter)
+			.map(resolveParameter)
 			.filter(isDefined);
-		const requestBody = isJsonObject(operation.requestBody)
-			? readRequestBody(operation.requestBody)
+		const resolvedRequestBody = resolveComponentReference(
+			document,
+			operation.requestBody,
+			'requestBodies',
+		);
+		const requestBody = isJsonObject(resolvedRequestBody)
+			? readRequestBody(resolvedRequestBody, operation.requestBody)
 			: null;
-		const responses = readResponses(operation.responses);
+		const responses = readResponses(document, operation.responses);
 		const callbacks = readObject(operation.callbacks);
 		const security = readArray(operation.security).filter(isJsonObject);
 		const servers = readArray(operation.servers).filter(isJsonObject);
@@ -614,19 +623,27 @@ function mergeParameters(
 	);
 }
 
-function readRequestBody(requestBody: OpenApiJsonObject): ApiDocsRequestBodyState {
+function readRequestBody(
+	requestBody: OpenApiJsonObject,
+	written: OpenApiJsonValue | undefined,
+): ApiDocsRequestBodyState {
 	return {
 		required: requestBody.required === true,
 		description: readOptionalString(requestBody.description),
 		mediaTypes: Object.keys(readObject(requestBody.content)).sort(),
-		rawRequestBody: requestBody,
+		rawRequestBody: isJsonObject(written) ? written : requestBody,
 	};
 }
 
-function readResponses(value: OpenApiJsonValue | undefined): readonly ApiDocsResponseState[] {
+function readResponses(
+	document: OpenApiJsonObject,
+	value: OpenApiJsonValue | undefined,
+): readonly ApiDocsResponseState[] {
 	return Object.entries(readObject(value))
 		.map(([statusCode, responseValue]) => {
-			const response = readObject(responseValue);
+			const response = readObject(
+				resolveComponentReference(document, responseValue, 'responses'),
+			);
 			const content = readObject(response.content);
 			return {
 				statusCode,
@@ -635,7 +652,7 @@ function readResponses(value: OpenApiJsonValue | undefined): readonly ApiDocsRes
 				headerNames: Object.keys(readObject(response.headers)).sort(),
 				linkNames: Object.keys(readObject(response.links)).sort(),
 				exampleNames: readResponseExampleNames(content),
-				rawResponse: response,
+				rawResponse: readObject(responseValue),
 			};
 		})
 		.sort((left, right) => left.statusCode.localeCompare(right.statusCode));

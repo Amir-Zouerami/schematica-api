@@ -86,7 +86,7 @@ class InlineTransactionManager implements TransactionManager {
 	async withTransaction<TResult>(
 		operation: (context: TransactionContext) => Promise<TResult>,
 	): Promise<TResult> {
-		return operation({ id: 'test-transaction', provider: 'local-json' });
+		return operation({ id: 'test-transaction', provider: 'sqlite' });
 	}
 }
 

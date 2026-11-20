@@ -213,8 +213,8 @@ class FakeLocalStateMaintenanceRepository implements LocalStateMaintenanceReposi
 		this.lastCompactionCommand = command;
 		return {
 			compactedAt: '2026-01-01T00:00:00.000Z',
-			provider: 'local-json-files',
-			rootDir: '/tmp/schematica',
+			provider: 'sqlite',
+			location: '/tmp/schematica.sqlite',
 			dryRun: command.dryRun,
 			collectionCount: 1,
 			compactedCollectionCount: 1,
@@ -222,18 +222,15 @@ class FakeLocalStateMaintenanceRepository implements LocalStateMaintenanceReposi
 			beforeRecordCount: 1,
 			afterRecordCount: 1,
 			removedMalformedRecordCount: 0,
-			duplicateIdentityCount: 0,
 			integrity: buildIntegrityReport(),
 			collections: [
 				{
 					name: 'projects',
-					exists: true,
 					compacted: true,
 					skippedReason: null,
 					beforeCount: 1,
 					afterCount: 1,
 					removedMalformedRecordCount: 0,
-					duplicateIdentityCount: 0,
 				},
 			],
 		};
@@ -243,24 +240,21 @@ class FakeLocalStateMaintenanceRepository implements LocalStateMaintenanceReposi
 function buildIntegrityReport(): LocalStateIntegrityReport {
 	return {
 		checkedAt: '2026-01-01T00:00:00.000Z',
-		provider: 'local-json-files',
-		rootDir: '/tmp/schematica',
+		provider: 'sqlite',
+		location: '/tmp/schematica.sqlite',
+		schemaVersion: 1,
+		schemaMigrationCount: 1,
 		valid: true,
 		collectionCount: 1,
-		existingCollectionCount: 1,
 		recordCount: 1,
 		issueCount: 0,
-		temporaryFileCount: 0,
 		collections: [
 			{
 				name: 'projects',
-				exists: true,
 				valid: true,
 				itemCount: 1,
 				malformedRecordCount: 0,
-				duplicateIdentityCount: 0,
 				sizeBytes: 100,
-				updatedAt: '2026-01-01T00:00:00.000Z',
 				issues: [],
 			},
 		],

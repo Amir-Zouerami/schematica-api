@@ -7,10 +7,11 @@ const sourceRoots = ['src', 'test'];
 const allowedInMemoryRepositoryPaths = new Set([
 	'src/modules/collaboration/infrastructure/in-memory-collaboration.repository.ts',
 ]);
-const allowedJsonStoreImportPatterns = [
-	/^src\/platform\/persistence\//u,
-	/^src\/platform\/auth\/repositories\//u,
-	/^src\/modules\/[^/]+\/infrastructure\/repositories\//u,
+const allowedSqlDatabaseImportPatterns = [
+	/^src\/main\.ts$/u,
+	/^src\/platform\//u,
+	/^src\/modules\/[^/]+\/infrastructure\//u,
+	/^test\//u,
 ];
 
 const tsFiles = await collectFiles(sourceRoots, (filePath) => filePath.endsWith('.ts'));
@@ -26,7 +27,7 @@ for (const filePath of [...tsFiles, ...mjsFiles]) {
 	checkJSDocNoise(normalizedPath, content);
 	checkLayerImports(normalizedPath, content);
 	checkDeepRelativeImports(normalizedPath, content);
-	checkJsonStoreImports(normalizedPath, content);
+	checkSqlDatabaseImports(normalizedPath, content);
 	checkInMemoryRepositories(normalizedPath);
 	checkFeatureModuleImports(normalizedPath, content);
 }
@@ -138,6 +139,11 @@ function checkLayerImports(filePath, content) {
 			`${filePath}: application/domain code must not import infrastructure adapters.`,
 		);
 	}
+	if (/from\s+['"]@\/platform\/database\/sql\//u.test(content)) {
+		violations.push(
+			`${filePath}: application/domain code must not depend on the SQL layer; use a repository port.`,
+		);
+	}
 }
 
 function checkDeepRelativeImports(filePath, content) {
@@ -150,12 +156,12 @@ function checkDeepRelativeImports(filePath, content) {
 	);
 }
 
-function checkJsonStoreImports(filePath, content) {
+function checkSqlDatabaseImports(filePath, content) {
 	if (!filePath.startsWith('src/')) return;
-	if (!content.includes('json-file-store.service')) return;
-	if (allowedJsonStoreImportPatterns.some((pattern) => pattern.test(filePath))) return;
+	if (!/platform\/database\/sql\//u.test(content) && !content.includes('SQL_DATABASE')) return;
+	if (allowedSqlDatabaseImportPatterns.some((pattern) => pattern.test(filePath))) return;
 	violations.push(
-		`${filePath}: JsonFileStoreService may only be imported by persistence-owned adapters.`,
+		`${filePath}: the SQL database port may only be used by infrastructure adapters and the platform.`,
 	);
 }
 

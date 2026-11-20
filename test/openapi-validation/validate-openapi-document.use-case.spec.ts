@@ -20,6 +20,7 @@ import { createOpenApiDocumentFixture } from '../fixtures/openapi-document.fixtu
 
 const lintIssue: OpenApiValidationIssue = {
 	severity: 'warning',
+	category: 'spec',
 	code: 'OPENAPI_OPERATION_DESCRIPTION_MISSING',
 	message: 'Operation has neither summary nor description.',
 	path: '$.paths."/users".post',
@@ -63,8 +64,8 @@ class ValidStructuralValidator implements OpenApiStructuralValidator {
 class StaticLinter implements OpenApiLinter {
 	constructor(private readonly issues: readonly OpenApiValidationIssue[]) {}
 
-	lint(): readonly OpenApiValidationIssue[] {
-		return this.issues;
+	lint(): Promise<readonly OpenApiValidationIssue[]> {
+		return Promise.resolve(this.issues);
 	}
 }
 

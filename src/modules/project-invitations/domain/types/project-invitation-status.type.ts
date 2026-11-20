@@ -1,1 +1,3 @@
-export type ProjectInvitationStatus = 'pending' | 'accepted' | 'revoked' | 'expired';
+export const projectInvitationStatuses = ['pending', 'accepted', 'revoked', 'expired'] as const;
+
+export type ProjectInvitationStatus = (typeof projectInvitationStatuses)[number];

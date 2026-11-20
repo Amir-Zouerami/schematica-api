@@ -37,7 +37,7 @@ export class ValidateOpenApiDocumentUseCase implements UseCase<
 		private readonly env: EnvService,
 	) {}
 
-	execute(command: ValidateOpenApiDocumentCommand): Promise<ValidateOpenApiDocumentResult> {
+	async execute(command: ValidateOpenApiDocumentCommand): Promise<ValidateOpenApiDocumentResult> {
 		const lintPolicy = command.lintPolicy ?? this.env.validationPolicy;
 		const normalized = this.normalizer.normalize(command.document);
 		const structuralReport = this.structuralValidator.validate(normalized);
@@ -45,14 +45,14 @@ export class ValidateOpenApiDocumentUseCase implements UseCase<
 			(issue) => issue.severity === 'error',
 		);
 		const structuralWarnings = structuralReport.issues.filter(
-			(issue) => issue.severity === 'warning',
+			(issue) => issue.severity !== 'error',
 		);
 		const lintResult = this.lintPolicyEvaluator.evaluate({
-			issues: this.linter.lint(normalized),
+			issues: await this.linter.lint(normalized),
 			policy: lintPolicy,
 		});
 
-		return Promise.resolve({
+		return {
 			valid: structuralErrors.length === 0 && lintResult.blockingIssues.length === 0,
 			lintPolicy,
 			issueCounts: {
@@ -66,6 +66,6 @@ export class ValidateOpenApiDocumentUseCase implements UseCase<
 				lintWarnings: lintResult.warnings,
 				lintBlocking: lintResult.blockingIssues,
 			},
-		});
+		};
 	}
 }

@@ -1,15 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import type { JsonStoreProvider } from '@/platform/persistence/types/json-store-provider.type';
+import type { DatabaseProvider } from '@/platform/config/env.schema';
 
 import { StateIntegrityResponseDto } from './state-integrity-response.dto';
 
 class StateCollectionCompactionDto {
 	@ApiProperty()
 	readonly name!: string;
-
-	@ApiProperty()
-	readonly exists!: boolean;
 
 	@ApiProperty()
 	readonly compacted!: boolean;
@@ -25,21 +22,18 @@ class StateCollectionCompactionDto {
 
 	@ApiProperty({ minimum: 0 })
 	readonly removedMalformedRecordCount!: number;
-
-	@ApiProperty({ minimum: 0 })
-	readonly duplicateIdentityCount!: number;
 }
 
-/** Result for configured persistence state compaction. */
+/** Result for database compaction. */
 export class StateCompactResponseDto {
 	@ApiProperty({ format: 'date-time' })
 	readonly compactedAt!: string;
 
-	@ApiProperty({ enum: ['local-json-files', 'sqlite', 'postgresql'] })
-	readonly provider!: JsonStoreProvider;
+	@ApiProperty({ enum: ['sqlite', 'postgresql'] })
+	readonly provider!: DatabaseProvider;
 
-	@ApiProperty()
-	readonly rootDir!: string;
+	@ApiProperty({ description: 'Database file path or redacted connection target.' })
+	readonly location!: string;
 
 	@ApiProperty()
 	readonly dryRun!: boolean;
@@ -61,9 +55,6 @@ export class StateCompactResponseDto {
 
 	@ApiProperty({ minimum: 0 })
 	readonly removedMalformedRecordCount!: number;
-
-	@ApiProperty({ minimum: 0 })
-	readonly duplicateIdentityCount!: number;
 
 	@ApiProperty({ type: StateIntegrityResponseDto })
 	readonly integrity!: StateIntegrityResponseDto;

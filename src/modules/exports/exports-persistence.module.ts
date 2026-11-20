@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 
 import { EXPORT_JOB_REPOSITORY } from './application/tokens/exports.tokens';
-import { JsonFileExportJobRepository } from './infrastructure/repositories/json-file-export-job.repository';
+import { SqlExportJobRepository } from './infrastructure/repositories/sql-export-job.repository';
 
 /** Export-job repository binding shared by export routes and project deletion without route cycles. */
 @Module({
-	providers: [{ provide: EXPORT_JOB_REPOSITORY, useClass: JsonFileExportJobRepository }],
+	providers: [{ provide: EXPORT_JOB_REPOSITORY, useClass: SqlExportJobRepository }],
 	exports: [EXPORT_JOB_REPOSITORY],
 })
 export class ExportsPersistenceModule {}

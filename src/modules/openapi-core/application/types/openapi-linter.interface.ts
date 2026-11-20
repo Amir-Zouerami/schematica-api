@@ -2,10 +2,10 @@ import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/open
 import type { OpenApiValidationIssue } from './openapi-validation-report.interface';
 
 /**
- * Style linter port for OpenAPI documents. It is intentionally separate from structural validation
- * because Schematica must import real-world OpenAPI files that may violate documentation style rules
- * while still being valid enough for editing and export round-trips.
+ * Rule-based analysis of an OpenAPI document. It is separate from structural validation because
+ * Schematica must accept real-world files that break rules while staying editable; findings are
+ * classified by category so policy, not the rule engine, decides what blocks.
  */
 export interface OpenApiLinter {
-	lint(document: OpenApiJsonObject): readonly OpenApiValidationIssue[];
+	lint(document: OpenApiJsonObject): Promise<readonly OpenApiValidationIssue[]>;
 }

@@ -13,6 +13,7 @@ import type { LocalAuthSessionState } from '@/platform/auth/types/local-auth-ses
 import type { LocalAuthUserState } from '@/platform/auth/types/local-auth-user-state.interface';
 import type { EnvService } from '@/platform/config/env.service';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+import { FixedClock } from '../fixtures/fixed-clock';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 const userId = createEntityId();
@@ -61,6 +62,7 @@ function createService(
 		users,
 		sessions,
 		apiTokens,
+		new FixedClock(new Date('2026-06-26T12:00:00.000Z')),
 	);
 }
 

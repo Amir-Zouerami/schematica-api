@@ -43,6 +43,7 @@ function toOpenApiWarnings(
 ): readonly OpenApiValidationIssue[] {
 	return warnings.map((warning) => ({
 		severity: 'warning' as const,
+		category: 'style' as const,
 		code: warning.code,
 		message: warning.message,
 		path: '$.x-schematica-import.curl',

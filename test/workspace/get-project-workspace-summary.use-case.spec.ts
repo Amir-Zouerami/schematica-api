@@ -1,3 +1,5 @@
+import { toExportJobSummary } from '@/modules/exports/application/support/export-job-summary.mapper';
+import type { ExportJobSummary } from '@/modules/exports/application/types/export-job-summary.interface';
 import { describe, expect, it } from 'vitest';
 
 import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
@@ -363,6 +365,12 @@ class StaticExportJobRepository implements ExportJobRepository {
 
 	async listByProjectId(selectedProjectId: EntityId): Promise<readonly ExportJob[]> {
 		return this.exportJobs.filter((item) => item.projectId === selectedProjectId);
+	}
+
+	async listSummariesByProjectId(
+		selectedProjectId: EntityId,
+	): Promise<readonly ExportJobSummary[]> {
+		return (await this.listByProjectId(selectedProjectId)).map(toExportJobSummary);
 	}
 
 	async deleteByProject(): Promise<void> {}

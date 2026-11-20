@@ -1,6 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import { ApplicationError } from '@/shared/application/application-error';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
@@ -20,6 +22,8 @@ export class DeleteApiEnvironmentUseCase implements UseCase<
 		private readonly authorize: AuthorizeProjectActionUseCase,
 		@Inject(API_ENVIRONMENT_REPOSITORY)
 		private readonly environments: ApiEnvironmentRepository,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 		private readonly audit: RecordAuditEventUseCase,
 	) {}
 
@@ -29,21 +33,23 @@ export class DeleteApiEnvironmentUseCase implements UseCase<
 			actorUserId: command.actor.userId,
 			permission: 'environment.manage',
 		});
-		const environment = await this.environments.findById(command.environmentId);
-		if (environment === null || environment.projectId !== command.projectId) {
-			throw new ApplicationError('RESOURCE_NOT_FOUND', 'API environment was not found.');
-		}
-		const deleted = await this.environments.delete(command.environmentId);
-		if (deleted) {
-			await this.audit.execute({
-				projectId: command.projectId,
-				action: 'api_environment.deleted',
-				actor: toAuditActor(command.actor),
-				subject: { type: 'api_environment', id: command.environmentId },
-				summary: `Deleted API environment ${environment.name}.`,
-				metadata: { variableCount: environment.variables.length },
-			});
-		}
-		return { deleted };
+		return this.transactions.withTransaction(async () => {
+			const environment = await this.environments.findById(command.environmentId);
+			if (environment === null || environment.projectId !== command.projectId) {
+				throw new ApplicationError('RESOURCE_NOT_FOUND', 'API environment was not found.');
+			}
+			const deleted = await this.environments.delete(command.environmentId);
+			if (deleted) {
+				await this.audit.execute({
+					projectId: command.projectId,
+					action: 'api_environment.deleted',
+					actor: toAuditActor(command.actor),
+					subject: { type: 'api_environment', id: command.environmentId },
+					summary: `Deleted API environment ${environment.name}.`,
+					metadata: { variableCount: environment.variables.length },
+				});
+			}
+			return { deleted };
+		});
 	}
 }

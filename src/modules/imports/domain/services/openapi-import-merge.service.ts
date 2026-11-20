@@ -351,9 +351,9 @@ function isComponentSectionName(value: string): value is ImportComponentSectionN
 }
 
 function cloneObject(value: OpenApiJsonObject): MutableOpenApiJsonObject {
-	return JSON.parse(JSON.stringify(value)) as MutableOpenApiJsonObject;
+	return structuredClone(value);
 }
 
 function cloneValue(value: OpenApiJsonValue): OpenApiJsonValue {
-	return JSON.parse(JSON.stringify(value)) as OpenApiJsonValue;
+	return structuredClone(value);
 }
