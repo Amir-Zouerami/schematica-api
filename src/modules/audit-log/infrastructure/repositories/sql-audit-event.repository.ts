@@ -1,7 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { AuditEventFilter } from '@/modules/audit-log/application/types/audit-event-filter.interface';
 import type { AuditEventRepository } from '@/modules/audit-log/application/types/audit-event-repository.interface';
 import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlValue } from '@/platform/database/sql/sql-database.port';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
@@ -50,6 +52,34 @@ export class SqlAuditEventRepository implements AuditEventRepository {
 		);
 	}
 
+	async listAll(
+		filter: AuditEventFilter,
+		input: PaginationInput,
+	): Promise<PaginatedResult<AuditEvent>> {
+		const conditions: string[] = [];
+		const params: SqlValue[] = [];
+		if (filter.actorId !== undefined) {
+			conditions.push('actor_id = ?');
+			params.push(filter.actorId);
+		}
+		if (filter.action !== undefined) {
+			conditions.push('action = ?');
+			params.push(filter.action);
+		}
+		if (filter.targetId !== undefined) {
+			conditions.push('(subject_id = ? OR project_id = ?)');
+			params.push(filter.targetId, filter.targetId);
+		}
+		const { rows, meta } = await queryPage(this.database, {
+			select: '*',
+			from: 'audit_events',
+			...(conditions.length === 0 ? {} : { where: conditions.join(' AND '), params }),
+			orderBy: 'occurred_at DESC, id',
+			page: input,
+		});
+		return { items: readRows(rows, toAuditEvent), meta };
+	}
+
 	async listByProjectId(
 		projectId: EntityId,
 		input: PaginationInput,
@@ -83,7 +113,7 @@ function toAuditEvent(row: RowReader): AuditEvent {
 
 	return AuditEvent.create({
 		id: row.entityId('id'),
-		projectId: row.entityId('project_id'),
+		projectId: row.nullableEntityId('project_id'),
 		action: row.oneOf('action', auditActions),
 		actor,
 		subject,

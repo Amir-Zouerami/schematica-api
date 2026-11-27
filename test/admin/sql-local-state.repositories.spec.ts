@@ -9,6 +9,7 @@ import { SqlLocalStateMaintenanceRepository } from '@/modules/admin/infrastructu
 import { SqlLocalStateSnapshotRepository } from '@/modules/admin/infrastructure/repositories/sql-local-state-snapshot.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
+import { latestSchemaVersion, schemaMigrations } from '@/platform/database/migrations';
 import { RowReader } from '@/platform/database/sql/row-reader';
 import { createEntityId } from '@/shared/domain/entity-id';
 
@@ -78,8 +79,8 @@ describe.each(databaseEngines)('local state maintenance on $name', (engine) => {
 			provider: engine.name === 'SQLite' ? 'sqlite' : 'postgresql',
 			valid: true,
 			issueCount: 0,
-			schemaVersion: 1,
-			schemaMigrationCount: 1,
+			schemaVersion: latestSchemaVersion,
+			schemaMigrationCount: schemaMigrations.length,
 		});
 		expect(report.collections.find((entry) => entry.name === 'projects')).toMatchObject({
 			itemCount: 1,

@@ -9,7 +9,7 @@ import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-pe
 import { ExportsPersistenceModule } from '../exports/exports-persistence.module';
 import { ImportsPersistenceModule } from '../imports/imports-persistence.module';
 import { ProjectsPersistenceModule } from '../projects/projects-persistence.module';
-import { AdminAuthorizationService } from './application/admin-authorization.service';
+import { AdminAccessModule } from './admin-access.module';
 import { AdminDiagnosticsService } from './application/admin-diagnostics.service';
 import { AdminStateSnapshotService } from './application/admin-state-snapshot.service';
 import {
@@ -28,6 +28,7 @@ import { AdminUsersController } from './presentation/admin-users.controller';
 /** Instance administration module for self-hosted runtime operations. */
 @Module({
 	imports: [
+		AdminAccessModule,
 		IdentityModule,
 		PlatformAuthModule,
 		PlatformDiagnosticsModule,
@@ -37,9 +38,7 @@ import { AdminUsersController } from './presentation/admin-users.controller';
 		ExportsPersistenceModule,
 	],
 	controllers: [AdminUsersController, AdminStateController, AdminDiagnosticsController],
-	exports: [AdminAuthorizationService],
 	providers: [
-		AdminAuthorizationService,
 		AdminStateSnapshotService,
 		AdminDiagnosticsService,
 		{ provide: PLATFORM_DIAGNOSTICS_PROVIDER, useExisting: PlatformDiagnosticsService },

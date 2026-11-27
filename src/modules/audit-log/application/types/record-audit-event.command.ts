@@ -8,7 +8,8 @@ import type { EntityId } from '@/shared/domain/types/entity-id.type';
  * or authentication implementations. Actor is optional until the auth module exists.
  */
 export interface RecordAuditEventCommand {
-	readonly projectId: EntityId;
+	/** Null for events about the instance itself, such as accounts and teams. */
+	readonly projectId: EntityId | null;
 	readonly action: AuditAction;
 	readonly actor?: AuditActorState;
 	readonly subject: AuditSubjectState;

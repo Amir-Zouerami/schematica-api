@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { TeamsModule } from '@/modules/teams/teams.module';
+
 import { ActivityModule } from './modules/activity/activity.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { ApiComponentsModule } from './modules/api-components/api-components.module';
@@ -42,6 +44,7 @@ import { StorageModule } from './platform/storage/storage.module';
  */
 @Module({
 	imports: [
+		TeamsModule,
 		EnvModule,
 		LoggerModule,
 		HttpModule,

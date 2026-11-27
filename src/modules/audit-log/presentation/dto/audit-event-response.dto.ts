@@ -10,8 +10,8 @@ export class AuditEventResponseDto {
 	@ApiProperty({ format: 'uuid' })
 	readonly id!: string;
 
-	@ApiProperty({ format: 'uuid' })
-	readonly projectId!: string;
+	@ApiProperty({ format: 'uuid', nullable: true })
+	readonly projectId!: string | null;
 
 	@ApiProperty({ enum: auditActions })
 	readonly action!: (typeof auditActions)[number];

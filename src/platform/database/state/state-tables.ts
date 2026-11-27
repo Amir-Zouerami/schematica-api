@@ -70,7 +70,30 @@ export const stateTables: readonly StateTable[] = [
 			text('created_at'),
 			text('updated_at'),
 			optionalText('last_login_at'),
+			optionalText('picture_key'),
+			optionalText('picture_type'),
 		],
+	},
+	{
+		name: 'auth_identities',
+		primaryKey: ['provider', 'subject'],
+		columns: [text('provider'), text('subject'), text('user_id'), text('created_at')],
+	},
+	{
+		name: 'teams',
+		primaryKey: ['id'],
+		columns: [
+			text('id'),
+			text('name'),
+			text('name_key'),
+			text('created_at'),
+			text('updated_at'),
+		],
+	},
+	{
+		name: 'team_members',
+		primaryKey: ['team_id', 'user_id'],
+		columns: [text('team_id'), text('user_id')],
 	},
 	{
 		name: 'auth_sessions',
@@ -121,6 +144,21 @@ export const stateTables: readonly StateTable[] = [
 			text('created_at'),
 			text('updated_at'),
 		],
+	},
+	{
+		name: 'project_team_grants',
+		primaryKey: ['project_id', 'team_id'],
+		columns: [text('project_id'), text('team_id'), text('role')],
+	},
+	{
+		name: 'project_denials',
+		primaryKey: ['project_id', 'user_id'],
+		columns: [text('project_id'), text('user_id')],
+	},
+	{
+		name: 'project_links',
+		primaryKey: ['project_id', 'position'],
+		columns: [text('project_id'), integer('position'), text('name'), text('url')],
 	},
 	{
 		name: 'project_invitations',
@@ -276,7 +314,7 @@ export const stateTables: readonly StateTable[] = [
 		primaryKey: ['id'],
 		columns: [
 			text('id'),
-			text('project_id'),
+			optionalText('project_id'),
 			text('action'),
 			text('actor_type'),
 			optionalText('actor_id'),

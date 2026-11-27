@@ -7,6 +7,7 @@ import type { CommentThreadRepository } from '@/modules/comments/application/typ
 import type { CommentThreadState } from '@/modules/comments/domain/types/comment-thread-state.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { AUDIT_EVENT_REPOSITORY } from '@/modules/audit-log/application/tokens/audit-log.tokens';
@@ -62,7 +63,7 @@ export class ListProjectActivityUseCase implements UseCase<
 		});
 
 		const items = await Promise.all(
-			page.items.map(async (event) => this.toActivityItem(event.toState())),
+			page.items.map(async (event) => this.toActivityItem(query.projectId, event.toState())),
 		);
 
 		return {
@@ -71,10 +72,13 @@ export class ListProjectActivityUseCase implements UseCase<
 		};
 	}
 
-	private async toActivityItem(state: AuditEventState): Promise<ProjectActivityItem> {
+	private async toActivityItem(
+		projectId: EntityId,
+		state: AuditEventState,
+	): Promise<ProjectActivityItem> {
 		return {
 			id: state.id,
-			projectId: state.projectId,
+			projectId,
 			source: 'audit_event',
 			action: state.action,
 			actor: state.actor,

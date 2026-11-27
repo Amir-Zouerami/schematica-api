@@ -1,0 +1,1 @@
+export const INSTANCE_AUTHORIZER = Symbol('INSTANCE_AUTHORIZER');

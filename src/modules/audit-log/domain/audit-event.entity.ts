@@ -7,7 +7,8 @@ import type { AuditSubjectState } from './types/audit-subject-state.interface';
 
 interface CreateAuditEventInput {
 	readonly id: EntityId;
-	readonly projectId: EntityId;
+	/** Null for events about the instance itself, such as accounts and teams. */
+	readonly projectId: EntityId | null;
 	readonly action: AuditAction;
 	readonly actor?: AuditActorState;
 	readonly subject: AuditSubjectState;
@@ -44,7 +45,7 @@ export class AuditEvent {
 		return this.state.id;
 	}
 
-	get projectId(): EntityId {
+	get projectId(): EntityId | null {
 		return this.state.projectId;
 	}
 

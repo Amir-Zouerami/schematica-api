@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AccountDirectory } from '@/shared/application/types/account-directory.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+import type { InstanceAuthorizer } from '@/shared/application/types/instance-authorizer.interface';
 
 import { ApplicationError } from '@/shared/application/application-error';
 import { ACCOUNT_DIRECTORY } from '@/shared/application/tokens/account-directory.token';
@@ -13,7 +14,7 @@ import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-acto
  * separate; this guard is only for self-hosted instance administration such as users and snapshots.
  */
 @Injectable()
-export class AdminAuthorizationService {
+export class AdminAuthorizationService implements InstanceAuthorizer {
 	constructor(
 		@Inject(CURRENT_ACTOR_PROVIDER)
 		private readonly currentActor: CurrentActorProvider,
@@ -21,13 +22,17 @@ export class AdminAuthorizationService {
 		private readonly auth: AccountDirectory,
 	) {}
 
-	async getRequiredAdminActor(): Promise<AuthenticatedActor> {
-		const actor = this.currentActor.getRequiredActor();
-		if (actor.systemRole === 'admin') return actor;
-
+	async requireAdmin(actor: AuthenticatedActor): Promise<void> {
+		// The stored account decides, so a demoted administrator loses access at once.
 		const user = await this.auth.getUser(actor);
-		if (user.systemRole === 'admin' && user.status === 'active') return actor;
+		if (user.systemRole === 'admin' && user.status === 'active') return;
 
 		throw new ApplicationError('FORBIDDEN', 'Instance administrator access is required.');
+	}
+
+	async getRequiredAdminActor(): Promise<AuthenticatedActor> {
+		const actor = this.currentActor.getRequiredActor();
+		await this.requireAdmin(actor);
+		return actor;
 	}
 }

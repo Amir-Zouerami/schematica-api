@@ -28,6 +28,8 @@ import { ReleaseInfoService } from './platform/release/release-info.service';
 import { parseCliCommand, readBooleanFlag } from './platform/runtime/cli/cli-command';
 import { cliHelpText } from './platform/runtime/cli/help-text';
 
+const maximumRequestBody = '12mb';
+
 interface HealthcheckResult {
 	readonly ok: boolean;
 	readonly statusCode: number | null;
@@ -177,6 +179,8 @@ async function serve(flags: Readonly<Record<string, string>>): Promise<void> {
 	assertProductionServeConfiguration(env);
 
 	app.useLogger(appLogger);
+	// Whole OpenAPI documents and profile pictures arrive as JSON, far above the 100 KB default.
+	app.useBodyParser('json', { limit: maximumRequestBody });
 	app.enableCors({
 		origin: env.corsOrigins,
 		credentials: env.corsOrigins !== true,
