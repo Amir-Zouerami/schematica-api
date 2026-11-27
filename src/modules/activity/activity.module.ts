@@ -6,6 +6,7 @@ import { AccessControlModule } from '../access-control/access-control.module';
 import { AuditLogPersistenceModule } from '../audit-log/audit-log-persistence.module';
 import { CommentsPersistenceModule } from '../comments/comments-persistence.module';
 import { ProjectsPersistenceModule } from '../projects/projects-persistence.module';
+import { GetOperationAuthorshipUseCase } from './application/use-cases/get-operation-authorship.use-case';
 import { ListProjectActivityUseCase } from './application/use-cases/list-project-activity.use-case';
 import { ProjectActivityController } from './presentation/project-activity.controller';
 
@@ -19,6 +20,6 @@ import { ProjectActivityController } from './presentation/project-activity.contr
 		ProjectsPersistenceModule,
 	],
 	controllers: [ProjectActivityController],
-	providers: [ListProjectActivityUseCase],
+	providers: [GetOperationAuthorshipUseCase, ListProjectActivityUseCase],
 })
 export class ActivityModule {}

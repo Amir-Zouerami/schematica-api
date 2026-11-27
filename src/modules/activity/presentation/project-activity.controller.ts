@@ -1,11 +1,18 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { Controller, Get, Inject, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
+import { GetOperationAuthorshipUseCase } from '../application/use-cases/get-operation-authorship.use-case';
 import { ListProjectActivityUseCase } from '../application/use-cases/list-project-activity.use-case';
 import { ListProjectActivityQueryDto } from './dto/list-project-activity-query.dto';
+import {
+	OperationAuthorshipQueryDto,
+	OperationAuthorshipResponseDto,
+} from './dto/operation-authorship.dto';
 import { ProjectActivityListResponseDto } from './dto/project-activity-list-response.dto';
 import { toProjectActivityListResponseDto } from './mappers/project-activity-response.mapper';
 
@@ -14,8 +21,10 @@ import { toProjectActivityListResponseDto } from './mappers/project-activity-res
 @Controller('projects/:projectId/activity')
 export class ProjectActivityController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listProjectActivity: ListProjectActivityUseCase,
+		private readonly getAuthorship: GetOperationAuthorshipUseCase,
 	) {}
 
 	@Get()
@@ -33,5 +42,25 @@ export class ProjectActivityController {
 		});
 
 		return toProjectActivityListResponseDto(result);
+	}
+
+	@Get('authorship')
+	@ApiOperation({ summary: 'Who created a request and who changed it last' })
+	@ApiOkResponse({ type: OperationAuthorshipResponseDto })
+	async authorship(
+		@Param('projectId', new ParseUUIDPipe({ version: '4' })) projectId: string,
+		@Query() query: OperationAuthorshipQueryDto,
+	): Promise<OperationAuthorshipResponseDto> {
+		const { createdBy, updatedBy } = await this.getAuthorship.execute({
+			projectId: parseEntityId(projectId),
+			actor: this.currentActor.getRequiredActor(),
+			method: query.method,
+			path: query.path,
+		});
+
+		return {
+			createdBy: createdBy === null ? null : { ...createdBy, at: createdBy.at.toISOString() },
+			updatedBy: updatedBy === null ? null : { ...updatedBy, at: updatedBy.at.toISOString() },
+		};
 	}
 }
