@@ -44,13 +44,18 @@ export class UsersController {
 	@ApiOperation({ summary: 'List the people on this instance' })
 	@ApiOkResponse({ type: UserDirectoryResponseDto })
 	async list(): Promise<UserDirectoryResponseDto> {
-		this.currentActor.getRequiredActor();
-		const users = await this.accounts.listUsers();
+		const actor = this.currentActor.getRequiredActor();
+		const [viewer, users] = await Promise.all([
+			this.accounts.getUser(actor),
+			this.accounts.listUsers(),
+		]);
+		// Anyone GitLab vouches for can become a guest, so guests do not get everyone's address.
+		const maySee = (userId: string) => viewer.systemRole !== 'guest' || userId === viewer.id;
 		return {
 			items: users.map(({ id, displayName, email, status, hasPicture }) => ({
 				id,
 				displayName,
-				email,
+				email: maySee(id) ? email : null,
 				active: status === 'active',
 				hasPicture,
 			})),

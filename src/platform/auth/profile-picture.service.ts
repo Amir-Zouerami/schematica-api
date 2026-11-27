@@ -6,12 +6,14 @@ import type {
 	ProfilePicture,
 	ProfilePictures,
 } from '@/shared/application/types/profile-pictures.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { OBJECT_STORAGE } from '@/platform/storage/object-storage.port';
 import { parseStorageObjectKey } from '@/platform/storage/types/storage-object-key.type';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 
 import type { LocalAuthUserRepository } from './types/local-auth-repository.interface';
 
@@ -29,6 +31,8 @@ export class ProfilePictureService implements ProfilePictures {
 		private readonly storage: ObjectStorage,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 	) {}
 
 	async set(userId: EntityId, content: Buffer): Promise<void> {
@@ -40,19 +44,27 @@ export class ProfilePictureService implements ProfilePictures {
 		if (contentType === null) {
 			throw new ApplicationError('VALIDATION_FAILED', 'Use a JPG, PNG or GIF image.');
 		}
-		const user = await this.users.findById(userId);
-		if (user === null) {
+		if ((await this.users.findById(userId)) === null) {
 			throw new ApplicationError('RESOURCE_NOT_FOUND', 'User was not found.');
 		}
 
 		const key = parseStorageObjectKey(`pictures/${userId}`);
 		await this.storage.putObject({ key, content, contentType });
-		await this.users.save({
-			...user,
-			pictureKey: key,
-			pictureType: contentType,
-			updatedAt: this.clock.now().toISOString(),
-		});
+		// The account is read again under the write lock: saving an earlier copy of it could undo a
+		// deactivation or a password reset that happened while the file was being stored.
+		await this.transactions.withTransaction(
+			async () => {
+				const user = await this.users.findById(userId);
+				if (user === null) return;
+				await this.users.save({
+					...user,
+					pictureKey: key,
+					pictureType: contentType,
+					updatedAt: this.clock.now().toISOString(),
+				});
+			},
+			{ label: 'auth.set_picture' },
+		);
 	}
 
 	async get(userId: EntityId): Promise<ProfilePicture | null> {

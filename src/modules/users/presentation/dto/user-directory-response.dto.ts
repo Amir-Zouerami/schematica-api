@@ -7,8 +7,8 @@ export class DirectoryUserDto {
 	@ApiProperty()
 	readonly displayName!: string;
 
-	@ApiProperty()
-	readonly email!: string;
+	@ApiProperty({ type: String, nullable: true, description: 'Hidden from guests.' })
+	readonly email!: string | null;
 
 	@ApiProperty()
 	readonly active!: boolean;

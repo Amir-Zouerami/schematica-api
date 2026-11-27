@@ -115,9 +115,15 @@ describe('access, accounts and notifications over HTTP', () => {
 		expect((await call('POST', '/admin/teams', owner.token, { name: 'x' })).status).toBe(403);
 	});
 
-	it('stops guests creating projects', async () => {
+	it('stops guests creating projects and reading other addresses', async () => {
 		const guest = await account('guest@example.com', 'Guest', 'guest');
 		expect((await call('POST', '/projects', guest.token, { name: 'Nope' })).status).toBe(403);
+
+		const directory = await call('GET', '/users', guest.token);
+		const people = directory.body['items'] as unknown as { id: string; email: string | null }[];
+		expect(people.filter((person) => person.email !== null).map((p) => p.id)).toEqual([
+			guest.id,
+		]);
 	});
 
 	it('protects project edits with If-Match and refuses script links', async () => {
