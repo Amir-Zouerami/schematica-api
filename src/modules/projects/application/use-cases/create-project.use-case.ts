@@ -1,10 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectOwnerGranter } from '@/modules/access-control/application/types/project-owner-granter.interface';
+import type { ProjectCreator } from '@/modules/projects/application/types/project-creator.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { GrantProjectOwnerUseCase } from '@/modules/access-control/application/use-cases/grant-project-owner.use-case';
+import { PROJECT_OWNER_GRANTER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
@@ -22,13 +24,16 @@ import { PROJECT_REPOSITORY } from '../types/project-repository.token';
  * every project-scoped use-case can immediately rely on membership-based authorization.
  */
 @Injectable()
-export class CreateProjectUseCase implements UseCase<CreateProjectCommand, ProjectReadModel> {
+export class CreateProjectUseCase
+	implements ProjectCreator, UseCase<CreateProjectCommand, ProjectReadModel>
+{
 	constructor(
 		@Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
 		@Inject(CLOCK) private readonly clock: Clock,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
-		private readonly grantProjectOwner: GrantProjectOwnerUseCase,
+		@Inject(PROJECT_OWNER_GRANTER)
+		private readonly grantProjectOwner: ProjectOwnerGranter,
 	) {}
 
 	async execute(command: CreateProjectCommand): Promise<ProjectReadModel> {

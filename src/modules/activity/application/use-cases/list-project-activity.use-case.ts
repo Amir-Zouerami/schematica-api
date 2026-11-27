@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { AuditEventRepository } from '@/modules/audit-log/application/types/audit-event-repository.interface';
 import type { AuditEventState } from '@/modules/audit-log/domain/types/audit-event-state.interface';
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
@@ -7,7 +8,7 @@ import type { CommentThreadState } from '@/modules/comments/domain/types/comment
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { AUDIT_EVENT_REPOSITORY } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
@@ -39,7 +40,8 @@ export class ListProjectActivityUseCase implements UseCase<
 		private readonly auditEvents: AuditEventRepository,
 		@Inject(COMMENT_THREAD_REPOSITORY)
 		private readonly commentThreads: CommentThreadRepository,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 	) {}
 
 	async execute(query: ListProjectActivityQuery): Promise<ListProjectActivityResult> {

@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
@@ -25,7 +26,8 @@ export class UpdateProjectUseCase implements UseCase<UpdateProjectCommand, Proje
 	constructor(
 		@Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
 		@Inject(CLOCK) private readonly clock: Clock,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
 	) {}

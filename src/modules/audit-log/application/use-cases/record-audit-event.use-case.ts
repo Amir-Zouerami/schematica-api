@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
@@ -17,7 +18,9 @@ import { AUDIT_EVENT_REPOSITORY } from '../tokens/audit-log.tokens';
  * use-cases can record changes without learning repository details or future persistence choices.
  */
 @Injectable()
-export class RecordAuditEventUseCase implements UseCase<RecordAuditEventCommand, AuditEvent> {
+export class RecordAuditEventUseCase
+	implements AuditRecorder, UseCase<RecordAuditEventCommand, AuditEvent>
+{
 	constructor(
 		@Inject(AUDIT_EVENT_REPOSITORY)
 		private readonly auditEvents: AuditEventRepository,

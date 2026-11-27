@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
 import { ApplicationError } from '@/shared/application/application-error';
 
@@ -27,7 +28,8 @@ export class ListApiDocumentRevisionsUseCase implements UseCase<
 		private readonly projects: ProjectRepository,
 		@Inject(API_DOCUMENT_REPOSITORY)
 		private readonly documents: ApiDocumentRepository,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 	) {}
 
 	async execute(query: ListApiDocumentRevisionsQuery): Promise<ListApiDocumentRevisionsResult> {

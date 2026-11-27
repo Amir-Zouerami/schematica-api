@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 
 import type { ExporterRegistry } from '../types/exporter-registry.interface';
 import type { ListExportFormatsQuery } from '../types/list-export-formats.query';
@@ -22,7 +23,8 @@ export class ListExportFormatsUseCase implements UseCase<
 	constructor(
 		@Inject(EXPORTER_REGISTRY)
 		private readonly exporterRegistry: ExporterRegistry,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 	) {}
 
 	async execute(query: ListExportFormatsQuery): Promise<ListExportFormatsResult> {

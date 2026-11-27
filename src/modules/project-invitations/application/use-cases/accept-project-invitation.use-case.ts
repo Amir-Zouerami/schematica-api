@@ -1,13 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
+import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
-import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { normalizeInvitationEmail } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -40,7 +41,8 @@ export class AcceptProjectInvitationUseCase implements UseCase<
 		private readonly clock: Clock,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
-		private readonly audit: RecordAuditEventUseCase,
+		@Inject(AUDIT_RECORDER)
+		private readonly audit: AuditRecorder,
 	) {}
 
 	async execute(command: AcceptProjectInvitationCommand): Promise<ProjectInvitationReadModel> {

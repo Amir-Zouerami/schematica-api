@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 
 import type { ListProjectInvitationsQuery } from '../types/list-project-invitations.query';
 import type { ProjectInvitationReadModel } from '../types/project-invitation-read-model.interface';
@@ -20,7 +21,8 @@ export class ListProjectInvitationsUseCase implements UseCase<
 	constructor(
 		@Inject(PROJECT_INVITATION_REPOSITORY)
 		private readonly invitations: ProjectInvitationRepository,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 	) {}
 
 	async execute(

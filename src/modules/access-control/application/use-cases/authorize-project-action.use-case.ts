@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { getProjectPermissionsForRole } from '@/modules/access-control/domain/project-permissions';
@@ -15,7 +16,9 @@ import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
  * touching protected state instead of duplicating role checks in controllers or repositories.
  */
 @Injectable()
-export class AuthorizeProjectActionUseCase implements UseCase<AuthorizeProjectActionCommand, void> {
+export class AuthorizeProjectActionUseCase
+	implements ProjectAuthorizer, UseCase<AuthorizeProjectActionCommand, void>
+{
 	constructor(
 		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
 		private readonly memberships: ProjectMembershipRepository,

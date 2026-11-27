@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 
 import type { GetCollaborationStateQuery } from '../types/collaboration-commands';
@@ -19,7 +20,8 @@ export class GetCollaborationStateUseCase implements UseCase<
 	CollaborationStateResult
 > {
 	constructor(
-		private readonly authorize: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorize: ProjectAuthorizer,
 		@Inject(COLLABORATION_REPOSITORY)
 		private readonly collaboration: CollaborationRepository,
 		@Inject(CLOCK)

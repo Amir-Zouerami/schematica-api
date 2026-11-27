@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { PlatformDiagnosticsProvider } from '@/modules/admin/application/types/platform-diagnostics-provider.interface';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { ExportJobRepository } from '@/modules/exports/application/types/export-job-repository.interface';
 import type { ExportJob } from '@/modules/exports/domain/export-job.entity';
@@ -12,6 +13,7 @@ import type {
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Project } from '@/modules/projects/domain/project.entity';
 
+import { PLATFORM_DIAGNOSTICS_PROVIDER } from '@/modules/admin/application/tokens/admin.tokens';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { EXPORT_JOB_REPOSITORY } from '@/modules/exports/application/tokens/exports.tokens';
 import {
@@ -29,7 +31,6 @@ import {
 	type OpenApiLintPolicy,
 } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import { PlatformDiagnosticsService } from '@/platform/diagnostics/platform-diagnostics.service';
 
 import type {
 	AdminDiagnosticsDocumentSummary,
@@ -49,7 +50,8 @@ const recentItemLimit = 10;
 @Injectable()
 export class AdminDiagnosticsService {
 	constructor(
-		private readonly platformDiagnostics: PlatformDiagnosticsService,
+		@Inject(PLATFORM_DIAGNOSTICS_PROVIDER)
+		private readonly platformDiagnostics: PlatformDiagnosticsProvider,
 		@Inject(PROJECT_REPOSITORY)
 		private readonly projects: ProjectRepository,
 		@Inject(API_DOCUMENT_REPOSITORY)

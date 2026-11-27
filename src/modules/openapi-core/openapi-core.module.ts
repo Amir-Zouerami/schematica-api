@@ -1,8 +1,12 @@
 import { Module } from '@nestjs/common';
 
+import { OPENAPI_DOCUMENT_PARSER } from '@/modules/openapi-core/application/tokens/openapi-core.tokens';
 import { EnvModule } from '@/platform/config/env.module';
+import { EnvService } from '@/platform/config/env.service';
 
 import {
+	LINT_POLICY_DEFAULTS,
+	OPENAPI_DOCUMENT_VALIDATOR,
 	OPENAPI_JSON_PARSER,
 	OPENAPI_LINT_POLICY_EVALUATOR,
 	OPENAPI_LINTER,
@@ -28,8 +32,11 @@ import { OpenApiCoreController } from './presentation/openapi-core.controller';
 	imports: [EnvModule],
 	controllers: [OpenApiCoreController],
 	providers: [
+		{ provide: OPENAPI_DOCUMENT_PARSER, useExisting: ParseOpenApiDocumentUseCase },
 		ParseOpenApiDocumentUseCase,
 		ValidateOpenApiDocumentUseCase,
+		{ provide: OPENAPI_DOCUMENT_VALIDATOR, useExisting: ValidateOpenApiDocumentUseCase },
+		{ provide: LINT_POLICY_DEFAULTS, useExisting: EnvService },
 		{ provide: OPENAPI_JSON_PARSER, useClass: JsonOpenApiParserService },
 		{ provide: OPENAPI_YAML_PARSER, useClass: YamlOpenApiParserService },
 		{ provide: OPENAPI_NORMALIZER, useClass: BasicOpenApiNormalizerService },
@@ -37,6 +44,6 @@ import { OpenApiCoreController } from './presentation/openapi-core.controller';
 		{ provide: OPENAPI_LINTER, useClass: SpectralOpenApiLinterService },
 		{ provide: OPENAPI_LINT_POLICY_EVALUATOR, useClass: EnvOpenApiLintPolicyEvaluatorService },
 	],
-	exports: [ParseOpenApiDocumentUseCase, ValidateOpenApiDocumentUseCase],
+	exports: [ParseOpenApiDocumentUseCase, OPENAPI_DOCUMENT_PARSER, OPENAPI_DOCUMENT_VALIDATOR],
 })
 export class OpenApiCoreModule {}

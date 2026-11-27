@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { PROJECT_NOTIFIER } from '@/modules/notifications/application/tokens/notifications.tokens';
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
 
@@ -16,11 +17,12 @@ import { ProjectNotificationsController } from './presentation/project-notificat
 	imports: [ClockModule, IdentityModule, AccessControlModule, NotificationsPersistenceModule],
 	controllers: [ProjectNotificationsController],
 	providers: [
+		{ provide: PROJECT_NOTIFIER, useExisting: CreateProjectNotificationsUseCase },
 		CreateProjectNotificationsUseCase,
 		ListProjectNotificationsUseCase,
 		MarkProjectNotificationReadUseCase,
 		MarkProjectNotificationsReadUseCase,
 	],
-	exports: [CreateProjectNotificationsUseCase],
+	exports: [PROJECT_NOTIFIER],
 })
 export class NotificationsModule {}

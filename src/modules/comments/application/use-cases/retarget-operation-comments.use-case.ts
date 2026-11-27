@@ -1,27 +1,21 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { OperationCommentRetargeter } from '@/modules/comments/application/types/operation-comment-retargeter.interface';
+import type { RetargetOperationCommentsCommand } from '@/modules/comments/application/types/retarget-operation-comments.command';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
 
 import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
-
-export interface RetargetOperationCommentsCommand {
-	readonly projectId: EntityId;
-	readonly from: { readonly path: string; readonly method: string };
-	readonly to: { readonly path: string; readonly method: string };
-}
 
 /**
  * Carries the discussion of an operation along when its path or method changes. Call it inside the
  * transaction that moves the operation.
  */
 @Injectable()
-export class RetargetOperationCommentsUseCase implements UseCase<
-	RetargetOperationCommentsCommand,
-	void
-> {
+export class RetargetOperationCommentsUseCase
+	implements OperationCommentRetargeter, UseCase<RetargetOperationCommentsCommand, void>
+{
 	constructor(
 		@Inject(COMMENT_THREAD_REPOSITORY)
 		private readonly threads: CommentThreadRepository,

@@ -6,3 +6,7 @@ export const PROJECT_MEMBERSHIP_REPOSITORY = Symbol('PROJECT_MEMBERSHIP_REPOSITO
 
 /** Token for the port that resolves member user ids to profiles. */
 export const MEMBER_DIRECTORY = Symbol('MEMBER_DIRECTORY');
+
+export const PROJECT_AUTHORIZER = Symbol('PROJECT_AUTHORIZER');
+
+export const PROJECT_OWNER_GRANTER = Symbol('PROJECT_OWNER_GRANTER');

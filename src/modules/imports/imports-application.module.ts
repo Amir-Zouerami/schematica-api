@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { IMPORT_PREVIEWER } from '@/modules/imports/application/tokens/imports.tokens';
+import { IMPORT_APPLIER } from '@/modules/imports/application/tokens/imports.tokens';
 import { ClockModule } from '@/platform/clock/clock.module';
 
 import { AccessControlModule } from '../access-control/access-control.module';
@@ -40,6 +42,8 @@ import { PostmanCollectionImporter } from './infrastructure/importers/postman-co
 		ImportsPersistenceModule,
 	],
 	providers: [
+		{ provide: IMPORT_APPLIER, useExisting: ApplyImportUseCase },
+		{ provide: IMPORT_PREVIEWER, useExisting: PreviewImportUseCase },
 		PreviewImportUseCase,
 		ApplyImportUseCase,
 		OpenApiImportDiffService,
@@ -75,10 +79,12 @@ import { PostmanCollectionImporter } from './infrastructure/importers/postman-co
 		{ provide: IMPORTER_REGISTRY, useClass: DefaultImporterRegistry },
 	],
 	exports: [
-		PreviewImportUseCase,
-		ApplyImportUseCase,
+		IMPORT_PREVIEWER,
+		IMPORT_APPLIER,
 		OpenApiImportDiffService,
 		IMPORTER_REGISTRY,
+		ApplyImportUseCase,
+		PreviewImportUseCase,
 	],
 })
 export class ImportsApplicationModule {}

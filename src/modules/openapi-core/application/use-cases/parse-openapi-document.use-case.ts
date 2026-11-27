@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { OpenApiDocumentParser } from '@/modules/openapi-core/application/types/openapi-document-parser.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { OpenApiDocument } from '@/modules/openapi-core/domain/openapi-document.entity';
@@ -29,10 +30,11 @@ import { buildOpenApiDocumentState } from './support/build-openapi-document-stat
  * so imported customer files are not rejected merely for documentation-quality issues.
  */
 @Injectable()
-export class ParseOpenApiDocumentUseCase implements UseCase<
-	ParseOpenApiDocumentCommand,
-	ParseOpenApiDocumentResult
-> {
+export class ParseOpenApiDocumentUseCase
+	implements
+		OpenApiDocumentParser,
+		UseCase<ParseOpenApiDocumentCommand, ParseOpenApiDocumentResult>
+{
 	constructor(
 		@Inject(OPENAPI_JSON_PARSER)
 		private readonly jsonParser: OpenApiParser,

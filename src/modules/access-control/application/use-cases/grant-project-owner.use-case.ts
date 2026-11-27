@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectOwnerGranter } from '@/modules/access-control/application/types/project-owner-granter.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
@@ -16,7 +17,9 @@ import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
  * the future durable implementation can run it in the same transaction as project creation.
  */
 @Injectable()
-export class GrantProjectOwnerUseCase implements UseCase<GrantProjectOwnerCommand, void> {
+export class GrantProjectOwnerUseCase
+	implements ProjectOwnerGranter, UseCase<GrantProjectOwnerCommand, void>
+{
 	constructor(
 		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
 		private readonly memberships: ProjectMembershipRepository,

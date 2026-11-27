@@ -26,6 +26,7 @@ for (const filePath of [...tsFiles, ...mjsFiles]) {
 	checkUnsafeAny(normalizedPath, content);
 	checkJSDocNoise(normalizedPath, content);
 	checkLayerImports(normalizedPath, content);
+	checkDependencyInversion(normalizedPath, content);
 	checkDeepRelativeImports(normalizedPath, content);
 	checkSqlDatabaseImports(normalizedPath, content);
 	checkInMemoryRepositories(normalizedPath);
@@ -143,6 +144,26 @@ function checkLayerImports(filePath, content) {
 		violations.push(
 			`${filePath}: application/domain code must not depend on the SQL layer; use a repository port.`,
 		);
+	}
+}
+
+/**
+ * Application and domain code depends on interfaces. Another module's use cases and the platform's
+ * services are reached through a port and its token, so only types and tokens may be imported.
+ */
+function checkDependencyInversion(filePath, content) {
+	const owner = /^src\/modules\/([^/]+)\/(?:application|domain)\//u.exec(filePath)?.[1];
+	if (owner === undefined) return;
+	const imports = content.matchAll(/^import\s+(type\s+)?[^;]*?from\s+'([^']+)';/gmu);
+	for (const [, typeOnly, source] of imports) {
+		if (typeOnly !== undefined) continue;
+		if (source.startsWith('@/platform/') && !/\.(?:token|tokens|constants)$/u.test(source)) {
+			violations.push(`${filePath}: depend on an interface, not on ${source}.`);
+		}
+		const other = /^@\/modules\/([^/]+)\/application\/use-cases\//u.exec(source)?.[1];
+		if (other !== undefined && other !== owner) {
+			violations.push(`${filePath}: depend on a port of ${other}, not on its use case.`);
+		}
 	}
 }
 

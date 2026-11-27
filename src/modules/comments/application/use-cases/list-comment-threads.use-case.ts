@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { CommentResource } from '@/modules/comments/domain/comment-resource';
 
 import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
@@ -18,7 +19,8 @@ export class ListCommentThreadsUseCase implements UseCase<
 	CommentThreadListResult
 > {
 	constructor(
-		private readonly authorize: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorize: ProjectAuthorizer,
 		@Inject(COMMENT_THREAD_REPOSITORY)
 		private readonly threads: CommentThreadRepository,
 	) {}

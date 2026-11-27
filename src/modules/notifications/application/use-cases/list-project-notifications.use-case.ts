@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 
 import type { ListProjectNotificationsQuery } from '../types/list-project-notifications.query';
 import type { ProjectNotificationRepository } from '../types/project-notification-repository.interface';
@@ -17,7 +18,8 @@ export class ListProjectNotificationsUseCase implements UseCase<
 	ProjectNotificationListResult
 > {
 	constructor(
-		private readonly authorize: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorize: ProjectAuthorizer,
 		@Inject(PROJECT_NOTIFICATION_REPOSITORY)
 		private readonly notifications: ProjectNotificationRepository,
 	) {}

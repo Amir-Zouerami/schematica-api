@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { PlatformAuthModule } from '@/platform/auth/platform-auth.module';
 import { PlatformDiagnosticsModule } from '@/platform/diagnostics/platform-diagnostics.module';
+import { PlatformDiagnosticsService } from '@/platform/diagnostics/platform-diagnostics.service';
 import { IdentityModule } from '@/platform/identity/identity.module';
 
 import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
@@ -15,6 +16,7 @@ import {
 	LOCAL_STATE_BACKUP_REPOSITORY,
 	LOCAL_STATE_MAINTENANCE_REPOSITORY,
 	LOCAL_STATE_SNAPSHOT_REPOSITORY,
+	PLATFORM_DIAGNOSTICS_PROVIDER,
 } from './application/tokens/admin.tokens';
 import { LocalFileStateBackupRepository } from './infrastructure/repositories/local-file-state-backup.repository';
 import { SqlLocalStateMaintenanceRepository } from './infrastructure/repositories/sql-local-state-maintenance.repository';
@@ -40,6 +42,7 @@ import { AdminUsersController } from './presentation/admin-users.controller';
 		AdminAuthorizationService,
 		AdminStateSnapshotService,
 		AdminDiagnosticsService,
+		{ provide: PLATFORM_DIAGNOSTICS_PROVIDER, useExisting: PlatformDiagnosticsService },
 		{
 			provide: LOCAL_STATE_SNAPSHOT_REPOSITORY,
 			useClass: SqlLocalStateSnapshotRepository,

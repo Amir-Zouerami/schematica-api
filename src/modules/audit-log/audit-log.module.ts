@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
 
@@ -23,7 +24,11 @@ import { AuditLogController } from './presentation/audit-log.controller';
 		ProjectsPersistenceModule,
 	],
 	controllers: [AuditLogController],
-	providers: [RecordAuditEventUseCase, ListAuditEventsUseCase],
-	exports: [RecordAuditEventUseCase],
+	providers: [
+		{ provide: AUDIT_RECORDER, useExisting: RecordAuditEventUseCase },
+		RecordAuditEventUseCase,
+		ListAuditEventsUseCase,
+	],
+	exports: [AUDIT_RECORDER],
 })
 export class AuditLogModule {}

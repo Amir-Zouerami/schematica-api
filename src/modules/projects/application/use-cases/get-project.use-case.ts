@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 
 import type { GetProjectQuery } from '../types/get-project.query';
@@ -20,7 +21,8 @@ import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 export class GetProjectUseCase implements UseCase<GetProjectQuery, ProjectReadModel> {
 	constructor(
 		@Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 	) {}
 
 	async execute(query: GetProjectQuery): Promise<ProjectReadModel> {

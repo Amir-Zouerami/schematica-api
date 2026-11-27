@@ -1,10 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
+import type { AccountDirectory } from '@/shared/application/types/account-directory.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
 
-import { LocalAuthService } from '@/platform/auth/local-auth.service';
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { ApplicationError } from '@/shared/application/application-error';
+import { ACCOUNT_DIRECTORY } from '@/shared/application/tokens/account-directory.token';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 
 /**
  * Instance-wide admin guard for operational endpoints. Project access-control intentionally stays
@@ -13,8 +15,10 @@ import { ApplicationError } from '@/shared/application/application-error';
 @Injectable()
 export class AdminAuthorizationService {
 	constructor(
-		private readonly currentActor: CurrentActorService,
-		private readonly auth: LocalAuthService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
+		@Inject(ACCOUNT_DIRECTORY)
+		private readonly auth: AccountDirectory,
 	) {}
 
 	async getRequiredAdminActor(): Promise<AuthenticatedActor> {

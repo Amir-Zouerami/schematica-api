@@ -1,12 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
+import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -35,12 +37,14 @@ export class RestoreApiDocumentRevisionUseCase implements UseCase<
 		private readonly projects: ProjectRepository,
 		@Inject(API_DOCUMENT_REPOSITORY)
 		private readonly documents: ApiDocumentRepository,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
-		private readonly recordAuditEvent: RecordAuditEventUseCase,
+		@Inject(AUDIT_RECORDER)
+		private readonly recordAuditEvent: AuditRecorder,
 	) {}
 
 	async execute(

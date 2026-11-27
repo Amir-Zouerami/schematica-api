@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
+import type { ProjectNotifier } from '@/modules/notifications/application/types/project-notifier.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
@@ -20,10 +21,11 @@ import { PROJECT_NOTIFICATION_REPOSITORY } from '../tokens/notifications.tokens'
  * business action that generated the notification.
  */
 @Injectable()
-export class CreateProjectNotificationsUseCase implements UseCase<
-	CreateProjectNotificationsCommand,
-	readonly ProjectNotification[]
-> {
+export class CreateProjectNotificationsUseCase
+	implements
+		ProjectNotifier,
+		UseCase<CreateProjectNotificationsCommand, readonly ProjectNotification[]>
+{
 	constructor(
 		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
 		private readonly memberships: ProjectMembershipRepository,

@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 
@@ -10,7 +12,6 @@ import type { DeleteProjectMembershipCommand } from '../types/delete-project-mem
 import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
 
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
-import { AuthorizeProjectActionUseCase } from './authorize-project-action.use-case';
 
 /**
  * Removes a direct project membership while preserving the mandatory owner invariant. This endpoint
@@ -24,7 +25,8 @@ export class DeleteProjectMembershipUseCase implements UseCase<
 	constructor(
 		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
 		private readonly memberships: ProjectMembershipRepository,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
 	) {}

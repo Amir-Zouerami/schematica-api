@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 
 import type { LeavePresenceCommand } from '../types/collaboration-commands';
 import type { CollaborationRepository } from '../types/collaboration-repository.interface';
@@ -16,7 +17,8 @@ export class LeavePresenceUseCase implements UseCase<
 	{ readonly left: boolean }
 > {
 	constructor(
-		private readonly authorize: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorize: ProjectAuthorizer,
 		@Inject(COLLABORATION_REPOSITORY)
 		private readonly collaboration: CollaborationRepository,
 	) {}

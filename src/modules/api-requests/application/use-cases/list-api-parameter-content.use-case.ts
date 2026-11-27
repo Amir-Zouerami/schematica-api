@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { OpenApiRequestEditor } from '@/modules/api-requests/domain/openapi-request-editor.service';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
@@ -26,7 +27,8 @@ export class ListApiParameterContentUseCase implements UseCase<
 		private readonly projects: ProjectRepository,
 		@Inject(API_DOCUMENT_REPOSITORY)
 		private readonly documents: ApiDocumentRepository,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 		private readonly requestEditor: OpenApiRequestEditor,
 	) {}
 

@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ImportApplier } from '@/modules/imports/application/types/import-applier.interface';
+import type { ImportPreviewer } from '@/modules/imports/application/types/import-previewer.interface';
+import type { ProjectCreator } from '@/modules/projects/application/types/project-creator.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { ApplyImportUseCase } from '@/modules/imports/application/use-cases/apply-import.use-case';
-import { PreviewImportUseCase } from '@/modules/imports/application/use-cases/preview-import.use-case';
-import { CreateProjectUseCase } from '@/modules/projects/application/use-cases/create-project.use-case';
+import { IMPORT_PREVIEWER } from '@/modules/imports/application/tokens/imports.tokens';
+import { IMPORT_APPLIER } from '@/modules/imports/application/tokens/imports.tokens';
+import { PROJECT_CREATOR } from '@/modules/projects/application/tokens/projects.tokens';
 
 import type { SampleProjectCatalog } from '../types/sample-project-catalog.interface';
 
@@ -20,9 +23,12 @@ export class AddSampleProjectsUseCase implements UseCase<AuthenticatedActor, voi
 	constructor(
 		@Inject(SAMPLE_PROJECT_CATALOG)
 		private readonly catalog: SampleProjectCatalog,
-		private readonly createProject: CreateProjectUseCase,
-		private readonly previewImport: PreviewImportUseCase,
-		private readonly applyImport: ApplyImportUseCase,
+		@Inject(PROJECT_CREATOR)
+		private readonly createProject: ProjectCreator,
+		@Inject(IMPORT_PREVIEWER)
+		private readonly previewImport: ImportPreviewer,
+		@Inject(IMPORT_APPLIER)
+		private readonly applyImport: ImportApplier,
 	) {}
 
 	async execute(actor: AuthenticatedActor): Promise<void> {

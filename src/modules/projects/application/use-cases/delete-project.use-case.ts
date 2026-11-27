@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
 import type { ApiEnvironmentRepository } from '@/modules/api-environments/application/types/api-environment-repository.interface';
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
@@ -10,7 +11,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
 import { EXPORT_JOB_REPOSITORY } from '@/modules/exports/application/tokens/exports.tokens';
@@ -47,7 +48,8 @@ export class DeleteProjectUseCase implements UseCase<DeleteProjectCommand, void>
 		private readonly exportJobs: ExportJobRepository,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 	) {}
 
 	async execute(command: DeleteProjectCommand): Promise<void> {

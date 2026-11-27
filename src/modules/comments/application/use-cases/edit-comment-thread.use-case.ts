@@ -1,11 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
+import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -24,14 +26,16 @@ export class EditCommentThreadUseCase implements UseCase<
 	CommentThreadResult
 > {
 	constructor(
-		private readonly authorize: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorize: ProjectAuthorizer,
 		@Inject(COMMENT_THREAD_REPOSITORY)
 		private readonly threads: CommentThreadRepository,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
-		private readonly audit: RecordAuditEventUseCase,
+		@Inject(AUDIT_RECORDER)
+		private readonly audit: AuditRecorder,
 	) {}
 
 	async execute(command: EditCommentThreadCommand): Promise<CommentThreadResult> {

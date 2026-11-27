@@ -2,8 +2,10 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { EnvService } from '@/platform/config/env.service';
+import { LINT_POLICY_DEFAULTS } from '@/modules/openapi-core/application/tokens/openapi-core.tokens';
 
+import type { LintPolicyDefaults } from '../types/lint-policy-defaults.interface';
+import type { OpenApiDocumentValidator } from '../types/openapi-document-validator.interface';
 import type { OpenApiLintPolicyEvaluator } from '../types/openapi-lint-policy-evaluator.interface';
 import type { OpenApiLinter } from '../types/openapi-linter.interface';
 import type { OpenApiNormalizer } from '../types/openapi-normalizer.interface';
@@ -24,10 +26,11 @@ import {
  * a future import or save operation.
  */
 @Injectable()
-export class ValidateOpenApiDocumentUseCase implements UseCase<
-	ValidateOpenApiDocumentCommand,
-	ValidateOpenApiDocumentResult
-> {
+export class ValidateOpenApiDocumentUseCase
+	implements
+		OpenApiDocumentValidator,
+		UseCase<ValidateOpenApiDocumentCommand, ValidateOpenApiDocumentResult>
+{
 	constructor(
 		@Inject(OPENAPI_NORMALIZER)
 		private readonly normalizer: OpenApiNormalizer,
@@ -37,11 +40,12 @@ export class ValidateOpenApiDocumentUseCase implements UseCase<
 		private readonly linter: OpenApiLinter,
 		@Inject(OPENAPI_LINT_POLICY_EVALUATOR)
 		private readonly lintPolicyEvaluator: OpenApiLintPolicyEvaluator,
-		private readonly env: EnvService,
+		@Inject(LINT_POLICY_DEFAULTS)
+		private readonly defaults: LintPolicyDefaults,
 	) {}
 
 	async execute(command: ValidateOpenApiDocumentCommand): Promise<ValidateOpenApiDocumentResult> {
-		const lintPolicy = command.lintPolicy ?? this.env.validationPolicy;
+		const lintPolicy = command.lintPolicy ?? this.defaults.validationPolicy;
 		const normalized = this.normalizer.normalize(command.document);
 		const structuralReport = this.structuralValidator.validate(normalized);
 		const structuralErrors = structuralReport.issues.filter(

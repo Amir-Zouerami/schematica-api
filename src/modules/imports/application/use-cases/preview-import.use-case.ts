@@ -1,11 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import type { ImportPreviewer } from '@/modules/imports/application/types/import-previewer.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
@@ -26,7 +28,9 @@ import { IMPORT_JOB_REPOSITORY, IMPORTER_REGISTRY } from '../tokens/imports.toke
  * diff for UI review without mutating active project document state.
  */
 @Injectable()
-export class PreviewImportUseCase implements UseCase<ImportPreviewCommand, ImportPreviewResult> {
+export class PreviewImportUseCase
+	implements ImportPreviewer, UseCase<ImportPreviewCommand, ImportPreviewResult>
+{
 	constructor(
 		@Inject(PROJECT_REPOSITORY)
 		private readonly projects: ProjectRepository,
@@ -38,7 +42,8 @@ export class PreviewImportUseCase implements UseCase<ImportPreviewCommand, Impor
 		private readonly importerRegistry: ImporterRegistry,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
-		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(PROJECT_AUTHORIZER)
+		private readonly authorizeProjectAction: ProjectAuthorizer,
 		private readonly diffService: OpenApiImportDiffService,
 	) {}
 

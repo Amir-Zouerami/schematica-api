@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
+
 import { HttpModule } from '../http/http.module';
 import { CurrentActorService } from './current-actor.service';
 
@@ -9,7 +11,10 @@ import { CurrentActorService } from './current-actor.service';
  */
 @Module({
 	imports: [HttpModule],
-	providers: [CurrentActorService],
-	exports: [CurrentActorService],
+	providers: [
+		{ provide: CURRENT_ACTOR_PROVIDER, useExisting: CurrentActorService },
+		CurrentActorService,
+	],
+	exports: [CURRENT_ACTOR_PROVIDER, CurrentActorService],
 })
 export class IdentityModule {}

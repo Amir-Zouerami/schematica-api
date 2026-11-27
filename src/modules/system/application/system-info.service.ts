@@ -1,6 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
-import { EnvService } from '@/platform/config/env.service';
 import {
 	apiContractHeader,
 	apiContractVersion,
@@ -12,10 +11,17 @@ import {
 	etagHeader,
 	requestIdHeader,
 } from '@/platform/http/api-contract.constants';
-import { ReleaseInfoService } from '@/platform/release/release-info.service';
-import { RuntimeInfoService } from '@/platform/runtime/runtime-info.service';
 
+import type { ReleaseInfoProvider } from './types/release-info-provider.interface';
+import type { RuntimeInfoProvider } from './types/runtime-info-provider.interface';
 import type { SystemInfoResponse } from './types/system-info-response.interface';
+import type { SystemSettings } from './types/system-settings.interface';
+
+import {
+	RELEASE_INFO_PROVIDER,
+	RUNTIME_INFO_PROVIDER,
+	SYSTEM_SETTINGS,
+} from './tokens/system.tokens';
 
 /**
  * Public bootstrap metadata for the web client. This deliberately exposes capability and contract
@@ -24,9 +30,12 @@ import type { SystemInfoResponse } from './types/system-info-response.interface'
 @Injectable()
 export class SystemInfoService {
 	constructor(
-		private readonly env: EnvService,
-		private readonly releaseInfo: ReleaseInfoService,
-		private readonly runtimeInfo: RuntimeInfoService,
+		@Inject(SYSTEM_SETTINGS)
+		private readonly env: SystemSettings,
+		@Inject(RELEASE_INFO_PROVIDER)
+		private readonly releaseInfo: ReleaseInfoProvider,
+		@Inject(RUNTIME_INFO_PROVIDER)
+		private readonly runtimeInfo: RuntimeInfoProvider,
 	) {}
 
 	getInfo(): SystemInfoResponse {

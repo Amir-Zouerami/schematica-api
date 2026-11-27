@@ -1,4 +1,5 @@
 /** Repository token for local state backup and restore operations. */
+export const PLATFORM_DIAGNOSTICS_PROVIDER = Symbol('PLATFORM_DIAGNOSTICS_PROVIDER');
 export const LOCAL_STATE_SNAPSHOT_REPOSITORY = Symbol('LOCAL_STATE_SNAPSHOT_REPOSITORY');
 
 /** Repository token for durable local state backup files. */

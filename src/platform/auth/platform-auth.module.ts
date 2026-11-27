@@ -1,5 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 
+import { ACCOUNT_DIRECTORY } from '@/shared/application/tokens/account-directory.token';
+
 import { ClockModule } from '../clock/clock.module';
 import { EnvModule } from '../config/env.module';
 import { PasswordHasherService } from './crypto/password-hasher.service';
@@ -20,6 +22,7 @@ import {
 @Module({
 	imports: [ClockModule, EnvModule],
 	providers: [
+		{ provide: ACCOUNT_DIRECTORY, useExisting: LocalAuthService },
 		PasswordHasherService,
 		SessionTokenService,
 		LocalAuthService,
@@ -37,6 +40,6 @@ import {
 			useClass: SqlLocalAuthApiTokenRepository,
 		},
 	],
-	exports: [LocalAuthService, RequestAuthenticatorService],
+	exports: [ACCOUNT_DIRECTORY, LocalAuthService, RequestAuthenticatorService],
 })
 export class PlatformAuthModule {}
