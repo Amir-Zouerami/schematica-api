@@ -3,13 +3,14 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import { ApiParameterResponseDto } from './api-parameter-response.dto';
 import { ApiRequestBodyResponseDto } from './api-request-body-response.dto';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 /** Request-side operation response DTO. */
 export class ApiRequestResponseDto {
 	@ApiProperty()
 	readonly path!: string;
 
-	@ApiProperty({ enum: ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'] })
+	@ApiProperty({ enum: [...openApiMethods] })
 	readonly method!: ApiOperationMethod;
 
 	@ApiProperty({ type: [ApiParameterResponseDto] })

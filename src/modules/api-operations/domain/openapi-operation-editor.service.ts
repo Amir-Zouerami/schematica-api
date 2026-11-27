@@ -18,6 +18,7 @@ import type {
 	ApiOperationWriteInput,
 } from './types/api-operation-write.input';
 import type { ApiOperationState } from './types/api-operation-state.interface';
+import { isOpenApiMethod } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 type MutableOpenApiJsonObject = { [key: string]: OpenApiJsonValue };
 
@@ -705,7 +706,7 @@ export class OpenApiOperationEditor {
 }
 
 function isApiOperationMethod(value: string): value is ApiOperationMethod {
-	return ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'].includes(value);
+	return isOpenApiMethod(value);
 }
 
 function isJsonObject(

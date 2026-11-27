@@ -1,16 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
-const supportedMethods = [
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-] as const;
+const supportedMethods = openApiMethods;
 
 /** Single OpenAPI operation selected for export. */
 export class ExportSelectedOperationDto {

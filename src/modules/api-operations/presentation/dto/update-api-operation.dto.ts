@@ -1,7 +1,16 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsBoolean, IsObject, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+	IsArray,
+	IsBoolean,
+	IsObject,
+	IsOptional,
+	IsString,
+	ValidateNested,
+} from 'class-validator';
 
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+import { MoveApiOperationDto } from './move-api-operation.dto';
 
 /**
  * Update-operation DTO. Null values intentionally clear optional OpenAPI metadata; undefined values
@@ -63,4 +72,13 @@ export class UpdateApiOperationDto {
 	@IsOptional()
 	@IsObject()
 	rawOperation?: OpenApiJsonObject;
+
+	@ApiPropertyOptional({
+		type: () => MoveApiOperationDto,
+		description: 'Moves the operation to another path or method in the same write.',
+	})
+	@IsOptional()
+	@ValidateNested()
+	@Type(() => MoveApiOperationDto)
+	location?: MoveApiOperationDto;
 }

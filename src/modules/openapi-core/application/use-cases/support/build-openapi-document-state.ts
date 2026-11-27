@@ -1,8 +1,9 @@
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { SupportedOpenApiVersion } from '@/modules/openapi-core/domain/types/openapi-version.type';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
-const httpMethods = new Set(['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace']);
+const httpMethods = new Set<string>(openApiMethods);
 
 /**
  * Extracts editor-facing metadata from normalized OpenAPI JSON without mutating the document. The

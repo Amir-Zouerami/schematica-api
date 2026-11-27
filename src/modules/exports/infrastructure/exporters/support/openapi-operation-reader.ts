@@ -4,8 +4,9 @@ import type {
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { OpenApiOperationEntry } from '../types/openapi-operation-entry.interface';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
-const httpMethods = new Set(['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace']);
+const httpMethods = new Set<string>(openApiMethods);
 
 /**
  * Reads OpenAPI operations in path order without normalizing away vendor extensions. Collection

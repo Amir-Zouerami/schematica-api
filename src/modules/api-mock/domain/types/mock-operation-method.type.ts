@@ -1,9 +1,2 @@
-export type MockOperationMethod =
-	| 'get'
-	| 'put'
-	| 'post'
-	| 'delete'
-	| 'options'
-	| 'head'
-	| 'patch'
-	| 'trace';
+import { type OpenApiMethod } from '@/modules/openapi-core/domain/types/openapi-method.type';
+export type MockOperationMethod = OpenApiMethod;

@@ -78,10 +78,21 @@ export class UpdateApiOperationUseCase implements UseCase<
 					);
 				}
 
+				const source = { path: command.path, method: command.method };
+				const target = command.location ?? source;
+				const moved = target.path !== source.path || target.method !== source.method;
 				const nextDocumentJson = this.operationEditor.update(
-					currentDocument.document.document,
-					command.path,
-					command.method,
+					moved
+						? this.operationEditor.move(
+								currentDocument.document.document,
+								source.path,
+								source.method,
+								target.path,
+								target.method,
+							)
+						: currentDocument.document.document,
+					target.path,
+					target.method,
 					command,
 				);
 				const parsed = await this.parseOpenApiDocument.execute({
@@ -102,21 +113,24 @@ export class UpdateApiOperationUseCase implements UseCase<
 
 				await this.recordAuditEvent.execute({
 					projectId: command.projectId,
-					action: 'api_operation.updated',
+					action: moved ? 'api_operation.moved' : 'api_operation.updated',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'api_operation' },
-					summary: `Updated ${command.method.toUpperCase()} ${command.path}.`,
+					summary: `Updated ${target.method.toUpperCase()} ${target.path}.`,
 					metadata: {
-						path: command.path,
-						method: command.method,
+						path: target.path,
+						method: target.method,
+						...(moved
+							? { previousPath: source.path, previousMethod: source.method }
+							: {}),
 						revision: nextRevision,
 					},
 				});
 
 				const operation = this.operationEditor.get(
 					parsed.document.document,
-					command.path,
-					command.method,
+					target.path,
+					target.method,
 				);
 				if (operation === null) {
 					throw new ApplicationError(

@@ -5,8 +5,9 @@ import type {
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
 import { countOpenApiOperations, operationSelectionKey } from './openapi-operation-reader';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
-const httpMethods = new Set(['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace']);
+const httpMethods = new Set<string>(openApiMethods);
 const pathItemSharedFieldNames = new Set(['summary', 'description', 'servers', 'parameters']);
 
 /**

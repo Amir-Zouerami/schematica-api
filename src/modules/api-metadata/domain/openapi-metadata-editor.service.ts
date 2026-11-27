@@ -20,19 +20,11 @@ import type {
 	ApiServerWriteInput,
 	ApiTagWriteInput,
 } from './types/api-metadata-write-input.interface';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 const securitySchemeNamePattern = /^[a-zA-Z0-9._-]+$/u;
 const pathItemReservedFields = new Set(['$ref', 'summary', 'description', 'servers', 'parameters']);
-const operationMethodNames = new Set([
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-]);
+const operationMethodNames = new Set<string>(openApiMethods);
 
 type MutableOpenApiJsonObject = Record<string, OpenApiJsonValue>;
 

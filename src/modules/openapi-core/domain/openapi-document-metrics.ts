@@ -4,8 +4,9 @@ import type {
 	OpenApiComponentSectionName,
 } from './types/openapi-document-metrics.interface';
 import type { OpenApiJsonObject, OpenApiJsonValue } from './types/openapi-json.type';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
-const httpMethods = new Set(['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace']);
+const httpMethods = new Set<string>(openApiMethods);
 
 export const openApiComponentSectionNames: readonly OpenApiComponentSectionName[] = [
 	'schemas',

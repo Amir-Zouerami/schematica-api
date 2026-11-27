@@ -7,19 +7,11 @@ import type {
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { ApiPathItemState } from './types/api-path-item-state.interface';
 import type { ApiPathItemWriteInput } from './types/api-path-item-write.input';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 type MutableOpenApiJsonObject = { [key: string]: OpenApiJsonValue };
 
-const operationMethods = [
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-] as const;
+const operationMethods = openApiMethods;
 const operationMethodSet = new Set<string>(operationMethods);
 
 /**

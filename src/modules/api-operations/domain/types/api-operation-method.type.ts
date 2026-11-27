@@ -1,27 +1,14 @@
+import {
+	openApiMethods,
+	type OpenApiMethod,
+} from '@/modules/openapi-core/domain/types/openapi-method.type';
 /**
  * HTTP methods that OpenAPI treats as operations under a path item. The values are lowercase because
  * OpenAPI path-item keys are lowercase even when HTTP clients display uppercase methods.
  */
-export type ApiOperationMethod =
-	| 'get'
-	| 'put'
-	| 'post'
-	| 'delete'
-	| 'options'
-	| 'head'
-	| 'patch'
-	| 'trace';
+export type ApiOperationMethod = OpenApiMethod;
 
-export const apiOperationMethods = [
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-] as const satisfies readonly ApiOperationMethod[];
+export const apiOperationMethods = openApiMethods;
 
 const apiOperationMethodSet = new Set<string>(apiOperationMethods);
 

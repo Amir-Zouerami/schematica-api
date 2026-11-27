@@ -159,6 +159,14 @@ export class ApiOperationsController {
 			...(body.security === undefined ? {} : { security: body.security }),
 			...(body.servers === undefined ? {} : { servers: body.servers }),
 			...(body.rawOperation === undefined ? {} : { rawOperation: body.rawOperation }),
+			...(body.location === undefined
+				? {}
+				: {
+						location: {
+							path: body.location.path,
+							method: parseApiOperationMethodParam(body.location.method),
+						},
+					}),
 		});
 		response.setHeader('ETag', formatApiDocumentEtag(result.revision));
 		return toApiOperationWriteResponseDto(result);

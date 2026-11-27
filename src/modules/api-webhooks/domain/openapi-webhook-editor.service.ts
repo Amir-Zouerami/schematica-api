@@ -7,19 +7,11 @@ import type {
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { ApiWebhookState } from './types/api-webhook-state.interface';
 import type { ApiWebhookWriteInput } from './types/api-webhook-write.input';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 type MutableOpenApiJsonObject = { [key: string]: OpenApiJsonValue };
 
-const operationMethods = [
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-] as const;
+const operationMethods = openApiMethods;
 const operationMethodSet = new Set<string>(operationMethods);
 
 /**

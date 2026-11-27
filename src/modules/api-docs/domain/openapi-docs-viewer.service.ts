@@ -43,17 +43,9 @@ import type {
 	ApiDocsWebhookOperationState,
 	ApiDocsWebhookSummaryState,
 } from './types/api-docs-webhook-state.interface';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
-const supportedMethods = new Set<string>([
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-]);
+const supportedMethods = new Set<string>(openApiMethods);
 const pathItemNonOperationFields = new Set<string>([
 	'$ref',
 	'summary',

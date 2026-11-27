@@ -6,13 +6,14 @@ import type {
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { ApiParameterLocation } from '@/modules/api-requests/domain/types/api-parameter-location.type';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 /** Response DTO for one named Example Object under an operation parameter. */
 export class ApiParameterExampleResponseDto {
 	@ApiProperty({ example: '/users' })
 	readonly path!: string;
 
-	@ApiProperty({ enum: ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'] })
+	@ApiProperty({ enum: [...openApiMethods] })
 	readonly method!: ApiOperationMethod;
 
 	@ApiProperty({ example: 'filter' })

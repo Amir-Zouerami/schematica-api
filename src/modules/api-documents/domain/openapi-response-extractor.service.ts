@@ -3,17 +3,9 @@ import type { ApiOperationResponseGroupState } from './types/api-operation-respo
 import type { ApiOperationResponseState } from './types/api-operation-response-state.interface';
 import type { ApiResponseExampleState } from './types/api-response-example-state.interface';
 import type { ApiResponseMediaTypeState } from './types/api-response-media-type-state.interface';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
-const openApiMethods = new Set([
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-]);
+const methodNames = new Set<string>(openApiMethods);
 
 /**
  * Extracts operation response read models directly from normalized OpenAPI JSON. It keeps the
@@ -32,7 +24,7 @@ export class OpenApiResponseExtractor {
 			if (pathItemRecord === null) continue;
 
 			for (const [method, operation] of Object.entries(pathItemRecord)) {
-				if (!openApiMethods.has(method.toLowerCase())) continue;
+				if (!methodNames.has(method.toLowerCase())) continue;
 
 				const operationRecord = this.asRecord(operation);
 				if (operationRecord === null) continue;

@@ -8,6 +8,7 @@ import type {
 import type { ImportApplyMode } from '../types/import-apply-mode.type';
 import type { ImportApplySelection } from '../types/import-apply-selection.interface';
 import type { ImportComponentSectionName } from '../types/import-component-section-name.type';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 interface MergeInput {
 	readonly current: OpenApiDocumentState | null;
@@ -32,16 +33,7 @@ const componentSectionNames: readonly ImportComponentSectionName[] = [
 	'pathItems',
 ];
 const componentSectionNameSet = new Set<string>(componentSectionNames);
-const openApiOperationMethods = new Set([
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-]);
+const openApiOperationMethods = new Set<string>(openApiMethods);
 const pathItemSharedFieldNames = new Set(['summary', 'description', 'servers', 'parameters']);
 const metadataFieldNames = [
 	'openapi',

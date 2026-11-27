@@ -14,17 +14,9 @@ import type {
 	OpenApiImportChangedWebhookState,
 	OpenApiImportDiffState,
 } from '../types/openapi-import-diff-state.interface';
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
-const openApiOperationMethods = new Set([
-	'get',
-	'put',
-	'post',
-	'delete',
-	'options',
-	'head',
-	'patch',
-	'trace',
-]);
+const openApiOperationMethods = new Set<string>(openApiMethods);
 const componentSectionNames = [
 	'schemas',
 	'responses',
