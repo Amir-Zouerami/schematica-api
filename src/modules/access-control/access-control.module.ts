@@ -2,13 +2,17 @@ import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from './application/tokens/access-control.tokens';
+import {
+	MEMBER_DIRECTORY,
+	PROJECT_MEMBERSHIP_REPOSITORY,
+} from './application/tokens/access-control.tokens';
 import { AuthorizeProjectActionUseCase } from './application/use-cases/authorize-project-action.use-case';
 import { DeleteProjectMembershipUseCase } from './application/use-cases/delete-project-membership.use-case';
 import { GrantProjectOwnerUseCase } from './application/use-cases/grant-project-owner.use-case';
 import { ListProjectMembershipsUseCase } from './application/use-cases/list-project-memberships.use-case';
 import { UpsertProjectMembershipUseCase } from './application/use-cases/upsert-project-membership.use-case';
 import { SqlProjectMembershipRepository } from './infrastructure/repositories/sql-project-membership.repository';
+import { SqlMemberDirectory } from './infrastructure/repositories/sql-member-directory.repository';
 import { ProjectMembershipsController } from './presentation/project-memberships.controller';
 
 /**
@@ -24,6 +28,7 @@ import { ProjectMembershipsController } from './presentation/project-memberships
 		ListProjectMembershipsUseCase,
 		UpsertProjectMembershipUseCase,
 		DeleteProjectMembershipUseCase,
+		{ provide: MEMBER_DIRECTORY, useClass: SqlMemberDirectory },
 		{
 			provide: PROJECT_MEMBERSHIP_REPOSITORY,
 			useClass: SqlProjectMembershipRepository,

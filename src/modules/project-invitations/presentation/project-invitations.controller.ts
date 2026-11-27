@@ -10,9 +10,11 @@ import { ListProjectInvitationsUseCase } from '../application/use-cases/list-pro
 import { RevokeProjectInvitationUseCase } from '../application/use-cases/revoke-project-invitation.use-case';
 import { CreateProjectInvitationDto } from './dto/create-project-invitation.dto';
 import { DeleteProjectInvitationResponseDto } from './dto/delete-project-invitation-response.dto';
+import { MyProjectInvitationListResponseDto } from './dto/my-project-invitation-list-response.dto';
 import { ProjectInvitationListResponseDto } from './dto/project-invitation-list-response.dto';
 import { ProjectInvitationResponseDto } from './dto/project-invitation-response.dto';
 import {
+	toMyProjectInvitationListResponseDto,
 	toProjectInvitationListResponseDto,
 	toProjectInvitationResponseDto,
 } from './mappers/project-invitation-response.mapper';
@@ -82,11 +84,11 @@ export class ProjectInvitationsController {
 
 	@Get('invitations/pending')
 	@ApiOperation({ summary: 'List pending invitations for the current user email' })
-	@ApiOkResponse({ type: ProjectInvitationListResponseDto })
-	async listMine(): Promise<ProjectInvitationListResponseDto> {
+	@ApiOkResponse({ type: MyProjectInvitationListResponseDto })
+	async listMine(): Promise<MyProjectInvitationListResponseDto> {
 		const actor = this.currentActor.getRequiredActor();
 		const invitations = await this.listMyProjectInvitations.execute({ actor });
-		return toProjectInvitationListResponseDto(invitations);
+		return toMyProjectInvitationListResponseDto(invitations);
 	}
 
 	@Post('invitations/:invitationId/accept')

@@ -5,6 +5,7 @@ import { IdentityModule } from '@/platform/identity/identity.module';
 import { DatabaseModule } from '@/platform/database/database.module';
 import { AccessControlModule } from '../access-control/access-control.module';
 import { AuditLogModule } from '../audit-log/audit-log.module';
+import { ProjectsPersistenceModule } from '../projects/projects-persistence.module';
 import { AcceptProjectInvitationUseCase } from './application/use-cases/accept-project-invitation.use-case';
 import { CreateProjectInvitationUseCase } from './application/use-cases/create-project-invitation.use-case';
 import { ListMyProjectInvitationsUseCase } from './application/use-cases/list-my-project-invitations.use-case';
@@ -22,6 +23,7 @@ import { ProjectInvitationsController } from './presentation/project-invitations
 		AccessControlModule,
 		AuditLogModule,
 		ProjectInvitationsPersistenceModule,
+		ProjectsPersistenceModule,
 	],
 	controllers: [ProjectInvitationsController],
 	providers: [

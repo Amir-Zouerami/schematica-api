@@ -4,29 +4,33 @@ import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
 import { normalizeInvitationEmail } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { toProjectInvitationReadModel } from '../project-invitation.mapper';
 import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
 import type { ListMyProjectInvitationsQuery } from '../types/list-my-project-invitations.query';
-import type { ProjectInvitationReadModel } from '../types/project-invitation-read-model.interface';
+import type { MyProjectInvitationReadModel } from '../types/my-project-invitation-read-model.interface';
 import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
 
 /** Returns claimable invitations for the current signed-in email without requiring project membership. */
 @Injectable()
 export class ListMyProjectInvitationsUseCase implements UseCase<
 	ListMyProjectInvitationsQuery,
-	readonly ProjectInvitationReadModel[]
+	readonly MyProjectInvitationReadModel[]
 > {
 	constructor(
 		@Inject(PROJECT_INVITATION_REPOSITORY)
 		private readonly invitations: ProjectInvitationRepository,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
+		@Inject(PROJECT_REPOSITORY)
+		private readonly projects: ProjectRepository,
 	) {}
 
 	async execute(
 		query: ListMyProjectInvitationsQuery,
-	): Promise<readonly ProjectInvitationReadModel[]> {
+	): Promise<readonly MyProjectInvitationReadModel[]> {
 		if (query.actor.email === null) {
 			throw new ApplicationError('VALIDATION_FAILED', 'Current user has no email address.');
 		}
@@ -35,6 +39,14 @@ export class ListMyProjectInvitationsUseCase implements UseCase<
 			normalizeInvitationEmail(query.actor.email),
 			this.clock.now(),
 		);
-		return invitations.map(toProjectInvitationReadModel);
+		const named = await Promise.all(
+			invitations.map(async (invitation) => {
+				const project = await this.projects.findById(invitation.projectId);
+				return project === null
+					? null
+					: { ...toProjectInvitationReadModel(invitation), projectName: project.name };
+			}),
+		);
+		return named.filter((invitation) => invitation !== null);
 	}
 }

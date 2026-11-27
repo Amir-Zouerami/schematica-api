@@ -3,9 +3,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { AuthorizeProjectActionUseCase } from './authorize-project-action.use-case';
 import { toProjectMembershipReadModel } from '../project-membership.mapper';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+import { MEMBER_DIRECTORY, PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
 import type { ListProjectMembershipsQuery } from '../types/list-project-memberships.query';
-import type { ProjectMembershipReadModel } from '../types/project-membership-read-model.interface';
+import type { MemberDirectory } from '../types/member-directory.interface';
+import type { ProjectMemberReadModel } from '../types/project-member-read-model.interface';
 import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
 
 /**
@@ -15,17 +16,17 @@ import type { ProjectMembershipRepository } from '../types/project-membership-re
 @Injectable()
 export class ListProjectMembershipsUseCase implements UseCase<
 	ListProjectMembershipsQuery,
-	readonly ProjectMembershipReadModel[]
+	readonly ProjectMemberReadModel[]
 > {
 	constructor(
 		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
 		private readonly memberships: ProjectMembershipRepository,
 		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(MEMBER_DIRECTORY)
+		private readonly directory: MemberDirectory,
 	) {}
 
-	async execute(
-		query: ListProjectMembershipsQuery,
-	): Promise<readonly ProjectMembershipReadModel[]> {
+	async execute(query: ListProjectMembershipsQuery): Promise<readonly ProjectMemberReadModel[]> {
 		await this.authorizeProjectAction.execute({
 			projectId: query.projectId,
 			actorUserId: query.actorUserId,
@@ -33,6 +34,16 @@ export class ListProjectMembershipsUseCase implements UseCase<
 		});
 
 		const memberships = await this.memberships.listByProjectId(query.projectId);
-		return memberships.map(toProjectMembershipReadModel);
+		const profiles = await this.directory.findProfiles(
+			memberships.map((membership) => membership.userId),
+		);
+		return memberships.map((membership) => {
+			const profile = profiles.get(membership.userId);
+			return {
+				...toProjectMembershipReadModel(membership),
+				displayName: profile?.displayName ?? null,
+				email: profile?.email ?? null,
+			};
+		});
 	}
 }
