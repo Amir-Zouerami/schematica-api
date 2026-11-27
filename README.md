@@ -1,6 +1,6 @@
 # Schematica API
 
-The backend for Schematica: import, validate, edit, document and export OpenAPI documents, with projects, members, comments, history and an admin area. NestJS with a layered architecture (domain, application, infrastructure, presentation).
+The backend for Schematica: import, validate, edit, document and export OpenAPI documents, with projects, members and teams, comments, notifications, environments, history and an admin area. NestJS with a layered architecture (domain, application, infrastructure, presentation).
 
 ## Stack
 
@@ -14,21 +14,24 @@ The backend for Schematica: import, validate, edit, document and export OpenAPI 
 ## Architecture rules
 
 - Domain code must not import Nest, HTTP, ORM, storage, or logger implementations.
-- Application/use-case code may depend on ports/interfaces only.
+- Application/use-case code may depend on ports/interfaces only: another module's behaviour and the
+  platform's services are reached through an interface and its token.
 - Infrastructure code implements ports and owns concrete DB/storage/logger integrations.
 - Presentation code owns controllers, DTOs, pipes, and HTTP mapping.
 - Non-trivial types belong in module-level `types/` folders.
 - JSDoc should explain business rules and design nuance, not repeat TypeScript signatures.
 
+`node scripts/architecture-check.mjs` enforces the boundaries.
+
 ## Backend readiness
 
-Run the local backend readiness gate before starting frontend integration:
+Run the local readiness gate:
 
 ```bash
 bun run backend:ready
 ```
 
-See [`docs/BACKEND_PRODUCTION_READY.md`](docs/BACKEND_PRODUCTION_READY.md) for the backend freeze contract, SQL persistence baseline, and frontend integration anchors.
+See [`docs/PRODUCTION.md`](docs/PRODUCTION.md) for the API contract, the SQL persistence baseline and the checks behind the gate.
 
 ## Development
 
@@ -68,11 +71,32 @@ curl http://localhost:3000/api/v3/diagnostics
 
 The API accepts a bearer token only: a session from `POST /api/v3/auth/login` or `register`, or an API
 token. The first account to register becomes the administrator, so register it before exposing a new
-installation.
+installation. Registration stays open afterwards, and anyone who can reach the server can create a
+member account, so keep it on a trusted network or block `/api/v3/auth/register` at the proxy. The
+server does not rate-limit sign-in attempts; do that at the proxy too.
 
 `AUTH_MODE=development` together with `AUTH_ALLOW_DEVELOPMENT_HEADERS=true` is a local scripting
 shortcut that treats requests without a token as an admin user. Both are off by default, and the
 production check rejects them.
+
+## Roles
+
+An account is an `admin`, a `member` or a `guest` (who cannot create projects). In a project a person
+is an `owner`, `editor` or `viewer`, given directly or through a team; the stronger of the two
+applies. A deny list beats both, and administrators have full access. Only owners see environments.
+Writes to the document, projects, access lists and environments require `If-Match`.
+
+## GitLab sign-in
+
+Set `GITLAB_CLIENT_ID` and `GITLAB_CLIENT_SECRET` (see `.env.example` for the callback and success
+URLs). A first sign-in creates a `guest`. An address that already has an account is refused rather
+than linked. On gitlab.com this lets any GitLab user become a guest; guests see no projects until
+they are given access, and not other people's email addresses.
+
+## Secrets
+
+Environment values are encrypted with `SECRETS_ENCRYPTION_KEY`, or with a key generated at
+`LOCAL_STATE_DIR/secrets.key`. Keep it with your backups: without it the values cannot be read.
 
 ## Sample projects
 
