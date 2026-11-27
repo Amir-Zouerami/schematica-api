@@ -6,6 +6,7 @@ import {
 	Delete,
 	Get,
 	Headers,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Post,
@@ -15,12 +16,14 @@ import {
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
 import { parseApiOperationMethodParam } from '@/modules/api-operations/presentation/support/api-operation-method-param';
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { CreateApiResponseUseCase } from '../application/use-cases/create-api-response.use-case';
@@ -73,7 +76,8 @@ const ifMatchHeaderDescription =
 @Controller('projects/:projectId/api-document/operation-responses')
 export class ApiResponsesController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listResponses: ListApiResponsesUseCase,
 		private readonly createResponse: CreateApiResponseUseCase,
 		private readonly updateResponse: UpdateApiResponseUseCase,

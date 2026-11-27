@@ -1,7 +1,9 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { Controller, Get, Inject, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { GetApiDocsComponentUseCase } from '../application/use-cases/get-api-docs-component.use-case';
@@ -69,7 +71,8 @@ export class ApiDocsController {
 		private readonly listWebhooks: ListApiDocsWebhooksUseCase,
 		private readonly getWebhook: GetApiDocsWebhookUseCase,
 		private readonly searchDocs: SearchApiDocsUseCase,
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 	) {}
 
 	@Get()

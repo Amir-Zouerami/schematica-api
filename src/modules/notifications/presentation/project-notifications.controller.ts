@@ -1,7 +1,19 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Get,
+	Inject,
+	Param,
+	ParseUUIDPipe,
+	Patch,
+	Post,
+	Query,
+} from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { ListProjectNotificationsUseCase } from '../application/use-cases/list-project-notifications.use-case';
@@ -23,7 +35,8 @@ import {
 @Controller('projects/:projectId/notifications')
 export class ProjectNotificationsController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listProjectNotifications: ListProjectNotificationsUseCase,
 		private readonly markProjectNotificationRead: MarkProjectNotificationReadUseCase,
 		private readonly markProjectNotificationsRead: MarkProjectNotificationsReadUseCase,

@@ -1,7 +1,9 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { AcceptProjectInvitationUseCase } from '../application/use-cases/accept-project-invitation.use-case';
@@ -25,7 +27,8 @@ import {
 @Controller()
 export class ProjectInvitationsController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listProjectInvitations: ListProjectInvitationsUseCase,
 		private readonly listMyProjectInvitations: ListMyProjectInvitationsUseCase,
 		private readonly createProjectInvitation: CreateProjectInvitationUseCase,

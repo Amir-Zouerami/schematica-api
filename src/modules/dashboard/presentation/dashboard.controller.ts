@@ -1,7 +1,9 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 
 import { GetDashboardSummaryUseCase } from '../application/use-cases/get-dashboard-summary.use-case';
 import { DashboardSummaryResponseDto } from './dto/dashboard-summary-response.dto';
@@ -12,7 +14,8 @@ import { toDashboardSummaryResponseDto } from './mappers/dashboard-response.mapp
 @Controller('dashboard')
 export class DashboardController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly getDashboardSummary: GetDashboardSummaryUseCase,
 	) {}
 

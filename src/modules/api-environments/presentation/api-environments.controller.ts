@@ -4,6 +4,7 @@ import {
 	Delete,
 	Get,
 	Headers,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Post,
@@ -11,8 +12,10 @@ import {
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
 import { ApplicationError } from '@/shared/application/application-error';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import type { ApiEnvironmentVariableDto } from './dto/api-environment-variable.dto';
@@ -37,7 +40,8 @@ import {
 @Controller('projects/:projectId/environments')
 export class ApiEnvironmentsController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listApiEnvironments: ListApiEnvironmentsUseCase,
 		private readonly getApiEnvironment: GetApiEnvironmentUseCase,
 		private readonly createApiEnvironment: CreateApiEnvironmentUseCase,

@@ -1,7 +1,9 @@
-import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Inject, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { GetProjectWorkspaceSummaryUseCase } from '../application/use-cases/get-project-workspace-summary.use-case';
@@ -13,7 +15,8 @@ import { toProjectWorkspaceSummaryResponseDto } from './mappers/project-workspac
 @Controller('projects/:projectId/workspace')
 export class ProjectWorkspaceController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly getProjectWorkspaceSummary: GetProjectWorkspaceSummaryUseCase,
 	) {}
 

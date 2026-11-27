@@ -7,6 +7,7 @@ import {
 	Headers,
 	HttpCode,
 	HttpStatus,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Post,
@@ -20,11 +21,13 @@ import {
 	ApiTags,
 } from '@nestjs/swagger';
 
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { ApplyImportUseCase } from '../application/use-cases/apply-import.use-case';
@@ -59,7 +62,8 @@ import {
 @Controller('projects/:projectId/imports')
 export class ImportsController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listImportFormats: ListImportFormatsUseCase,
 		private readonly listImports: ListImportsUseCase,
 		private readonly previewImport: PreviewImportUseCase,

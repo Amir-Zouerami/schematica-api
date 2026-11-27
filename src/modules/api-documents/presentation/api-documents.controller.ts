@@ -5,6 +5,7 @@ import {
 	Controller,
 	Get,
 	Headers,
+	Inject,
 	Param,
 	ParseIntPipe,
 	ParseUUIDPipe,
@@ -14,7 +15,9 @@ import {
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import {
@@ -54,7 +57,8 @@ import {
 @Controller('projects/:projectId/api-document')
 export class ApiDocumentsController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly getCurrentDocument: GetCurrentApiDocumentUseCase,
 		private readonly updateCurrentDocument: UpdateCurrentApiDocumentUseCase,
 		private readonly listOperationResponses: ListApiOperationResponsesUseCase,

@@ -6,6 +6,7 @@ import {
 	Delete,
 	Get,
 	Headers,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Put,
@@ -13,11 +14,13 @@ import {
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { DeleteApiComponentExampleUseCase } from '../application/use-cases/delete-api-component-example.use-case';
@@ -44,7 +47,8 @@ const ifMatchHeaderDescription =
 @Controller('projects/:projectId/api-document/components/examples')
 export class ApiComponentExamplesController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listExamples: ListApiComponentExamplesUseCase,
 		private readonly getExample: GetApiComponentExampleUseCase,
 		private readonly upsertExample: UpsertApiComponentExampleUseCase,

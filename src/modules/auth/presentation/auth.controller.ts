@@ -4,6 +4,7 @@ import {
 	Delete,
 	Get,
 	Headers,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Patch,
@@ -12,12 +13,13 @@ import {
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import type { PublicAuthUser } from '@/platform/auth/types/public-auth-user.interface';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
 
 import { AddSampleProjectsUseCase } from '@/modules/samples/application/use-cases/add-sample-projects.use-case';
 import { LocalAuthService } from '@/platform/auth/local-auth.service';
 import { PublicRoute } from '@/platform/auth/public-route.decorator';
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { AppLoggerService } from '@/platform/logger/app-logger.service';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { AuthApiTokenCreatedResponseDto } from './dto/auth-api-token-created-response.dto';
@@ -50,7 +52,8 @@ import {
 export class AuthController {
 	constructor(
 		private readonly auth: LocalAuthService,
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly addSampleProjects: AddSampleProjectsUseCase,
 		private readonly logger: AppLoggerService,
 	) {}

@@ -6,6 +6,7 @@ import {
 	Headers,
 	HttpCode,
 	HttpStatus,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Patch,
@@ -20,8 +21,10 @@ import {
 	ApiTags,
 } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
 import { ApplicationError } from '@/shared/application/application-error';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { CreateProjectUseCase } from '../application/use-cases/create-project.use-case';
@@ -44,7 +47,8 @@ import { toProjectListResponseDto, toProjectResponseDto } from './mappers/projec
 @Controller('projects')
 export class ProjectsController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly createProject: CreateProjectUseCase,
 		private readonly listProjects: ListProjectsUseCase,
 		private readonly getProject: GetProjectUseCase,

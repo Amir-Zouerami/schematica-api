@@ -6,6 +6,7 @@ import {
 	Delete,
 	Get,
 	Headers,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Put,
@@ -14,11 +15,13 @@ import {
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { DeleteApiOperationCallbackUseCase } from '../application/use-cases/delete-api-operation-callback.use-case';
@@ -47,7 +50,8 @@ const ifMatchHeaderDescription = 'ETag returned by an active document or operati
 @Controller('projects/:projectId/api-document/operations')
 export class ApiOperationCallbacksController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listCallbacks: ListApiOperationCallbacksUseCase,
 		private readonly getCallback: GetApiOperationCallbackUseCase,
 		private readonly upsertCallback: UpsertApiOperationCallbackUseCase,

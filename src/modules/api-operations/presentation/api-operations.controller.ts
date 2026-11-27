@@ -6,6 +6,7 @@ import {
 	Delete,
 	Get,
 	Headers,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Post,
@@ -21,11 +22,13 @@ import {
 	ApiTags,
 } from '@nestjs/swagger';
 
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { CreateApiOperationUseCase } from '../application/use-cases/create-api-operation.use-case';
@@ -60,7 +63,8 @@ import { parseApiOperationMethodParam } from './support/api-operation-method-par
 @Controller('projects/:projectId/api-document/operations')
 export class ApiOperationsController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listOperations: ListApiOperationsUseCase,
 		private readonly getOperation: GetApiOperationUseCase,
 		private readonly createOperation: CreateApiOperationUseCase,

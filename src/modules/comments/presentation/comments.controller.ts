@@ -3,6 +3,7 @@ import {
 	Controller,
 	Delete,
 	Get,
+	Inject,
 	Param,
 	ParseUUIDPipe,
 	Patch,
@@ -11,7 +12,9 @@ import {
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+
+import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { CreateCommentThreadUseCase } from '../application/use-cases/create-comment-thread.use-case';
@@ -39,7 +42,8 @@ import {
 @Controller('projects/:projectId/comments')
 export class CommentsController {
 	constructor(
-		private readonly currentActor: CurrentActorService,
+		@Inject(CURRENT_ACTOR_PROVIDER)
+		private readonly currentActor: CurrentActorProvider,
 		private readonly listCommentThreads: ListCommentThreadsUseCase,
 		private readonly createCommentThread: CreateCommentThreadUseCase,
 		private readonly resolveCommentThread: ResolveCommentThreadUseCase,
