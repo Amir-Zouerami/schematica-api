@@ -27,6 +27,7 @@ for (const filePath of [...tsFiles, ...mjsFiles]) {
 	checkJSDocNoise(normalizedPath, content);
 	checkLayerImports(normalizedPath, content);
 	checkDependencyInversion(normalizedPath, content);
+	checkControllerDependencies(normalizedPath, content);
 	checkDeepRelativeImports(normalizedPath, content);
 	checkSqlDatabaseImports(normalizedPath, content);
 	checkInMemoryRepositories(normalizedPath);
@@ -164,6 +165,18 @@ function checkDependencyInversion(filePath, content) {
 		if (other !== undefined && other !== owner) {
 			violations.push(`${filePath}: depend on a port of ${other}, not on its use case.`);
 		}
+	}
+}
+
+/** Controllers reach sign-in, the current person and logging through their interfaces. */
+function checkControllerDependencies(filePath, content) {
+	if (!filePath.endsWith('.controller.ts')) return;
+	const concrete =
+		/import\s*\{[^}]*\b(LocalAuthService|CurrentActorService|AppLoggerService|AdminAuthorizationService)\b/u.exec(
+			content,
+		)?.[1];
+	if (concrete !== undefined) {
+		violations.push(`${filePath}: depend on an interface, not on ${concrete}.`);
 	}
 }
 

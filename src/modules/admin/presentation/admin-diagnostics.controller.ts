@@ -1,7 +1,10 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { AdminAuthorizationService } from '../application/admin-authorization.service';
+import type { CurrentAdminProvider } from '@/shared/application/types/current-admin-provider.interface';
+
+import { CURRENT_ADMIN_PROVIDER } from '@/shared/application/tokens/current-admin-provider.token';
+
 import { AdminDiagnosticsService } from '../application/admin-diagnostics.service';
 import { AdminDiagnosticsResponseDto } from './dto/admin-diagnostics-response.dto';
 import { toAdminDiagnosticsResponse } from './mappers/admin-diagnostics-response.mapper';
@@ -11,7 +14,8 @@ import { toAdminDiagnosticsResponse } from './mappers/admin-diagnostics-response
 @Controller('admin/diagnostics')
 export class AdminDiagnosticsController {
 	constructor(
-		private readonly adminAuthorization: AdminAuthorizationService,
+		@Inject(CURRENT_ADMIN_PROVIDER)
+		private readonly adminAuthorization: CurrentAdminProvider,
 		private readonly diagnostics: AdminDiagnosticsService,
 	) {}
 

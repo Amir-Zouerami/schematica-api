@@ -1,13 +1,16 @@
-import { HttpCode, Put } from '@nestjs/common';
+import { HttpCode, Inject, Put } from '@nestjs/common';
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse } from '@nestjs/swagger';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { LocalAuthService } from '@/platform/auth/local-auth.service';
+import type { AccountAdministration } from '@/modules/admin/application/types/account-administration.interface';
+import type { CurrentAdminProvider } from '@/shared/application/types/current-admin-provider.interface';
+
+import { ACCOUNT_ADMINISTRATION } from '@/modules/admin/application/tokens/admin.tokens';
+import { CURRENT_ADMIN_PROVIDER } from '@/shared/application/tokens/current-admin-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 import { PictureUploadDto } from '@/shared/presentation/picture-upload.dto';
 
-import { AdminAuthorizationService } from '../application/admin-authorization.service';
 import { AdministerAccountsService } from '../application/use-cases/administer-accounts.service';
 import { AdminUserListResponseDto } from './dto/admin-user-list-response.dto';
 import { AdminUserResponseDto } from './dto/admin-user-response.dto';
@@ -25,8 +28,10 @@ import {
 @Controller('admin')
 export class AdminUsersController {
 	constructor(
-		private readonly adminAuthorization: AdminAuthorizationService,
-		private readonly auth: LocalAuthService,
+		@Inject(CURRENT_ADMIN_PROVIDER)
+		private readonly adminAuthorization: CurrentAdminProvider,
+		@Inject(ACCOUNT_ADMINISTRATION)
+		private readonly auth: AccountAdministration,
 		private readonly accounts: AdministerAccountsService,
 	) {}
 

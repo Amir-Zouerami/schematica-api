@@ -1,9 +1,12 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+
+import type { CurrentAdminProvider } from '@/shared/application/types/current-admin-provider.interface';
+
+import { CURRENT_ADMIN_PROVIDER } from '@/shared/application/tokens/current-admin-provider.token';
 
 import type { DiagnosticsResponse } from './diagnostics.types';
 
-import { AdminAuthorizationService } from '../admin/application/admin-authorization.service';
 import { DiagnosticsService } from './diagnostics.service';
 
 /** Runtime internals are for instance administrators only. */
@@ -12,7 +15,8 @@ import { DiagnosticsService } from './diagnostics.service';
 export class DiagnosticsController {
 	constructor(
 		private readonly diagnosticsService: DiagnosticsService,
-		private readonly adminAuthorization: AdminAuthorizationService,
+		@Inject(CURRENT_ADMIN_PROVIDER)
+		private readonly adminAuthorization: CurrentAdminProvider,
 	) {}
 
 	@Get()

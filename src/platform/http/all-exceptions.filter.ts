@@ -1,13 +1,13 @@
 import type { Response } from 'express';
 
-import { ArgumentsHost, Catch, type ExceptionFilter } from '@nestjs/common';
+import { ArgumentsHost, Catch, type ExceptionFilter, Inject } from '@nestjs/common';
 
 import { nowIso } from '@/shared/utils/iso-date';
 
 import type { ApplicationLogger } from '../logger/types/application-logger.interface';
 import type { HttpErrorResponseBody } from './types/http-error-response.type';
 
-import { AppLoggerService } from '../logger/app-logger.service';
+import { APPLICATION_LOGGER } from '../logger/application-logger.token';
 import { mapExceptionToHttpError } from './http-error.mapper';
 import { RequestContextService } from './request-context.service';
 
@@ -20,7 +20,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 	private readonly logger: ApplicationLogger;
 
 	constructor(
-		appLogger: AppLoggerService,
+		@Inject(APPLICATION_LOGGER) appLogger: ApplicationLogger,
 		private readonly requestContext: RequestContextService,
 	) {
 		this.logger = appLogger.child('AllExceptionsFilter');

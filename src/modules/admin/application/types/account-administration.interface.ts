@@ -1,9 +1,12 @@
+import type { AuthCredentialMaintenanceResult } from '@/platform/auth/types/auth-credential-maintenance-result.interface';
 import type { PublicAuthUser } from '@/platform/auth/types/public-auth-user.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { SystemRole } from '@/shared/application/types/system-role.type';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface AccountAdministration {
+	listUsers(): Promise<readonly PublicAuthUser[]>;
+	pruneInactiveCredentials(): Promise<AuthCredentialMaintenanceResult>;
 	createUser(input: {
 		readonly email: string;
 		readonly displayName: string;

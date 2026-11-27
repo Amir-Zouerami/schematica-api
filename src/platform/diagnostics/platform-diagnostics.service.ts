@@ -1,9 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { AuthDiagnosticsProvider } from '@/platform/auth/types/auth-diagnostics-provider.interface';
+
+import { AUTH_DIAGNOSTICS_PROVIDER } from '@/platform/auth/tokens';
+
 import type { StorageDiagnosticsReader } from '../storage/storage-diagnostics.port';
 import type { PlatformDiagnostics } from './types/platform-diagnostics.interface';
 
-import { LocalAuthService } from '../auth/local-auth.service';
 import { EnvService } from '../config/env.service';
 import { DatabasePlatformService } from '../database/database-platform.service';
 import { DatabaseStatisticsService } from '../database/database-statistics.service';
@@ -20,7 +23,8 @@ import { STORAGE_DIAGNOSTICS } from '../storage/storage-diagnostics.port';
 export class PlatformDiagnosticsService {
 	constructor(
 		private readonly env: EnvService,
-		private readonly auth: LocalAuthService,
+		@Inject(AUTH_DIAGNOSTICS_PROVIDER)
+		private readonly auth: AuthDiagnosticsProvider,
 		private readonly runtimeInfo: RuntimeInfoService,
 		private readonly releaseInfo: ReleaseInfoService,
 		private readonly frontendAssets: FrontendAssetsService,

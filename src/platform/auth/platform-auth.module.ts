@@ -20,9 +20,13 @@ import { SqlLocalAuthSessionRepository } from './repositories/sql-local-auth-ses
 import { SqlLocalAuthUserRepository } from './repositories/sql-local-auth-user.repository';
 import { RequestAuthenticatorService } from './request-authenticator.service';
 import {
+	AUTH_DIAGNOSTICS_PROVIDER,
+	BEARER_TOKEN_RESOLVER,
+	EXTERNAL_ACCOUNT_SESSIONS,
 	LOCAL_AUTH_API_TOKEN_REPOSITORY,
 	LOCAL_AUTH_SESSION_REPOSITORY,
 	LOCAL_AUTH_USER_REPOSITORY,
+	SELF_SERVICE_ACCOUNTS,
 } from './tokens';
 
 /** Platform-owned authentication adapter for local self-hosted sessions. */
@@ -31,6 +35,10 @@ import {
 	imports: [ClockModule, EnvModule, StorageModule],
 	providers: [
 		{ provide: ACCOUNT_DIRECTORY, useExisting: LocalAuthService },
+		{ provide: SELF_SERVICE_ACCOUNTS, useExisting: LocalAuthService },
+		{ provide: BEARER_TOKEN_RESOLVER, useExisting: LocalAuthService },
+		{ provide: EXTERNAL_ACCOUNT_SESSIONS, useExisting: LocalAuthService },
+		{ provide: AUTH_DIAGNOSTICS_PROVIDER, useExisting: LocalAuthService },
 		PasswordHasherService,
 		SessionTokenService,
 		LocalAuthService,
@@ -59,6 +67,10 @@ import {
 		PROFILE_PICTURES,
 		ACCOUNT_DIRECTORY,
 		LocalAuthService,
+		SELF_SERVICE_ACCOUNTS,
+		BEARER_TOKEN_RESOLVER,
+		EXTERNAL_ACCOUNT_SESSIONS,
+		AUTH_DIAGNOSTICS_PROVIDER,
 		RequestAuthenticatorService,
 	],
 })

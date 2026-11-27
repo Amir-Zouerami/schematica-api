@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AccountDirectory } from '@/shared/application/types/account-directory.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
+import type { CurrentAdminProvider } from '@/shared/application/types/current-admin-provider.interface';
 import type { InstanceAuthorizer } from '@/shared/application/types/instance-authorizer.interface';
 
 import { ApplicationError } from '@/shared/application/application-error';
@@ -14,7 +15,7 @@ import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-acto
  * separate; this guard is only for self-hosted instance administration such as users and snapshots.
  */
 @Injectable()
-export class AdminAuthorizationService implements InstanceAuthorizer {
+export class AdminAuthorizationService implements InstanceAuthorizer, CurrentAdminProvider {
 	constructor(
 		@Inject(CURRENT_ACTOR_PROVIDER)
 		private readonly currentActor: CurrentActorProvider,

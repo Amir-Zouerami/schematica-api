@@ -1,13 +1,14 @@
 import type { Request } from 'express';
 
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
+import type { BearerTokenResolver } from '@/platform/auth/types/bearer-token-resolver.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 
+import { BEARER_TOKEN_RESOLVER } from '@/platform/auth/tokens';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { EnvService } from '../config/env.service';
-import { LocalAuthService } from './local-auth.service';
 
 const userIdHeader = 'x-schematica-user-id';
 const userNameHeader = 'x-schematica-user-name';
@@ -22,7 +23,8 @@ const developmentUserId = '00000000-0000-4000-8000-000000000001';
 export class RequestAuthenticatorService {
 	constructor(
 		private readonly env: EnvService,
-		private readonly localAuth: LocalAuthService,
+		@Inject(BEARER_TOKEN_RESOLVER)
+		private readonly localAuth: BearerTokenResolver,
 	) {}
 
 	async authenticate(request: Request): Promise<AuthenticatedActor | undefined> {

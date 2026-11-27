@@ -13,12 +13,14 @@ import {
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import type { PublicAuthUser } from '@/platform/auth/types/public-auth-user.interface';
+import type { SelfServiceAccounts } from '@/platform/auth/types/self-service-accounts.interface';
+import type { ApplicationLogger } from '@/platform/logger/types/application-logger.interface';
 import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
 
 import { AddSampleProjectsUseCase } from '@/modules/samples/application/use-cases/add-sample-projects.use-case';
-import { LocalAuthService } from '@/platform/auth/local-auth.service';
 import { PublicRoute } from '@/platform/auth/public-route.decorator';
-import { AppLoggerService } from '@/platform/logger/app-logger.service';
+import { SELF_SERVICE_ACCOUNTS } from '@/platform/auth/tokens';
+import { APPLICATION_LOGGER } from '@/platform/logger/application-logger.token';
 import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
@@ -51,11 +53,13 @@ import {
 @Controller('auth')
 export class AuthController {
 	constructor(
-		private readonly auth: LocalAuthService,
+		@Inject(SELF_SERVICE_ACCOUNTS)
+		private readonly auth: SelfServiceAccounts,
 		@Inject(CURRENT_ACTOR_PROVIDER)
 		private readonly currentActor: CurrentActorProvider,
 		private readonly addSampleProjects: AddSampleProjectsUseCase,
-		private readonly logger: AppLoggerService,
+		@Inject(APPLICATION_LOGGER)
+		private readonly logger: ApplicationLogger,
 	) {}
 
 	@PublicRoute()

@@ -1,5 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { AuthDiagnosticsProvider } from '@/platform/auth/types/auth-diagnostics-provider.interface';
+import type { BearerTokenResolver } from '@/platform/auth/types/bearer-token-resolver.interface';
+import type { ExternalAccountSessions } from '@/platform/auth/types/external-account-sessions.interface';
+import type { SelfServiceAccounts } from '@/platform/auth/types/self-service-accounts.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
@@ -47,7 +51,13 @@ import {
  * exposes actors and public user/session DTO data, not persistence records with password material.
  */
 @Injectable()
-export class LocalAuthService {
+export class LocalAuthService
+	implements
+		SelfServiceAccounts,
+		BearerTokenResolver,
+		ExternalAccountSessions,
+		AuthDiagnosticsProvider
+{
 	constructor(
 		private readonly env: EnvService,
 		private readonly passwordHasher: PasswordHasherService,

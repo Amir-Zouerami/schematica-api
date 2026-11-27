@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { EnvModule } from '../config/env.module';
 import { EnvService } from '../config/env.service';
 import { AppLoggerService } from './app-logger.service';
+import { APPLICATION_LOGGER } from './application-logger.token';
 import { createPinoLogger } from './pino-logger.factory';
 import { PINO_LOGGER } from './pino-logger.token';
 
@@ -19,7 +20,8 @@ import { PINO_LOGGER } from './pino-logger.token';
 			useFactory: createPinoLogger,
 		},
 		AppLoggerService,
+		{ provide: APPLICATION_LOGGER, useExisting: AppLoggerService },
 	],
-	exports: [AppLoggerService],
+	exports: [APPLICATION_LOGGER, AppLoggerService],
 })
 export class LoggerModule {}

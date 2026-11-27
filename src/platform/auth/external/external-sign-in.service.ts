@@ -1,9 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 
+import type { ExternalAccountSessions } from '@/platform/auth/types/external-account-sessions.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 
+import { EXTERNAL_ACCOUNT_SESSIONS } from '@/platform/auth/tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
@@ -12,14 +14,14 @@ import type { LocalAuthSessionResult } from '../types/local-auth-session-result.
 import type { ExternalProfile } from './external-identity-provider';
 import type { IdentityRepository } from './identity-repository';
 
-import { LocalAuthService } from '../local-auth.service';
 import { IDENTITY_REPOSITORY } from './identity-repository';
 
 /** Turns a provider's confirmation into a session, creating the account on the first visit. */
 @Injectable()
 export class ExternalSignInService {
 	constructor(
-		private readonly auth: LocalAuthService,
+		@Inject(EXTERNAL_ACCOUNT_SESSIONS)
+		private readonly auth: ExternalAccountSessions,
 		@Inject(IDENTITY_REPOSITORY)
 		private readonly identities: IdentityRepository,
 		@Inject(CLOCK)
