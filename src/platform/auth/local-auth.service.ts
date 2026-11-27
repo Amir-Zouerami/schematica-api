@@ -263,7 +263,7 @@ export class LocalAuthService {
 			user.passwordHash,
 		);
 		if (!passwordMatches) {
-			throw new ApplicationError('UNAUTHORIZED', 'Current password is incorrect.');
+			throw new ApplicationError('VALIDATION_FAILED', 'Current password is incorrect.');
 		}
 
 		this.assertPasswordPolicy(input.newPassword);

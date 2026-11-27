@@ -67,6 +67,21 @@ describe('LocalAuthService account management', () => {
 		).toHaveLength(2);
 	});
 
+	it('reports a wrong current password as invalid input, not as a lost session', async () => {
+		const service = createService(
+			new MemoryUserRepository([activeUser()]),
+			new MemorySessionRepository(),
+			new MemoryApiTokenRepository(),
+		);
+
+		await expect(
+			service.changeCurrentPassword(actor(), {
+				currentPassword: 'wrong-password',
+				newPassword: 'new-password-strong',
+			}),
+		).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+	});
+
 	it('prunes inactive sessions and API tokens together for production maintenance', async () => {
 		const users = new MemoryUserRepository([activeUser()]);
 		const sessions = new MemorySessionRepository([
