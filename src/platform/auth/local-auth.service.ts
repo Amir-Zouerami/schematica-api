@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import { ApplicationError } from '@/shared/application/application-error';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import { createEntityId } from '@/shared/domain/entity-id';
@@ -55,6 +57,8 @@ export class LocalAuthService {
 		private readonly apiTokens: LocalAuthApiTokenRepository,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 	) {}
 
 	async register(input: {
@@ -64,31 +68,37 @@ export class LocalAuthService {
 	}): Promise<LocalAuthSessionResult> {
 		const email = normalizeEmail(input.email);
 		this.assertPasswordPolicy(input.password);
-		const existing = await this.users.findByEmail(email);
-		if (existing !== null) {
-			throw new ApplicationError(
-				'RESOURCE_CONFLICT',
-				'A user with this email already exists.',
-			);
-		}
-
-		const now = this.timestamp();
-		const existingUsers = await this.users.list();
+		// Hashing is deliberately slow, so it happens before the write lock is taken.
 		const password = await this.passwordHasher.hashPassword(input.password);
-		const user: LocalAuthUserState = {
-			id: createEntityId(),
-			email,
-			displayName: normalizeDisplayName(input.displayName),
-			passwordHash: password.hash,
-			passwordSalt: password.salt,
-			status: 'active',
-			systemRole: existingUsers.length === 0 ? 'admin' : 'member',
-			createdAt: now,
-			updatedAt: now,
-			lastLoginAt: now,
-		};
-		await this.users.save(user);
-		return this.createSession(user, now);
+
+		return this.transactions.withTransaction(
+			async () => {
+				if ((await this.users.findByEmail(email)) !== null) {
+					throw new ApplicationError(
+						'RESOURCE_CONFLICT',
+						'A user with this email already exists.',
+					);
+				}
+
+				const now = this.timestamp();
+				const existingUsers = await this.users.list();
+				const user: LocalAuthUserState = {
+					id: createEntityId(),
+					email,
+					displayName: normalizeDisplayName(input.displayName),
+					passwordHash: password.hash,
+					passwordSalt: password.salt,
+					status: 'active',
+					systemRole: existingUsers.length === 0 ? 'admin' : 'member',
+					createdAt: now,
+					updatedAt: now,
+					lastLoginAt: now,
+				};
+				await this.users.save(user);
+				return this.createSession(user, now);
+			},
+			{ label: 'auth.register' },
+		);
 	}
 
 	async login(input: {
@@ -109,10 +119,14 @@ export class LocalAuthService {
 			throw new ApplicationError('UNAUTHORIZED', 'Invalid email or password.');
 		}
 
-		const now = this.timestamp();
-		const updatedUser: LocalAuthUserState = { ...user, lastLoginAt: now, updatedAt: now };
-		await this.users.save(updatedUser);
-		return this.createSession(updatedUser, now);
+		return this.transactions.withTransaction(
+			async () => {
+				const now = this.timestamp();
+				await this.users.recordLogin(user.id, now);
+				return this.createSession({ ...user, lastLoginAt: now, updatedAt: now }, now);
+			},
+			{ label: 'auth.login' },
+		);
 	}
 
 	async resolveBearerToken(token: string): Promise<AuthenticatedActor | null> {
@@ -122,7 +136,7 @@ export class LocalAuthService {
 		if (session !== null && isSessionActive(session, now)) {
 			const user = await this.users.findById(session.userId);
 			if (user === null || user.status !== 'active') return null;
-			await this.sessions.save({ ...session, lastUsedAt: now });
+			await this.sessions.touch(session.id, now);
 			return toActor(user, 'local-session');
 		}
 
@@ -130,7 +144,7 @@ export class LocalAuthService {
 		if (apiToken === null || !isApiTokenActive(apiToken, now)) return null;
 		const user = await this.users.findById(apiToken.userId);
 		if (user === null || user.status !== 'active') return null;
-		await this.apiTokens.save({ ...apiToken, lastUsedAt: now });
+		await this.apiTokens.touch(apiToken.id, now);
 		return toActor(user, 'local-api-token');
 	}
 
@@ -145,32 +159,37 @@ export class LocalAuthService {
 		readonly status?: LocalAuthUserStatus;
 		readonly systemRole?: LocalAuthSystemRole;
 	}): Promise<PublicAuthUser> {
-		const target = await this.users.findById(input.userId);
-		if (target === null) {
-			throw new ApplicationError('RESOURCE_NOT_FOUND', 'User was not found.');
-		}
+		return this.transactions.withTransaction(
+			async () => {
+				const target = await this.users.findById(input.userId);
+				if (target === null) {
+					throw new ApplicationError('RESOURCE_NOT_FOUND', 'User was not found.');
+				}
 
-		const nextStatus = input.status ?? target.status;
-		const nextSystemRole = input.systemRole ?? normalizeSystemRole(target.systemRole);
-		await this.assertAdminInvariantIsPreserved(target.id, nextStatus, nextSystemRole);
+				const nextStatus = input.status ?? target.status;
+				const nextSystemRole = input.systemRole ?? normalizeSystemRole(target.systemRole);
+				await this.assertAdminInvariantIsPreserved(target.id, nextStatus, nextSystemRole);
 
-		const now = this.timestamp();
-		const updated: LocalAuthUserState = {
-			...target,
-			status: nextStatus,
-			systemRole: nextSystemRole,
-			updatedAt: now,
-		};
-		await this.users.save(updated);
+				const now = this.timestamp();
+				const updated: LocalAuthUserState = {
+					...target,
+					status: nextStatus,
+					systemRole: nextSystemRole,
+					updatedAt: now,
+				};
+				await this.users.save(updated);
 
-		if (nextStatus === 'disabled') {
-			await Promise.all([
-				this.sessions.revokeByUserId(target.id, now),
-				this.apiTokens.revokeByUserId(target.id, now),
-			]);
-		}
+				if (nextStatus === 'disabled') {
+					await Promise.all([
+						this.sessions.revokeByUserId(target.id, now),
+						this.apiTokens.revokeByUserId(target.id, now),
+					]);
+				}
 
-		return toPublicUser(updated);
+				return toPublicUser(updated);
+			},
+			{ label: 'auth.administer_user' },
+		);
 	}
 
 	async pruneInactiveCredentials(): Promise<AuthCredentialMaintenanceResult> {
@@ -209,19 +228,24 @@ export class LocalAuthService {
 		actor: AuthenticatedActor,
 		input: UpdateCurrentAuthUserInput,
 	): Promise<PublicAuthUser> {
-		const user = await this.users.findById(actor.userId);
-		if (user === null || user.status !== 'active') {
-			throw new ApplicationError('UNAUTHORIZED', 'Authentication is required.');
-		}
+		return this.transactions.withTransaction(
+			async () => {
+				const user = await this.users.findById(actor.userId);
+				if (user === null || user.status !== 'active') {
+					throw new ApplicationError('UNAUTHORIZED', 'Authentication is required.');
+				}
 
-		const now = this.timestamp();
-		const updated: LocalAuthUserState = {
-			...user,
-			displayName: normalizeDisplayName(input.displayName),
-			updatedAt: now,
-		};
-		await this.users.save(updated);
-		return toPublicUser(updated);
+				const now = this.timestamp();
+				const updated: LocalAuthUserState = {
+					...user,
+					displayName: normalizeDisplayName(input.displayName),
+					updatedAt: now,
+				};
+				await this.users.save(updated);
+				return toPublicUser(updated);
+			},
+			{ label: 'auth.update_current_user' },
+		);
 	}
 
 	async changeCurrentPassword(
@@ -244,20 +268,25 @@ export class LocalAuthService {
 
 		this.assertPasswordPolicy(input.newPassword);
 		const password = await this.passwordHasher.hashPassword(input.newPassword);
-		const now = this.timestamp();
-		await this.users.save({
-			...user,
-			passwordHash: password.hash,
-			passwordSalt: password.salt,
-			updatedAt: now,
-		});
+		return this.transactions.withTransaction(
+			async () => {
+				const now = this.timestamp();
+				await this.users.save({
+					...user,
+					passwordHash: password.hash,
+					passwordSalt: password.salt,
+					updatedAt: now,
+				});
 
-		const [sessionsRevoked, apiTokensRevoked] = await Promise.all([
-			this.sessions.revokeByUserId(user.id, now),
-			this.apiTokens.revokeByUserId(user.id, now),
-		]);
+				const [sessionsRevoked, apiTokensRevoked] = await Promise.all([
+					this.sessions.revokeByUserId(user.id, now),
+					this.apiTokens.revokeByUserId(user.id, now),
+				]);
 
-		return { sessionsRevoked, apiTokensRevoked };
+				return { sessionsRevoked, apiTokensRevoked };
+			},
+			{ label: 'auth.change_password' },
+		);
 	}
 
 	async listSessions(actor: AuthenticatedActor): Promise<readonly PublicAuthSession[]> {

@@ -14,6 +14,7 @@ import type { LocalAuthUserState } from '@/platform/auth/types/local-auth-user-s
 import type { EnvService } from '@/platform/config/env.service';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import { FixedClock } from '../fixtures/fixed-clock';
+import { passthroughTransactions } from '../fixtures/passthrough-transaction-manager.fixture';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 const userId = createEntityId();
@@ -63,6 +64,7 @@ function createService(
 		sessions,
 		apiTokens,
 		new FixedClock(new Date('2026-06-26T12:00:00.000Z')),
+		passthroughTransactions,
 	);
 }
 
@@ -106,6 +108,8 @@ class MemoryUserRepository implements LocalAuthUserRepository {
 		return this.users;
 	}
 
+	async recordLogin(): Promise<void> {}
+
 	async save(): Promise<void> {}
 }
 
@@ -129,6 +133,8 @@ class MemorySessionRepository implements LocalAuthSessionRepository {
 	async countInactive(): Promise<number> {
 		return 0;
 	}
+
+	async touch(): Promise<void> {}
 
 	async save(): Promise<void> {}
 
@@ -168,6 +174,11 @@ class MemoryApiTokenRepository implements LocalAuthApiTokenRepository {
 			(token) =>
 				token.revokedAt !== null || (token.expiresAt !== null && token.expiresAt <= now),
 		).length;
+	}
+
+	async touch(apiTokenId: EntityId, usedAt: string): Promise<void> {
+		const apiToken = await this.findById(apiTokenId);
+		if (apiToken !== null) await this.save({ ...apiToken, lastUsedAt: usedAt });
 	}
 
 	async save(apiToken: LocalAuthApiTokenState): Promise<void> {

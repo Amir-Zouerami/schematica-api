@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import { ApplicationError } from '@/shared/application/application-error';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
@@ -20,6 +22,8 @@ export class DeleteProjectMembershipUseCase implements UseCase<
 		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
 		private readonly memberships: ProjectMembershipRepository,
 		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 	) {}
 
 	async execute(command: DeleteProjectMembershipCommand): Promise<void> {
@@ -29,28 +33,42 @@ export class DeleteProjectMembershipUseCase implements UseCase<
 			permission: 'project.members.manage',
 		});
 
-		const existing = await this.memberships.findByProjectAndUser(
-			command.projectId,
-			command.targetUserId,
-		);
-		if (existing === null) {
-			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project membership was not found.');
-		}
-
-		if (existing.role === 'owner') {
-			const projectMemberships = await this.memberships.listByProjectId(command.projectId);
-			const otherOwnerExists = projectMemberships.some(
-				(membership) =>
-					membership.userId !== command.targetUserId && membership.role === 'owner',
-			);
-			if (!otherOwnerExists) {
-				throw new ApplicationError(
-					'RESOURCE_CONFLICT',
-					'A project must keep at least one owner.',
+		return this.transactions.withTransaction(
+			async () => {
+				const existing = await this.memberships.findByProjectAndUser(
+					command.projectId,
+					command.targetUserId,
 				);
-			}
-		}
+				if (existing === null) {
+					throw new ApplicationError(
+						'RESOURCE_NOT_FOUND',
+						'Project membership was not found.',
+					);
+				}
 
-		await this.memberships.deleteByProjectAndUser(command.projectId, command.targetUserId);
+				if (existing.role === 'owner') {
+					const projectMemberships = await this.memberships.listByProjectId(
+						command.projectId,
+					);
+					const otherOwnerExists = projectMemberships.some(
+						(membership) =>
+							membership.userId !== command.targetUserId &&
+							membership.role === 'owner',
+					);
+					if (!otherOwnerExists) {
+						throw new ApplicationError(
+							'RESOURCE_CONFLICT',
+							'A project must keep at least one owner.',
+						);
+					}
+				}
+
+				await this.memberships.deleteByProjectAndUser(
+					command.projectId,
+					command.targetUserId,
+				);
+			},
+			{ label: 'project_membership.delete' },
+		);
 	}
 }

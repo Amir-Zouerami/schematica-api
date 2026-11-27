@@ -16,6 +16,7 @@ import type { LocalAuthSessionState } from '@/platform/auth/types/local-auth-ses
 import type { LocalAuthUserState } from '@/platform/auth/types/local-auth-user-state.interface';
 import type { EnvService } from '@/platform/config/env.service';
 import { FixedClock } from '../fixtures/fixed-clock';
+import { passthroughTransactions } from '../fixtures/passthrough-transaction-manager.fixture';
 import { createEntityId } from '@/shared/domain/entity-id';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
@@ -109,6 +110,7 @@ function createService(
 		sessions,
 		apiTokens,
 		new FixedClock(new Date('2026-06-26T12:00:00.000Z')),
+		passthroughTransactions,
 	);
 }
 
@@ -195,6 +197,8 @@ class MemoryUserRepository implements LocalAuthUserRepository {
 		return this.records;
 	}
 
+	async recordLogin(): Promise<void> {}
+
 	async save(user: LocalAuthUserState): Promise<void> {
 		const index = this.records.findIndex((item) => item.id === user.id);
 		if (index === -1) {
@@ -231,6 +235,8 @@ class MemorySessionRepository implements LocalAuthSessionRepository {
 	async countInactive(now: string): Promise<number> {
 		return this.records.filter((sessionItem) => !isSessionActive(sessionItem, now)).length;
 	}
+
+	async touch(): Promise<void> {}
 
 	async save(sessionItem: LocalAuthSessionState): Promise<void> {
 		const index = this.records.findIndex((item) => item.id === sessionItem.id);
@@ -292,6 +298,8 @@ class MemoryApiTokenRepository implements LocalAuthApiTokenRepository {
 	async countInactive(now: string): Promise<number> {
 		return this.records.filter((token) => !isApiTokenActive(token, now)).length;
 	}
+
+	async touch(): Promise<void> {}
 
 	async save(apiTokenItem: LocalAuthApiTokenState): Promise<void> {
 		const index = this.records.findIndex((item) => item.id === apiTokenItem.id);

@@ -33,6 +33,13 @@ export class SqlLocalAuthUserRepository implements LocalAuthUserRepository {
 		return readRows(rows, toUserState);
 	}
 
+	async recordLogin(userId: EntityId, loggedInAt: string): Promise<void> {
+		await this.database.run(
+			'UPDATE auth_users SET last_login_at = ?, updated_at = ? WHERE id = ?',
+			[loggedInAt, loggedInAt, userId],
+		);
+	}
+
 	async save(user: LocalAuthUserState): Promise<void> {
 		await this.database.transaction(async () => {
 			const duplicates = await this.database.all(

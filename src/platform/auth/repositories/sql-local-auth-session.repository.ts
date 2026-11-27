@@ -71,6 +71,13 @@ export class SqlLocalAuthSessionRepository implements LocalAuthSessionRepository
 		);
 	}
 
+	async touch(sessionId: EntityId, usedAt: string): Promise<void> {
+		await this.database.run('UPDATE auth_sessions SET last_used_at = ? WHERE id = ?', [
+			usedAt,
+			sessionId,
+		]);
+	}
+
 	revokeByUserId(userId: EntityId, revokedAt: string): Promise<number> {
 		return this.database.run(
 			'UPDATE auth_sessions SET revoked_at = ?, last_used_at = ? WHERE user_id = ? AND revoked_at IS NULL',

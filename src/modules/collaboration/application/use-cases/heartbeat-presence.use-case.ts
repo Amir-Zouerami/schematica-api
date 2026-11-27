@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
@@ -27,6 +29,8 @@ export class HeartbeatPresenceUseCase implements UseCase<
 		private readonly policy: CollaborationPolicy,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 	) {}
 
 	async execute(command: HeartbeatPresenceCommand): Promise<CollaborationPresenceResult> {
@@ -36,40 +40,45 @@ export class HeartbeatPresenceUseCase implements UseCase<
 			permission: 'api_document.read',
 		});
 
-		const now = this.clock.now();
-		await this.collaboration.deleteExpired(now);
-		const existing = (await this.collaboration.listPresence(command.projectId)).find(
-			(presence) => presence.userId === command.actor.userId,
+		return this.transactions.withTransaction(
+			async () => {
+				const now = this.clock.now();
+				await this.collaboration.deleteExpired(now);
+				const existing = (await this.collaboration.listPresence(command.projectId)).find(
+					(presence) => presence.userId === command.actor.userId,
+				);
+				const expiresAt = new Date(now.getTime() + this.policy.presenceTtlSeconds * 1000);
+
+				const presence =
+					existing ??
+					CollaborationPresence.create({
+						id: createEntityId(),
+						projectId: command.projectId,
+						actor: toCollaborationActorState(command.actor),
+						status: command.status,
+						resource: command.resource,
+						clientId: command.clientId ?? null,
+						connectionId: command.connectionId ?? null,
+						now,
+						expiresAt,
+					});
+
+				if (existing !== undefined) {
+					presence.refresh({
+						actor: toCollaborationActorState(command.actor),
+						status: command.status,
+						resource: command.resource,
+						clientId: command.clientId ?? null,
+						connectionId: command.connectionId ?? null,
+						now,
+						expiresAt,
+					});
+				}
+
+				await this.collaboration.savePresence(presence);
+				return { presence: presence.toState() };
+			},
+			{ label: 'collaboration_presence.heartbeat' },
 		);
-		const expiresAt = new Date(now.getTime() + this.policy.presenceTtlSeconds * 1000);
-
-		const presence =
-			existing ??
-			CollaborationPresence.create({
-				id: createEntityId(),
-				projectId: command.projectId,
-				actor: toCollaborationActorState(command.actor),
-				status: command.status,
-				resource: command.resource,
-				clientId: command.clientId ?? null,
-				connectionId: command.connectionId ?? null,
-				now,
-				expiresAt,
-			});
-
-		if (existing !== undefined) {
-			presence.refresh({
-				actor: toCollaborationActorState(command.actor),
-				status: command.status,
-				resource: command.resource,
-				clientId: command.clientId ?? null,
-				connectionId: command.connectionId ?? null,
-				now,
-				expiresAt,
-			});
-		}
-
-		await this.collaboration.savePresence(presence);
-		return { presence: presence.toState() };
 	}
 }

@@ -8,6 +8,7 @@ export interface LocalAuthUserRepository {
 	findByEmail(email: string): Promise<LocalAuthUserState | null>;
 	list(): Promise<readonly LocalAuthUserState[]>;
 	save(user: LocalAuthUserState): Promise<void>;
+	recordLogin(userId: EntityId, loggedInAt: string): Promise<void>;
 }
 
 export interface LocalAuthSessionRepository {
@@ -17,6 +18,8 @@ export interface LocalAuthSessionRepository {
 	listActive(now: string): Promise<readonly LocalAuthSessionState[]>;
 	countInactive(now: string): Promise<number>;
 	save(session: LocalAuthSessionState): Promise<void>;
+	/** Updates only the last use, so it can never undo a concurrent revocation. */
+	touch(sessionId: EntityId, usedAt: string): Promise<void>;
 	revokeByUserId(userId: EntityId, revokedAt: string): Promise<number>;
 	deleteInactive(now: string): Promise<number>;
 }
@@ -28,6 +31,8 @@ export interface LocalAuthApiTokenRepository {
 	listActive(now: string): Promise<readonly LocalAuthApiTokenState[]>;
 	countInactive(now: string): Promise<number>;
 	save(apiToken: LocalAuthApiTokenState): Promise<void>;
+	/** Updates only the last use, so it can never undo a concurrent revocation. */
+	touch(apiTokenId: EntityId, usedAt: string): Promise<void>;
 	revokeByUserId(userId: EntityId, revokedAt: string): Promise<number>;
 	deleteInactive(now: string): Promise<number>;
 }

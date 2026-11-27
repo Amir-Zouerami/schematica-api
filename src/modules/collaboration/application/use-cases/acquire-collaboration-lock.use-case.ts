@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
@@ -31,6 +33,8 @@ export class AcquireCollaborationLockUseCase implements UseCase<
 		@Inject(CLOCK)
 		private readonly clock: Clock,
 		private readonly audit: RecordAuditEventUseCase,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 	) {}
 
 	async execute(command: AcquireCollaborationLockCommand): Promise<CollaborationLockResult> {
@@ -40,65 +44,70 @@ export class AcquireCollaborationLockUseCase implements UseCase<
 			permission: 'api_document.update',
 		});
 
-		const now = this.clock.now();
-		await this.collaboration.deleteExpired(now);
-		const existing = await this.collaboration.findLockByResourceKey(
-			command.projectId,
-			command.resource.key,
+		return this.transactions.withTransaction(
+			async () => {
+				const now = this.clock.now();
+				await this.collaboration.deleteExpired(now);
+				const existing = await this.collaboration.findLockByResourceKey(
+					command.projectId,
+					command.resource.key,
+				);
+				const expiresAt = new Date(now.getTime() + this.policy.lockTtlSeconds * 1000);
+
+				if (existing !== null && !existing.isOwnedBy(command.actor.userId)) {
+					throw new ApplicationError(
+						'RESOURCE_CONFLICT',
+						'This resource is currently locked by another editor.',
+						{
+							details: {
+								lock: toConflictLockDetails(existing.toState()),
+							},
+						},
+					);
+				}
+
+				const lock =
+					existing ??
+					CollaborationLock.create({
+						id: createEntityId(),
+						projectId: command.projectId,
+						resource: command.resource,
+						owner: toCollaborationActorState(command.actor),
+						reason: command.reason ?? null,
+						clientId: command.clientId ?? null,
+						now,
+						expiresAt,
+					});
+
+				if (existing !== null) {
+					lock.renew({
+						now,
+						expiresAt,
+						reason: command.reason ?? null,
+						clientId: command.clientId ?? null,
+					});
+				}
+
+				await this.collaboration.saveLock(lock);
+
+				if (existing === null) {
+					await this.audit.execute({
+						projectId: command.projectId,
+						action: 'collaboration.lock_acquired',
+						actor: toAuditActorState(command.actor),
+						subject: { type: 'collaboration_lock', id: lock.id },
+						summary: 'A collaboration edit lock was acquired.',
+						metadata: {
+							resourceKind: command.resource.kind,
+							resourceKey: command.resource.key,
+						},
+					});
+				}
+
+				return { lock: lock.toState() };
+			},
+			{ label: 'collaboration_lock.acquire' },
 		);
-		const expiresAt = new Date(now.getTime() + this.policy.lockTtlSeconds * 1000);
-
-		if (existing !== null && !existing.isOwnedBy(command.actor.userId)) {
-			throw new ApplicationError(
-				'RESOURCE_CONFLICT',
-				'This resource is currently locked by another editor.',
-				{
-					details: {
-						lock: toConflictLockDetails(existing.toState()),
-					},
-				},
-			);
-		}
-
-		const lock =
-			existing ??
-			CollaborationLock.create({
-				id: createEntityId(),
-				projectId: command.projectId,
-				resource: command.resource,
-				owner: toCollaborationActorState(command.actor),
-				reason: command.reason ?? null,
-				clientId: command.clientId ?? null,
-				now,
-				expiresAt,
-			});
-
-		if (existing !== null) {
-			lock.renew({
-				now,
-				expiresAt,
-				reason: command.reason ?? null,
-				clientId: command.clientId ?? null,
-			});
-		}
-
-		await this.collaboration.saveLock(lock);
-
-		if (existing === null) {
-			await this.audit.execute({
-				projectId: command.projectId,
-				action: 'collaboration.lock_acquired',
-				actor: toAuditActorState(command.actor),
-				subject: { type: 'collaboration_lock', id: lock.id },
-				summary: 'A collaboration edit lock was acquired.',
-				metadata: {
-					resourceKind: command.resource.kind,
-					resourceKey: command.resource.key,
-				},
-			});
-		}
-
-		return { lock: lock.toState() };
 	}
 }
 

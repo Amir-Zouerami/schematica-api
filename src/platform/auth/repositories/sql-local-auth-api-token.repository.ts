@@ -72,6 +72,13 @@ export class SqlLocalAuthApiTokenRepository implements LocalAuthApiTokenReposito
 		);
 	}
 
+	async touch(apiTokenId: EntityId, usedAt: string): Promise<void> {
+		await this.database.run('UPDATE auth_api_tokens SET last_used_at = ? WHERE id = ?', [
+			usedAt,
+			apiTokenId,
+		]);
+	}
+
 	revokeByUserId(userId: EntityId, revokedAt: string): Promise<number> {
 		return this.database.run(
 			'UPDATE auth_api_tokens SET revoked_at = ?, last_used_at = ? WHERE user_id = ? AND revoked_at IS NULL',

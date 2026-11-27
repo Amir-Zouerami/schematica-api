@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
@@ -27,6 +29,8 @@ export class UpsertProjectMembershipUseCase implements UseCase<
 		@Inject(CLOCK)
 		private readonly clock: Clock,
 		private readonly authorizeProjectAction: AuthorizeProjectActionUseCase,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 	) {}
 
 	async execute(command: UpsertProjectMembershipCommand): Promise<ProjectMembershipReadModel> {
@@ -36,29 +40,37 @@ export class UpsertProjectMembershipUseCase implements UseCase<
 			permission: 'project.members.manage',
 		});
 
-		const existing = await this.memberships.findByProjectAndUser(
-			command.projectId,
-			command.targetUserId,
+		return this.transactions.withTransaction(
+			async () => {
+				const existing = await this.memberships.findByProjectAndUser(
+					command.projectId,
+					command.targetUserId,
+				);
+				if (existing !== null) {
+					if (existing.role === 'owner' && command.role !== 'owner') {
+						await this.assertAnotherOwnerExists(
+							command.projectId,
+							command.targetUserId,
+						);
+					}
+
+					const changed = existing.changeRole(command.role, this.clock.now());
+					await this.memberships.save(changed);
+					return toProjectMembershipReadModel(changed);
+				}
+
+				const membership = ProjectMembership.create({
+					projectId: command.projectId,
+					userId: command.targetUserId,
+					role: command.role,
+					createdAt: this.clock.now(),
+				});
+
+				await this.memberships.save(membership);
+				return toProjectMembershipReadModel(membership);
+			},
+			{ label: 'project_membership.upsert' },
 		);
-		if (existing !== null) {
-			if (existing.role === 'owner' && command.role !== 'owner') {
-				await this.assertAnotherOwnerExists(command.projectId, command.targetUserId);
-			}
-
-			const changed = existing.changeRole(command.role, this.clock.now());
-			await this.memberships.save(changed);
-			return toProjectMembershipReadModel(changed);
-		}
-
-		const membership = ProjectMembership.create({
-			projectId: command.projectId,
-			userId: command.targetUserId,
-			role: command.role,
-			createdAt: this.clock.now(),
-		});
-
-		await this.memberships.save(membership);
-		return toProjectMembershipReadModel(membership);
 	}
 
 	private async assertAnotherOwnerExists(

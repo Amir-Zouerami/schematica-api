@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import { ApplicationError } from '@/shared/application/application-error';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
@@ -21,6 +23,8 @@ export class ReleaseCollaborationLockUseCase implements UseCase<
 		@Inject(COLLABORATION_REPOSITORY)
 		private readonly collaboration: CollaborationRepository,
 		private readonly audit: RecordAuditEventUseCase,
+		@Inject(TRANSACTION_MANAGER)
+		private readonly transactions: TransactionManager,
 	) {}
 
 	async execute(
@@ -32,29 +36,37 @@ export class ReleaseCollaborationLockUseCase implements UseCase<
 			permission: 'api_document.update',
 		});
 
-		const lock = await this.collaboration.findLockById(command.projectId, command.lockId);
-		if (lock === null) return { released: true };
+		return this.transactions.withTransaction(
+			async () => {
+				const lock = await this.collaboration.findLockById(
+					command.projectId,
+					command.lockId,
+				);
+				if (lock === null) return { released: true };
 
-		if (!lock.isOwnedBy(command.actor.userId)) {
-			throw new ApplicationError(
-				'FORBIDDEN',
-				'Only the lock owner can release this collaboration lock.',
-			);
-		}
+				if (!lock.isOwnedBy(command.actor.userId)) {
+					throw new ApplicationError(
+						'FORBIDDEN',
+						'Only the lock owner can release this collaboration lock.',
+					);
+				}
 
-		await this.collaboration.deleteLock(command.projectId, command.lockId);
-		await this.audit.execute({
-			projectId: command.projectId,
-			action: 'collaboration.lock_released',
-			actor: toAuditActorState(command.actor),
-			subject: { type: 'collaboration_lock', id: command.lockId },
-			summary: 'A collaboration edit lock was released.',
-			metadata: {
-				resourceKind: lock.toState().resource.kind,
-				resourceKey: lock.toState().resource.key,
+				await this.collaboration.deleteLock(command.projectId, command.lockId);
+				await this.audit.execute({
+					projectId: command.projectId,
+					action: 'collaboration.lock_released',
+					actor: toAuditActorState(command.actor),
+					subject: { type: 'collaboration_lock', id: command.lockId },
+					summary: 'A collaboration edit lock was released.',
+					metadata: {
+						resourceKind: lock.toState().resource.kind,
+						resourceKey: lock.toState().resource.key,
+					},
+				});
+
+				return { released: true };
 			},
-		});
-
-		return { released: true };
+			{ label: 'collaboration_lock.release' },
+		);
 	}
 }

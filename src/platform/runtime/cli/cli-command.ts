@@ -1,5 +1,10 @@
 export type CliCommandName =
-	'serve' | 'healthcheck' | 'database-check' | 'production-check' | 'init-config' | 'help';
+	| 'serve'
+	| 'healthcheck'
+	| 'database-check'
+	| 'production-check'
+	| 'init-config'
+	| 'help';
 
 export interface ParsedCliCommand {
 	readonly command: CliCommandName;
