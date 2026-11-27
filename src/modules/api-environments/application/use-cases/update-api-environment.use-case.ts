@@ -7,6 +7,8 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { apiEnvironmentEtag } from '@/modules/api-environments/domain/api-environment-etag';
+import { resolveVariableValues } from '@/modules/api-environments/domain/resolve-variable-values';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -49,6 +51,12 @@ export class UpdateApiEnvironmentUseCase implements UseCase<
 			if (environment === null || environment.projectId !== command.projectId) {
 				throw new ApplicationError('RESOURCE_NOT_FOUND', 'API environment was not found.');
 			}
+			if (apiEnvironmentEtag(environment.toState().updatedAt) !== command.expectedEtag) {
+				throw new ApplicationError(
+					'PRECONDITION_FAILED',
+					'The environment changed since it was loaded.',
+				);
+			}
 			const duplicate = await this.environments.findByProjectAndName(
 				command.projectId,
 				command.name,
@@ -59,7 +67,21 @@ export class UpdateApiEnvironmentUseCase implements UseCase<
 					'An environment with this name already exists.',
 				);
 			}
-			const updated = environment.update(command, this.clock.now());
+			const { variables, ...changes } = command;
+			const updated = environment.update(
+				{
+					...changes,
+					...(variables === undefined
+						? {}
+						: {
+								variables: resolveVariableValues(
+									variables,
+									environment.toState().variables,
+								),
+							}),
+				},
+				this.clock.now(),
+			);
 			await this.environments.save(updated);
 			await this.audit.execute({
 				projectId: command.projectId,

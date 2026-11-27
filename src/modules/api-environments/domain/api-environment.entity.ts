@@ -13,10 +13,14 @@ const variableKeyPattern = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
  * Project environment aggregate. It owns normalization and duplicate-key rules so import/export
  * adapters can use environment values without repeating validation behavior in transport code.
  */
+type CompleteEnvironmentInput = Omit<ApiEnvironmentWriteInput, 'variables'> & {
+	readonly variables?: readonly ApiEnvironmentVariableState[];
+};
+
 export class ApiEnvironment {
 	private constructor(private readonly state: ApiEnvironmentState) {}
 
-	static create(projectId: EntityId, input: ApiEnvironmentWriteInput, now: Date): ApiEnvironment {
+	static create(projectId: EntityId, input: CompleteEnvironmentInput, now: Date): ApiEnvironment {
 		return new ApiEnvironment({
 			id: createEntityId(),
 			projectId,
@@ -48,7 +52,7 @@ export class ApiEnvironment {
 		return this.state.variables;
 	}
 
-	update(input: ApiEnvironmentWriteInput, now: Date): ApiEnvironment {
+	update(input: CompleteEnvironmentInput, now: Date): ApiEnvironment {
 		return new ApiEnvironment({
 			...this.state,
 			name: normalizeName(input.name),

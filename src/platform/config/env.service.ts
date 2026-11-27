@@ -190,6 +190,29 @@ export class EnvService {
 		return this.values.LOGS_DIR;
 	}
 
+	get gitlabBaseUrl(): string {
+		return this.values.GITLAB_BASE_URL;
+	}
+
+	get gitlabClientId(): string {
+		return this.values.GITLAB_CLIENT_ID;
+	}
+
+	get gitlabClientSecret(): string {
+		return this.values.GITLAB_CLIENT_SECRET;
+	}
+
+	/** Must match the redirect URI registered with GitLab. */
+	get gitlabCallbackUrl(): string {
+		if (this.values.GITLAB_CALLBACK_URL !== '') return this.values.GITLAB_CALLBACK_URL;
+		const base = this.appPublicUrl.replace(/\/$/u, '');
+		return `${base}/${this.apiRoutePrefix}/auth/gitlab/callback`;
+	}
+
+	get gitlabSuccessUrl(): string {
+		return this.values.GITLAB_SUCCESS_URL;
+	}
+
 	get secretsEncryptionKey(): string {
 		return this.values.SECRETS_ENCRYPTION_KEY;
 	}

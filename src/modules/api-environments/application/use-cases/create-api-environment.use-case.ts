@@ -8,6 +8,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { ApiEnvironment } from '@/modules/api-environments/domain/api-environment.entity';
+import { resolveVariableValues } from '@/modules/api-environments/domain/resolve-variable-values';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -56,7 +57,17 @@ export class CreateApiEnvironmentUseCase implements UseCase<
 					'An environment with this name already exists.',
 				);
 			}
-			const environment = ApiEnvironment.create(command.projectId, command, this.clock.now());
+			const { variables, ...input } = command;
+			const environment = ApiEnvironment.create(
+				command.projectId,
+				{
+					...input,
+					...(variables === undefined
+						? {}
+						: { variables: resolveVariableValues(variables, []) }),
+				},
+				this.clock.now(),
+			);
 			await this.environments.save(environment);
 			await this.audit.execute({
 				projectId: command.projectId,

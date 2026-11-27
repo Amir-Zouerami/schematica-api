@@ -132,6 +132,15 @@ export class LocalAuthService {
 		);
 	}
 
+	/** A session for someone another system has already identified. Null if they may not sign in. */
+	async openSession(userId: EntityId): Promise<LocalAuthSessionResult | null> {
+		const user = await this.users.findById(userId);
+		if (user === null || user.status !== 'active') return null;
+		const now = this.timestamp();
+		await this.users.recordLogin(user.id, now);
+		return this.createSession({ ...user, lastLoginAt: now, updatedAt: now }, now);
+	}
+
 	async resolveBearerToken(token: string): Promise<AuthenticatedActor | null> {
 		const now = this.timestamp();
 		const tokenHash = this.tokens.hash(token);

@@ -9,8 +9,9 @@ export class ApiEnvironmentVariableDto {
 	readonly key!: string;
 
 	@ApiProperty({ example: 'https://api.example.com' })
+	@IsOptional()
 	@IsString()
-	readonly value!: string;
+	readonly value?: string;
 
 	@ApiProperty({ default: true })
 	@IsBoolean()

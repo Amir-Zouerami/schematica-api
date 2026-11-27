@@ -8,6 +8,11 @@ import { ClockModule } from '../clock/clock.module';
 import { EnvModule } from '../config/env.module';
 import { PasswordHasherService } from './crypto/password-hasher.service';
 import { SessionTokenService } from './crypto/session-token.service';
+import { EXTERNAL_IDENTITY_PROVIDER } from './external/external-identity-provider';
+import { ExternalSignInService } from './external/external-sign-in.service';
+import { GitLabIdentityProvider } from './external/gitlab-identity-provider';
+import { IDENTITY_REPOSITORY } from './external/identity-repository';
+import { SqlIdentityRepository } from './external/sql-identity-repository';
 import { LocalAuthService } from './local-auth.service';
 import { ProfilePictureService } from './profile-picture.service';
 import { SqlLocalAuthApiTokenRepository } from './repositories/sql-local-auth-api-token.repository';
@@ -31,6 +36,9 @@ import {
 		LocalAuthService,
 		RequestAuthenticatorService,
 		ProfilePictureService,
+		ExternalSignInService,
+		{ provide: EXTERNAL_IDENTITY_PROVIDER, useClass: GitLabIdentityProvider },
+		{ provide: IDENTITY_REPOSITORY, useClass: SqlIdentityRepository },
 		{ provide: PROFILE_PICTURES, useExisting: ProfilePictureService },
 		{
 			provide: LOCAL_AUTH_USER_REPOSITORY,
@@ -45,6 +53,13 @@ import {
 			useClass: SqlLocalAuthApiTokenRepository,
 		},
 	],
-	exports: [PROFILE_PICTURES, ACCOUNT_DIRECTORY, LocalAuthService, RequestAuthenticatorService],
+	exports: [
+		EXTERNAL_IDENTITY_PROVIDER,
+		ExternalSignInService,
+		PROFILE_PICTURES,
+		ACCOUNT_DIRECTORY,
+		LocalAuthService,
+		RequestAuthenticatorService,
+	],
 })
 export class PlatformAuthModule {}

@@ -24,4 +24,7 @@ export class ApiEnvironmentResponseDto {
 
 	@ApiProperty({ format: 'date-time' })
 	readonly updatedAt!: string;
+
+	@ApiProperty({ description: 'Sent back as If-Match when updating.' })
+	readonly etag!: string;
 }

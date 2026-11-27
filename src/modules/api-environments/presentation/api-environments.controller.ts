@@ -1,7 +1,18 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	Headers,
+	Param,
+	ParseUUIDPipe,
+	Post,
+	Put,
+} from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { ApplicationError } from '@/shared/application/application-error';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import type { ApiEnvironmentVariableDto } from './dto/api-environment-variable.dto';
@@ -62,6 +73,25 @@ export class ApiEnvironmentsController {
 		return toApiEnvironmentResponseDto(result);
 	}
 
+	@Get(':environmentId/variables/:key')
+	@ApiOperation({ summary: 'Reveal one variable value, secret or not' })
+	async reveal(
+		@Param('projectId', new ParseUUIDPipe({ version: '4' })) projectId: string,
+		@Param('environmentId', new ParseUUIDPipe({ version: '4' })) environmentId: string,
+		@Param('key') key: string,
+	): Promise<{ value: string }> {
+		const { environment } = await this.getApiEnvironment.execute({
+			actor: this.currentActor.getRequiredActor(),
+			projectId: parseEntityId(projectId),
+			environmentId: parseEntityId(environmentId),
+		});
+		const variable = environment.variables.find((candidate) => candidate.key === key);
+		if (variable === undefined) {
+			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Variable was not found.');
+		}
+		return { value: variable.value };
+	}
+
 	@Post()
 	@ApiOperation({ summary: 'Create a project API environment' })
 	@ApiCreatedResponse({ type: ApiEnvironmentResponseDto })
@@ -86,8 +116,13 @@ export class ApiEnvironmentsController {
 		@Param('projectId', new ParseUUIDPipe({ version: '4' })) projectId: string,
 		@Param('environmentId', new ParseUUIDPipe({ version: '4' })) environmentId: string,
 		@Body() body: WriteApiEnvironmentDto,
+		@Headers('if-match') ifMatch: string | undefined,
 	): Promise<ApiEnvironmentResponseDto> {
+		if (ifMatch === undefined) {
+			throw new ApplicationError('PRECONDITION_REQUIRED', 'If-Match is required.');
+		}
 		const result = await this.updateApiEnvironment.execute({
+			expectedEtag: ifMatch,
 			actor: this.currentActor.getRequiredActor(),
 			projectId: parseEntityId(projectId),
 			environmentId: parseEntityId(environmentId),
@@ -117,7 +152,7 @@ export class ApiEnvironmentsController {
 function mapVariables(variables: readonly ApiEnvironmentVariableDto[]) {
 	return variables.map((variable) => ({
 		key: variable.key,
-		value: variable.value,
+		...(variable.value === undefined ? {} : { value: variable.value }),
 		enabled: variable.enabled,
 		secret: variable.secret,
 		description: variable.description ?? null,

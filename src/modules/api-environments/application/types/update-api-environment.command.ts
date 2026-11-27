@@ -6,4 +6,6 @@ export interface UpdateApiEnvironmentCommand extends ApiEnvironmentWriteInput {
 	readonly actor: AuthenticatedActor;
 	readonly projectId: EntityId;
 	readonly environmentId: EntityId;
+	/** The state the caller was editing. */
+	readonly expectedEtag: string;
 }

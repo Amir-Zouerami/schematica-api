@@ -14,6 +14,8 @@ export type SystemSettings = Pick<
 	| 'authMode'
 	| 'authSessionTtlSeconds'
 	| 'frontendAssetsEnabled'
+	| 'gitlabClientId'
+	| 'gitlabClientSecret'
 	| 'frontendSpaFallbackEnabled'
 	| 'nodeEnv'
 >;

@@ -38,6 +38,7 @@ export interface SystemInfoResponse {
 		readonly mode: AuthMode;
 		readonly developmentHeadersEnabled: boolean;
 		readonly sessionTtlSeconds: number;
+		readonly gitlabEnabled: boolean;
 	};
 	readonly frontend: {
 		readonly assetsEnabled: boolean;

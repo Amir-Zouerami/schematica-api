@@ -13,6 +13,9 @@ import { AppModule } from '@/app.module';
 /** The only routes a caller may reach without a credential. Adding one is a deliberate decision. */
 const publicRoutes = [
 	'GET /health',
+	// Browser redirects, left out of the generated document.
+	'GET /auth/gitlab',
+	'GET /auth/gitlab/callback',
 	'GET /system/info',
 	'POST /auth/login',
 	'POST /auth/logout',
