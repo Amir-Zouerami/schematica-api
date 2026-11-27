@@ -50,8 +50,8 @@ export const envSchema = z.object({
 
 	CORS_ORIGIN: z.string().min(1).default('*'),
 
-	AUTH_MODE: z.enum(authModeValues).default('development'),
-	AUTH_ALLOW_DEVELOPMENT_HEADERS: booleanFromEnv.default(true),
+	AUTH_MODE: z.enum(authModeValues).default('local'),
+	AUTH_ALLOW_DEVELOPMENT_HEADERS: booleanFromEnv.default(false),
 	AUTH_SESSION_TTL_SECONDS: z.coerce
 		.number()
 		.int()

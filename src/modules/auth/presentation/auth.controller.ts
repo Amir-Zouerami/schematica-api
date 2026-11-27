@@ -12,6 +12,7 @@ import {
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { LocalAuthService } from '@/platform/auth/local-auth.service';
+import { PublicRoute } from '@/platform/auth/public-route.decorator';
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
 import { AuthApiTokenCreatedResponseDto } from './dto/auth-api-token-created-response.dto';
@@ -47,6 +48,7 @@ export class AuthController {
 		private readonly currentActor: CurrentActorService,
 	) {}
 
+	@PublicRoute()
 	@Post('register')
 	@ApiOperation({ summary: 'Register a local user and create a bearer session' })
 	@ApiCreatedResponse({ type: AuthTokenResponseDto })
@@ -55,6 +57,7 @@ export class AuthController {
 		return toAuthTokenResponseDto(result);
 	}
 
+	@PublicRoute()
 	@Post('login')
 	@ApiOperation({ summary: 'Create a bearer session for a local user' })
 	@ApiOkResponse({ type: AuthTokenResponseDto })
@@ -63,6 +66,7 @@ export class AuthController {
 		return toAuthTokenResponseDto(result);
 	}
 
+	@PublicRoute()
 	@Post('logout')
 	@ApiOperation({ summary: 'Revoke the current bearer token when one is supplied' })
 	@ApiOkResponse({ type: LogoutResponseDto })

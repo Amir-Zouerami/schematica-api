@@ -12,8 +12,8 @@ const userEmailHeader = 'x-schematica-user-email';
 const developmentUserId = '00000000-0000-4000-8000-000000000001';
 
 /**
- * Authenticates a request at the platform edge. Bearer tokens are preferred; development headers are
- * optional and are disabled by default in production/local-auth mode.
+ * Authenticates a request at the platform edge. A bearer token is the only credential unless
+ * development auth is explicitly enabled, and a rejected token never falls back to another identity.
  */
 @Injectable()
 export class RequestAuthenticatorService {
@@ -25,11 +25,10 @@ export class RequestAuthenticatorService {
 	async authenticate(request: Request): Promise<AuthenticatedActor | undefined> {
 		const bearerToken = readBearerToken(request);
 		if (bearerToken !== null) {
-			const actor = await this.localAuth.resolveBearerToken(bearerToken);
-			if (actor !== null) return actor;
+			return (await this.localAuth.resolveBearerToken(bearerToken)) ?? undefined;
 		}
 
-		if (this.env.authAllowDevelopmentHeaders) {
+		if (this.env.authMode === 'development' && this.env.authAllowDevelopmentHeaders) {
 			return this.buildDevelopmentActor(request);
 		}
 

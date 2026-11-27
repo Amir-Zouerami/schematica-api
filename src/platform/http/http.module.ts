@@ -1,17 +1,18 @@
 import { MiddlewareConsumer, Module, RequestMethod, type NestModule } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 
 import { PlatformAuthModule } from '../auth/platform-auth.module';
 import { EnvModule } from '../config/env.module';
 import { LoggerModule } from '../logger/logger.module';
 import { AllExceptionsFilter } from './all-exceptions.filter';
+import { AuthenticationGuard } from './authentication.guard';
 import { ApiContractHeadersMiddleware } from './api-contract-headers.middleware';
 import { RequestContextMiddleware } from './request-context.middleware';
 import { RequestContextService } from './request-context.service';
 
 /**
- * Platform HTTP module. It owns request correlation and exception translation so controllers stay
- * thin and inner layers remain independent from Nest/Express transport details.
+ * Platform HTTP module. It owns request correlation, authentication and exception translation so
+ * controllers stay thin and inner layers remain independent from Nest/Express transport details.
  */
 @Module({
 	imports: [EnvModule, LoggerModule, PlatformAuthModule],
@@ -22,6 +23,10 @@ import { RequestContextService } from './request-context.service';
 		{
 			provide: APP_FILTER,
 			useClass: AllExceptionsFilter,
+		},
+		{
+			provide: APP_GUARD,
+			useClass: AuthenticationGuard,
 		},
 	],
 	exports: [RequestContextService],

@@ -64,6 +64,16 @@ Diagnostics:
 curl http://localhost:3000/api/v3/diagnostics
 ```
 
+## Authentication
+
+The API accepts a bearer token only: a session from `POST /api/v3/auth/login` or `register`, or an API
+token. The first account to register becomes the administrator, so register it before exposing a new
+installation.
+
+`AUTH_MODE=development` together with `AUTH_ALLOW_DEVELOPMENT_HEADERS=true` is a local scripting
+shortcut that treats requests without a token as an admin user. Both are off by default, and the
+production check rejects them.
+
 ## OpenAPI validation
 
 Imports and edits are checked with the Spectral `oas` ruleset. Every finding has a category, so a document is never rejected for style:

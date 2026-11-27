@@ -34,6 +34,7 @@ import { AdminUsersController } from './presentation/admin-users.controller';
 		ExportsPersistenceModule,
 	],
 	controllers: [AdminUsersController, AdminStateController, AdminDiagnosticsController],
+	exports: [AdminAuthorizationService],
 	providers: [
 		AdminAuthorizationService,
 		AdminStateSnapshotService,

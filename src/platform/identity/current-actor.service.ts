@@ -6,9 +6,8 @@ import type { AuthenticatedActor } from '@/shared/application/types/authenticate
 import { RequestContextService } from '../http/request-context.service';
 
 /**
- * Reads the authenticated actor from request context. The current alpha boundary accepts a stable
- * development actor from HTTP headers/defaults; the future auth adapter can replace only the
- * middleware population logic while controllers and use-cases keep receiving the same actor shape.
+ * Reads the authenticated actor from request context. Only the request middleware decides who the
+ * actor is, so controllers and use-cases receive the same shape whatever the credential was.
  */
 @Injectable()
 export class CurrentActorService {
