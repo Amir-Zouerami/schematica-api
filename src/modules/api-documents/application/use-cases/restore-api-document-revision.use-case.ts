@@ -15,6 +15,7 @@ import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
 import type { ApiDocumentRepository } from '../types/api-document-repository.interface';
 import type { RestoreApiDocumentRevisionCommand } from '../types/restore-api-document-revision.command';
 import type { RestoreApiDocumentRevisionResult } from '../types/restore-api-document-revision.result';
+import { assertCurrentRevision } from '../support/assert-current-revision';
 
 /**
  * Restores a prior API-document revision by creating a new current revision from the old snapshot.
@@ -98,6 +99,11 @@ export class RestoreApiDocumentRevisionUseCase implements UseCase<
 
 		await this.transactions.withTransaction(
 			async () => {
+				await assertCurrentRevision(
+					this.documents,
+					command.projectId,
+					command.expectedCurrentRevision,
+				);
 				await this.documents.saveCurrentDocument(restoredDocument);
 				await this.recordAuditEvent.execute({
 					projectId: command.projectId,

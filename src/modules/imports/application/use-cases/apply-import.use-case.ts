@@ -21,6 +21,7 @@ import type { ImportApplySelectionSummary } from '../types/import-apply-selectio
 import type { ApplyImportResult } from '../types/apply-import.result';
 import type { ImportJobRepository } from '../types/import-job-repository.interface';
 import type { ImportApplySelection } from '@/modules/imports/domain/types/import-apply-selection.interface';
+import { assertCurrentRevision } from '@/modules/api-documents/application/support/assert-current-revision';
 
 /**
  * Applies a staged import to project document state. Apply supports destructive replace and
@@ -154,6 +155,11 @@ export class ApplyImportUseCase implements UseCase<ApplyImportCommand, ApplyImpo
 
 		await this.transactions.withTransaction(
 			async () => {
+				await assertCurrentRevision(
+					this.documents,
+					command.projectId,
+					command.expectedRevision,
+				);
 				await this.documents.saveCurrentDocument({
 					projectId: command.projectId,
 					sourceImportJobId: importJob.id,

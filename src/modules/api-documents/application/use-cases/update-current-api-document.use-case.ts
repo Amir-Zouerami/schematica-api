@@ -16,6 +16,7 @@ import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
 import type { ApiDocumentRepository } from '../types/api-document-repository.interface';
 import type { UpdateCurrentApiDocumentCommand } from '../types/update-current-api-document.command';
 import type { UpdateCurrentApiDocumentResult } from '../types/update-current-api-document.result';
+import { assertCurrentRevision } from '../support/assert-current-revision';
 
 /**
  * Replaces the active OpenAPI document after checking the caller's expected revision. This is the
@@ -91,6 +92,11 @@ export class UpdateCurrentApiDocumentUseCase implements UseCase<
 
 		await this.transactions.withTransaction(
 			async () => {
+				await assertCurrentRevision(
+					this.documents,
+					command.projectId,
+					command.expectedRevision,
+				);
 				await this.documents.saveCurrentDocument(updatedDocument);
 				await this.recordAuditEvent.execute({
 					projectId: command.projectId,
