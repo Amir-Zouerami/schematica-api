@@ -42,22 +42,44 @@ export async function createMigratedDatabase(engine: DatabaseEngine): Promise<Sq
 
 async function createIsolatedPostgresDatabase(adminUrl: string): Promise<PostgresDatabase> {
 	const name = `schematica_test_${randomBytes(6).toString('hex')}`;
-	const admin = new Client({ connectionString: adminUrl });
-	await admin.connect();
-	try {
-		await admin.query(`CREATE DATABASE ${name}`);
-	} finally {
-		await admin.end();
-	}
+	await runAsAdmin(adminUrl, `CREATE DATABASE ${name}`);
 
 	const url = new URL(adminUrl);
 	url.pathname = `/${name}`;
-	return new PostgresDatabase({
-		connectionString: url.toString(),
-		location: name,
-		poolMax: 5,
-		connectionTimeoutMs: 5_000,
-		idleTimeoutMs: 1_000,
-		ssl: false,
-	});
+	return new DisposablePostgresDatabase(
+		{
+			connectionString: url.toString(),
+			location: name,
+			poolMax: 5,
+			connectionTimeoutMs: 5_000,
+			idleTimeoutMs: 1_000,
+			ssl: false,
+		},
+		() => runAsAdmin(adminUrl, `DROP DATABASE ${name} WITH (FORCE)`),
+	);
+}
+
+/** Drops its database on close, so repeated test runs do not fill the server's disk. */
+class DisposablePostgresDatabase extends PostgresDatabase {
+	constructor(
+		options: ConstructorParameters<typeof PostgresDatabase>[0],
+		private readonly drop: () => Promise<void>,
+	) {
+		super(options);
+	}
+
+	override async close(): Promise<void> {
+		await super.close();
+		await this.drop();
+	}
+}
+
+async function runAsAdmin(adminUrl: string, statement: string): Promise<void> {
+	const admin = new Client({ connectionString: adminUrl });
+	await admin.connect();
+	try {
+		await admin.query(statement);
+	} finally {
+		await admin.end();
+	}
 }
