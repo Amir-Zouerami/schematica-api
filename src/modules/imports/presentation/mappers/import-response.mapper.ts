@@ -1,10 +1,13 @@
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 import type { ApplyImportResult } from '@/modules/imports/application/types/apply-import.result';
 import type { ImportPreviewResult } from '@/modules/imports/application/types/import-preview.result';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApplyImportResponseDto } from '../dto/apply-import-response.dto';
 import type { ImportDocumentSummaryDto } from '../dto/import-document-summary.dto';
 import type { ImportPreviewResponseDto } from '../dto/import-preview-response.dto';
+
 import { toOpenApiImportDiffDto } from './import-diff.mapper';
 
 /**

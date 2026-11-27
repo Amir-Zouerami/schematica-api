@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import perfectionist from 'eslint-plugin-perfectionist';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -90,6 +91,17 @@ export default tseslint.config(
 			'@typescript-eslint/prefer-nullish-coalescing': 'off',
 			'@typescript-eslint/prefer-optional-chain': 'off',
 			'@typescript-eslint/require-await': 'off',
+		},
+	},
+	{
+		// Every import and export is kept in one predictable order; `eslint --fix` applies it.
+		files: ['**/*.{ts,tsx,js,mjs,cjs}'],
+		plugins: { perfectionist },
+		rules: {
+			'perfectionist/sort-imports': ['error', { type: 'natural', internalPattern: ['^@/'] }],
+			'perfectionist/sort-named-imports': ['error', { type: 'natural' }],
+			'perfectionist/sort-exports': ['error', { type: 'natural' }],
+			'perfectionist/sort-named-exports': ['error', { type: 'natural' }],
 		},
 	},
 );

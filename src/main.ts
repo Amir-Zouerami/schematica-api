@@ -1,32 +1,32 @@
 import 'reflect-metadata';
 
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import process from 'node:process';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import type { NestExpressApplication } from '@nestjs/platform-express';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import process from 'node:process';
 
 import { AppModule } from './app.module';
+import { AddSamplesToEmptyAccountsUseCase } from './modules/samples/application/use-cases/add-samples-to-empty-accounts.use-case';
 import { EnvService } from './platform/config/env.service';
 import { loadRuntimeEnvironment } from './platform/config/runtime-env-loader';
-import { AddSamplesToEmptyAccountsUseCase } from './modules/samples/application/use-cases/add-samples-to-empty-accounts.use-case';
+import { schemaMigrations } from './platform/database/migrations';
+import { migrateDatabase } from './platform/database/migrations/migrate';
+import { createSqlDatabase } from './platform/database/sql/create-sql-database';
 import { buildProductionReadinessReport } from './platform/deployment/production-readiness-check';
 import { FrontendAssetsService } from './platform/frontend/frontend-assets.service';
 import { registerFrontendAssets } from './platform/frontend/register-frontend-assets';
-import { AppLoggerService } from './platform/logger/app-logger.service';
 import {
 	corsAllowedRequestHeaders,
 	corsExposedResponseHeaders,
 } from './platform/http/api-contract.constants';
+import { AppLoggerService } from './platform/logger/app-logger.service';
 import { setupSwagger } from './platform/openapi/swagger.setup';
-import { schemaMigrations } from './platform/database/migrations';
-import { migrateDatabase } from './platform/database/migrations/migrate';
-import { createSqlDatabase } from './platform/database/sql/create-sql-database';
 import { ReleaseInfoService } from './platform/release/release-info.service';
-import { cliHelpText } from './platform/runtime/cli/help-text';
 import { parseCliCommand, readBooleanFlag } from './platform/runtime/cli/cli-command';
+import { cliHelpText } from './platform/runtime/cli/help-text';
 
 interface HealthcheckResult {
 	readonly ok: boolean;

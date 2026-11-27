@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { ApiResponseContentResponseDto } from './api-response-content-response.dto';
 
 /** Response object read model for one operation/status code. */

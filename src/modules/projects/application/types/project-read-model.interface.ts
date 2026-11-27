@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectValidationSettings } from '@/modules/projects/domain/types/project-validation-settings.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Read model returned by project use-cases. Controllers map this to DTOs, keeping presentation

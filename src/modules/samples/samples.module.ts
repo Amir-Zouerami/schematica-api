@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { PlatformAuthModule } from '@/platform/auth/platform-auth.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ImportsApplicationModule } from '../imports/imports-application.module';
 import { ProjectsApplicationModule } from '../projects/projects-application.module';

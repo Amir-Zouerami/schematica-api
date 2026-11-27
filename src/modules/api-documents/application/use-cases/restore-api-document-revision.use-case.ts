@@ -1,21 +1,24 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import { toAuditActor } from '../support/audit-actor.mapper';
-import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { ApiDocumentRepository } from '../types/api-document-repository.interface';
 import type { RestoreApiDocumentRevisionCommand } from '../types/restore-api-document-revision.command';
 import type { RestoreApiDocumentRevisionResult } from '../types/restore-api-document-revision.result';
+
 import { assertCurrentRevision } from '../support/assert-current-revision';
+import { toAuditActor } from '../support/audit-actor.mapper';
+import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
 
 /**
  * Restores a prior API-document revision by creating a new current revision from the old snapshot.

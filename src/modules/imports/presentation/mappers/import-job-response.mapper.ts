@@ -1,9 +1,11 @@
 import type { GetImportJobResult } from '@/modules/imports/application/types/get-import-job.result';
 import type { ImportJobSummaryResult } from '@/modules/imports/application/types/import-job-summary.result';
 import type { ListImportsResult } from '@/modules/imports/application/types/list-imports.result';
-import type { ImportJobSummaryDto } from '../dto/import-job-summary.dto';
+
 import type { ImportDetailResponseDto } from '../dto/import-detail-response.dto';
+import type { ImportJobSummaryDto } from '../dto/import-job-summary.dto';
 import type { ImportListResponseDto } from '../dto/import-list-response.dto';
+
 import { toImportDocumentSummaryDto } from './import-response.mapper';
 
 function toImportJobSummaryDto(importJob: ImportJobSummaryResult): ImportJobSummaryDto {

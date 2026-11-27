@@ -3,6 +3,7 @@ import type { LocalAuthSessionResult } from '@/platform/auth/types/local-auth-se
 import type { PublicAuthApiToken } from '@/platform/auth/types/public-auth-api-token.interface';
 import type { PublicAuthSession } from '@/platform/auth/types/public-auth-session.interface';
 import type { PublicAuthUser } from '@/platform/auth/types/public-auth-user.interface';
+
 import type { AuthApiTokenCreatedResponseDto } from '../dto/auth-api-token-created-response.dto';
 import type { AuthApiTokenListResponseDto } from '../dto/auth-api-token-list-response.dto';
 import type { AuthApiTokenResponseDto } from '../dto/auth-api-token-response.dto';

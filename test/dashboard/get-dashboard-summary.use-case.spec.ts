@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type {
@@ -8,17 +7,20 @@ import type {
 	ApiDocumentRevisionSummaryState,
 } from '@/modules/api-documents/domain/types/api-document-revision-state.interface';
 import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
-import { GetDashboardSummaryUseCase } from '@/modules/dashboard/application/use-cases/get-dashboard-summary.use-case';
 import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
 import type { ProjectNotification } from '@/modules/notifications/domain/project-notification.entity';
 import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { GetDashboardSummaryUseCase } from '@/modules/dashboard/application/use-cases/get-dashboard-summary.use-case';
 import { ProjectInvitation } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import { createEntityId } from '@/shared/domain/entity-id';
+
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 
 const userId = createEntityId();

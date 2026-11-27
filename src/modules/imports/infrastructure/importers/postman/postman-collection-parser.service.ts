@@ -2,6 +2,17 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import type {
+	CollectionImportWarning,
+	ImportedHttpOperation,
+	ImportedParameter,
+	ImportedRequestBody,
+	ImportedResponseExample,
+	ImportedSecurityScheme,
+	ParsedCollectionImport,
+} from '../collection/types/imported-http-operation.interface';
+
 import {
 	asObjectArray,
 	maybeParseJson,
@@ -13,15 +24,6 @@ import {
 	readString,
 	readStringOrNumber,
 } from '../collection/import-json.helpers';
-import type {
-	CollectionImportWarning,
-	ImportedHttpOperation,
-	ImportedParameter,
-	ImportedRequestBody,
-	ImportedResponseExample,
-	ImportedSecurityScheme,
-	ParsedCollectionImport,
-} from '../collection/types/imported-http-operation.interface';
 
 /** Reads enough of Postman Collection v2.x to preserve request shape and response examples. */
 export class PostmanCollectionParserService {

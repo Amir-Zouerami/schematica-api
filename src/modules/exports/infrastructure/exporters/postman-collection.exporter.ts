@@ -1,24 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
 import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
-import { ExportedArtifact } from '@/modules/exports/domain/exported-artifact.entity';
-import type { ExportedArtifactState } from '@/modules/exports/domain/types/exported-artifact-state.interface';
+import type { Exporter } from '@/modules/exports/application/types/exporter.interface';
 import type { ExportFormat } from '@/modules/exports/domain/types/export-format.type';
 import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
-import type { Exporter } from '@/modules/exports/application/types/exporter.interface';
-import {
-	buildOperationName,
-	buildRequestUrl,
-	pathSegments,
-	readCollectionParameters,
-	readOperationAuth,
-	readPrimaryRequestBody,
-	readResponseExamples,
-	readTags,
-	stringifyBody,
-} from './support/collection-export.helpers';
-import { readOpenApiOperations } from './support/openapi-operation-reader';
+import type { ExportedArtifactState } from '@/modules/exports/domain/types/exported-artifact-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+import { ExportedArtifact } from '@/modules/exports/domain/exported-artifact.entity';
+
 import type { OpenApiOperationEntry } from './types/openapi-operation-entry.interface';
 import type {
 	PostmanAuthState,
@@ -33,6 +23,19 @@ import type {
 	PostmanUrlVariableState,
 	PostmanVariableState,
 } from './types/postman-collection-state.interface';
+
+import {
+	buildOperationName,
+	buildRequestUrl,
+	pathSegments,
+	readCollectionParameters,
+	readOperationAuth,
+	readPrimaryRequestBody,
+	readResponseExamples,
+	readTags,
+	stringifyBody,
+} from './support/collection-export.helpers';
+import { readOpenApiOperations } from './support/openapi-operation-reader';
 
 /**
  * Postman exporter that preserves request shape and optional response examples. Multiple OpenAPI

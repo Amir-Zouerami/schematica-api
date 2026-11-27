@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Active OpenAPI document attached to a project. Revision is the optimistic-concurrency token used

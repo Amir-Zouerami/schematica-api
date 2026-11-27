@@ -1,13 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import {
-	toResourceColumns,
-	toResourceState,
-} from '@/modules/comments/infrastructure/repositories/comment-resource.columns';
 import type {
 	ListProjectNotificationsInput,
 	ProjectNotificationRepository,
 } from '@/modules/notifications/application/types/project-notification-repository.interface';
+import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { PaginatedResult } from '@/shared/application/types/pagination.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import {
+	toResourceColumns,
+	toResourceState,
+} from '@/modules/comments/infrastructure/repositories/comment-resource.columns';
 import { ProjectNotification } from '@/modules/notifications/domain/project-notification.entity';
 import { projectNotificationKinds } from '@/modules/notifications/domain/types/notification-kind.type';
 import { queryPage } from '@/platform/database/sql/pagination';
@@ -18,12 +23,8 @@ import {
 	toIsoText,
 	toNullableIsoText,
 } from '@/platform/database/sql/row-reader';
-import type { RowReader } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
-import type { PaginatedResult } from '@/shared/application/types/pagination.type';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 const subjectTypes = ['comment_thread'] as const;
 

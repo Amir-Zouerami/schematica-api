@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
 import { AuditLogModule } from '../audit-log/audit-log.module';
@@ -11,9 +12,9 @@ import { ReadApiMetadataUseCase } from './application/use-cases/read-api-metadat
 import { UpdateApiMetadataUseCase } from './application/use-cases/update-api-metadata.use-case';
 import { OpenApiMetadataEditor } from './domain/openapi-metadata-editor.service';
 import { ApiMetadataController } from './presentation/api-metadata.controller';
-import { ApiServersController } from './presentation/api-servers.controller';
-import { ApiSecuritySchemesController } from './presentation/api-security-schemes.controller';
 import { ApiSecurityRequirementsController } from './presentation/api-security-requirements.controller';
+import { ApiSecuritySchemesController } from './presentation/api-security-schemes.controller';
+import { ApiServersController } from './presentation/api-servers.controller';
 import { ApiTagsController } from './presentation/api-tags.controller';
 
 /** Document-level OpenAPI metadata editor module. */

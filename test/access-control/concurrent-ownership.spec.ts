@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { DeleteProjectMembershipUseCase } from '@/modules/access-control/application/use-cases/delete-project-membership.use-case';
 import { UpsertProjectMembershipUseCase } from '@/modules/access-control/application/use-cases/upsert-project-membership.use-case';
@@ -7,8 +9,8 @@ import { ProjectMembership } from '@/modules/access-control/domain/project-membe
 import { SqlProjectMembershipRepository } from '@/modules/access-control/infrastructure/repositories/sql-project-membership.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { createEntityId } from '@/shared/domain/entity-id';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { FixedClock } from '../fixtures/fixed-clock';
 import { createTransactionManager } from '../fixtures/sql-transaction-manager.fixture';

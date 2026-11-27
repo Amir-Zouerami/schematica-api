@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsString, MinLength } from 'class-validator';
+
 import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 const openApiOperationMethods = openApiMethods;

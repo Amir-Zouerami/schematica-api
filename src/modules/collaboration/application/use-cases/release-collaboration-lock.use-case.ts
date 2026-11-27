@@ -1,16 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
-import { ApplicationError } from '@/shared/application/application-error';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { ApplicationError } from '@/shared/application/application-error';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
+import type { ReleaseCollaborationLockCommand } from '../types/collaboration-commands';
+import type { CollaborationRepository } from '../types/collaboration-repository.interface';
+import type { ReleaseCollaborationLockResult } from '../types/collaboration-results';
+
 import { toAuditActorState } from '../support/audit-actor.mapper';
 import { COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
-import type { CollaborationRepository } from '../types/collaboration-repository.interface';
-import type { ReleaseCollaborationLockCommand } from '../types/collaboration-commands';
-import type { ReleaseCollaborationLockResult } from '../types/collaboration-results';
 
 /** Releases a lock owned by the current editor. */
 @Injectable()

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CurlCommandParserService } from '@/modules/imports/infrastructure/importers/curl/curl-command-parser.service';
 import { CurlOpenApiGeneratorService } from '@/modules/imports/infrastructure/importers/curl/curl-openapi-generator.service';
+
 import { readFixtureArray, readFixtureObject } from '../fixtures/openapi-document.fixture';
 
 /**

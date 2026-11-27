@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { getProjectPermissionsForRole } from '@/modules/access-control/domain/project-permissions';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { AuthorizeProjectActionCommand } from '../types/authorize-project-action.command';
 import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
+
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
 
 /**
  * Central project authorization use-case. Every future project-scoped module should call this before

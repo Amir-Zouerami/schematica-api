@@ -1,8 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { auditActions } from '@/modules/audit-log/domain/types/audit-action.type';
 import { AuditActorDto } from '@/modules/audit-log/presentation/dto/audit-actor.dto';
 import { AuditSubjectDto } from '@/modules/audit-log/presentation/dto/audit-subject.dto';
-import { auditActions } from '@/modules/audit-log/domain/types/audit-action.type';
+
 import { ProjectActivityCommentContextDto } from './project-activity-comment-context.dto';
 
 /** Project activity item returned to dashboard/editor timelines. */

@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
-import { IdentityModule } from '@/platform/identity/identity.module';
 import { DatabaseModule } from '@/platform/database/database.module';
+import { IdentityModule } from '@/platform/identity/identity.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { AuditLogModule } from '../audit-log/audit-log.module';
 import { ProjectsPersistenceModule } from '../projects/projects-persistence.module';
@@ -11,8 +12,8 @@ import { CreateProjectInvitationUseCase } from './application/use-cases/create-p
 import { ListMyProjectInvitationsUseCase } from './application/use-cases/list-my-project-invitations.use-case';
 import { ListProjectInvitationsUseCase } from './application/use-cases/list-project-invitations.use-case';
 import { RevokeProjectInvitationUseCase } from './application/use-cases/revoke-project-invitation.use-case';
-import { ProjectInvitationsPersistenceModule } from './project-invitations-persistence.module';
 import { ProjectInvitationsController } from './presentation/project-invitations.controller';
+import { ProjectInvitationsPersistenceModule } from './project-invitations-persistence.module';
 
 /** Project invitations module for email-bound membership onboarding. */
 @Module({

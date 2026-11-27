@@ -1,22 +1,25 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { OpenApiComponentSchemaEditor } from '@/modules/api-components/domain/openapi-component-schema-editor.service';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
-import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import { OpenApiComponentSchemaEditor } from '@/modules/api-components/domain/openapi-component-schema-editor.service';
-import { toAuditActor } from '../support/audit-actor.mapper';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { DeleteApiComponentSchemaCommand } from '../types/delete-api-component-schema.command';
 import type { DeleteApiComponentSchemaResult } from '../types/delete-api-component-schema.result';
+
+import { toAuditActor } from '../support/audit-actor.mapper';
 
 /** Deletes one reusable component schema after optimistic-concurrency and authorization checks. */
 @Injectable()

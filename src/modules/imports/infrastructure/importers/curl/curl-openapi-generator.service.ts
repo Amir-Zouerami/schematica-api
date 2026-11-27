@@ -1,11 +1,10 @@
-import { ApplicationError } from '@/shared/application/application-error';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import { buildCurlAuthSecurity, isCredentialHeader } from './support/curl-auth-security-builder';
-import { readUrlEncodedParameters } from './support/url-parameter-reader';
-import type { UrlParameterState } from './types/url-parameter-state.interface';
+
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type {
 	CurlBodyPartState,
 	CurlCommandState,
@@ -14,6 +13,10 @@ import type {
 	CurlQueryPartState,
 } from './types/curl-command-state.interface';
 import type { GeneratedOpenApiDocument } from './types/generated-openapi-document.interface';
+import type { UrlParameterState } from './types/url-parameter-state.interface';
+
+import { buildCurlAuthSecurity, isCredentialHeader } from './support/curl-auth-security-builder';
+import { readUrlEncodedParameters } from './support/url-parameter-reader';
 
 const contentTypeHeader = 'content-type';
 const acceptHeader = 'accept';

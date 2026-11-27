@@ -1,6 +1,7 @@
-import { ApplicationError } from '@/shared/application/application-error';
 import type { ApiDocsMethod } from '@/modules/api-docs/domain/types/api-docs-method.type';
+
 import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+import { ApplicationError } from '@/shared/application/application-error';
 
 const supportedMethods = new Set<string>(openApiMethods);
 

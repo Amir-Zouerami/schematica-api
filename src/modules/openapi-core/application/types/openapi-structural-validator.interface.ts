@@ -1,4 +1,5 @@
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { OpenApiValidationReport } from './openapi-validation-report.interface';
 
 /**

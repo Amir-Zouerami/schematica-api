@@ -1,5 +1,7 @@
-import { formatApiDocumentApplyPreconditionEtag } from '@/modules/api-documents/application/support/api-document-etag';
 import type { OpenApiImportDiffState } from '@/modules/imports/domain/types/openapi-import-diff-state.interface';
+
+import { formatApiDocumentApplyPreconditionEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { OpenApiImportDiffDto } from '../dto/openapi-import-diff.dto';
 
 /** Maps OpenAPI import diff state into its public HTTP response contract. */

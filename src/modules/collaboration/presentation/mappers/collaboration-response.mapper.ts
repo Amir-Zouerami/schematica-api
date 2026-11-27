@@ -1,14 +1,16 @@
-import { CollaborationResource } from '@/modules/collaboration/domain/collaboration-resource';
 import type { CollaborationActorState } from '@/modules/collaboration/domain/types/collaboration-actor-state.interface';
 import type { CollaborationLockState } from '@/modules/collaboration/domain/types/collaboration-lock-state.interface';
 import type { CollaborationPresenceState } from '@/modules/collaboration/domain/types/collaboration-presence-state.interface';
 import type { CollaborationResourceState } from '@/modules/collaboration/domain/types/collaboration-resource-state.interface';
 import type { CollaborationState } from '@/modules/collaboration/domain/types/collaboration-state.interface';
-import type { CollaborationResourceDto } from '../dto/collaboration-resource.dto';
+
+import { CollaborationResource } from '@/modules/collaboration/domain/collaboration-resource';
+
 import type { CollaborationActorResponseDto } from '../dto/collaboration-actor-response.dto';
 import type { CollaborationLockResponseDto } from '../dto/collaboration-lock-response.dto';
 import type { CollaborationPresenceResponseDto } from '../dto/collaboration-presence-response.dto';
 import type { CollaborationResourceResponseDto } from '../dto/collaboration-resource-response.dto';
+import type { CollaborationResourceDto } from '../dto/collaboration-resource.dto';
 import type { CollaborationStateResponseDto } from '../dto/collaboration-state-response.dto';
 
 export function toCollaborationResourceState(

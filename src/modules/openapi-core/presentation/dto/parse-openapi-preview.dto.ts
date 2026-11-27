@@ -3,8 +3,8 @@ import { IsIn, IsOptional, IsString, MinLength } from 'class-validator';
 
 import {
 	openApiLintPolicies,
-	openApiLintPolicyDescription,
 	type OpenApiLintPolicy,
+	openApiLintPolicyDescription,
 } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
 
 const supportedOpenApiPreviewFormats = ['json', 'yaml'] as const;

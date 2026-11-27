@@ -1,8 +1,8 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { ApiResponseObjectState } from '@/modules/api-responses/domain/types/api-response-object-state.interface';
 import type { ApiResponseObjectWriteInput } from '@/modules/api-responses/domain/types/api-response-object-write.input';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** Command for creating or replacing one named response header or link object. */
 export interface UpsertApiResponseObjectCommand extends ApiResponseObjectWriteInput {

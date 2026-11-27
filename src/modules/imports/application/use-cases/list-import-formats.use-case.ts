@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { IMPORTER_REGISTRY } from '../tokens/imports.tokens';
+
 import type { ImporterRegistry } from '../types/importer-registry.interface';
 import type { ListImportFormatsQuery } from '../types/list-import-formats.query';
 import type { ListImportFormatsResult } from '../types/list-import-formats.result';
+
+import { IMPORTER_REGISTRY } from '../tokens/imports.tokens';
 
 /**
  * Exposes registered import plugins through an authorized use-case so the frontend can render format

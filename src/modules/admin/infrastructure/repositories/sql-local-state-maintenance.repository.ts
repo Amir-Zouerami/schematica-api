@@ -9,8 +9,10 @@ import type {
 	LocalStateIntegrityReport,
 	LocalStateMaintenanceRepository,
 } from '@/modules/admin/application/types/local-state-maintenance.interface';
-import { RowReader } from '@/platform/database/sql/row-reader';
 import type { SqlDatabase, SqlValue } from '@/platform/database/sql/sql-database.port';
+import type { StateTable } from '@/platform/database/state/state-tables';
+
+import { RowReader } from '@/platform/database/sql/row-reader';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import {
 	countStateRows,
@@ -19,7 +21,6 @@ import {
 	stateRecordKey,
 } from '@/platform/database/state/state-table-access';
 import { findStateTable, stateTables } from '@/platform/database/state/state-tables';
-import type { StateTable } from '@/platform/database/state/state-tables';
 
 interface MalformedRow {
 	/** Primary key values in the table's key column order, safe to bind as parameters. */

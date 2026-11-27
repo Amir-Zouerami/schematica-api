@@ -1,6 +1,7 @@
-import type { PaginatedResult } from '@/shared/application/types/pagination.type';
 import type { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
 import type { AuditEventState } from '@/modules/audit-log/domain/types/audit-event-state.interface';
+import type { PaginatedResult } from '@/shared/application/types/pagination.type';
+
 import type { AuditEventListResponseDto } from '../dto/audit-event-list-response.dto';
 import type { AuditEventResponseDto } from '../dto/audit-event-response.dto';
 

@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { CommentAuthorState } from './comment-author-state.interface';
 import type { CommentResourceState } from './comment-resource-state.interface';
 

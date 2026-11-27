@@ -1,4 +1,5 @@
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { ApiParameterLocation } from './api-parameter-location.type';
 
 /** Input used by the domain editor to create or replace one operation parameter. */

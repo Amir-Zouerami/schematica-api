@@ -1,8 +1,11 @@
-import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 
+import { Injectable } from '@nestjs/common';
+
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+
 import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { EnvService } from '../config/env.service';
 import { LocalAuthService } from './local-auth.service';
 

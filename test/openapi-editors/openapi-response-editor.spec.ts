@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { OpenApiResponseEditor } from '@/modules/api-responses/domain/openapi-response-editor.service';
+
 import {
 	createOpenApiDocumentFixture,
 	readFixtureObject,

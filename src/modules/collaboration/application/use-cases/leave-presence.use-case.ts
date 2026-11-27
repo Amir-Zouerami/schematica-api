@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
-import type { CollaborationRepository } from '../types/collaboration-repository.interface';
+
 import type { LeavePresenceCommand } from '../types/collaboration-commands';
+import type { CollaborationRepository } from '../types/collaboration-repository.interface';
+
+import { COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
 
 /** Removes the current user's live presence from a project. */
 @Injectable()

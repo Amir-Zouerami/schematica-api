@@ -2,6 +2,7 @@ import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/com
 import { Reflector } from '@nestjs/core';
 
 import { ApplicationError } from '@/shared/application/application-error';
+
 import { publicRouteMetadataKey } from '../auth/public-route.decorator';
 import { RequestContextService } from './request-context.service';
 

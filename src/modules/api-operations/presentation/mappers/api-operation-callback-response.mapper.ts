@@ -7,12 +7,14 @@ import type {
 	ListApiOperationCallbacksResult,
 } from '@/modules/api-operations/application/types/api-operation-callback-query.types';
 import type { ApiOperationCallbackState } from '@/modules/api-operations/domain/types/api-operation-callback-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiOperationCallbackListResponseDto } from '../dto/api-operation-callback-list-response.dto';
 import type { ApiOperationCallbackReadResponseDto } from '../dto/api-operation-callback-read-response.dto';
 import type { ApiOperationCallbackResponseDto } from '../dto/api-operation-callback-response.dto';
 import type { ApiOperationCallbackWriteResponseDto } from '../dto/api-operation-callback-write-response.dto';
 import type { DeleteApiOperationCallbackResponseDto } from '../dto/delete-api-operation-callback-response.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 
 export function toApiOperationCallbackResponseDto(
 	callback: ApiOperationCallbackState,

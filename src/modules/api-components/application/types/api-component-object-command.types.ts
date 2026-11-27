@@ -1,8 +1,8 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { ApiComponentObjectKind } from '@/modules/api-components/domain/types/api-component-object-kind.type';
 import type { ApiComponentObjectState } from '@/modules/api-components/domain/types/api-component-object-state.interface';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface UpsertApiComponentObjectCommand {
 	readonly projectId: EntityId;

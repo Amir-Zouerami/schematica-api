@@ -1,4 +1,5 @@
 import { DomainError } from '@/shared/domain/domain-error';
+
 import type { CollaborationResourceKind } from './types/collaboration-resource-kind.type';
 import type { CollaborationResourceState } from './types/collaboration-resource-state.interface';
 

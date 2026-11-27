@@ -1,12 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { API_ENVIRONMENT_REPOSITORY } from '../tokens/api-environments.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ApiEnvironmentRepository } from '../types/api-environment-repository.interface';
 import type { ApiEnvironmentResult } from '../types/api-environment.result';
 import type { GetApiEnvironmentQuery } from '../types/get-api-environment.query';
+
+import { API_ENVIRONMENT_REPOSITORY } from '../tokens/api-environments.tokens';
 
 /** Reads one environment and verifies it belongs to the requested project. */
 @Injectable()

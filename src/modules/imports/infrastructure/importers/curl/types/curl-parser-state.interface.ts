@@ -2,8 +2,8 @@ import type {
 	CurlBasicAuthState,
 	CurlBodyPartState,
 	CurlHeaderState,
-	CurlQueryPartState,
 	CurlParseWarning,
+	CurlQueryPartState,
 } from './curl-command-state.interface';
 
 export interface CurlParserAccumulator {

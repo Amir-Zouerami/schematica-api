@@ -1,16 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { StorageDiagnosticsReader } from '../storage/storage-diagnostics.port';
+import type { PlatformDiagnostics } from './types/platform-diagnostics.interface';
+
 import { LocalAuthService } from '../auth/local-auth.service';
 import { EnvService } from '../config/env.service';
 import { DatabasePlatformService } from '../database/database-platform.service';
-import { FrontendAssetsService } from '../frontend/frontend-assets.service';
 import { DatabaseStatisticsService } from '../database/database-statistics.service';
+import { FrontendAssetsService } from '../frontend/frontend-assets.service';
 import { ReleaseInfoService } from '../release/release-info.service';
 import { RuntimeInfoService } from '../runtime/runtime-info.service';
 import { STORAGE_DIAGNOSTICS } from '../storage/storage-diagnostics.port';
-
-import type { StorageDiagnosticsReader } from '../storage/storage-diagnostics.port';
-import type { PlatformDiagnostics } from './types/platform-diagnostics.interface';
 
 /**
  * Aggregates platform-owned diagnostics behind one boundary. Feature diagnostics can compose this

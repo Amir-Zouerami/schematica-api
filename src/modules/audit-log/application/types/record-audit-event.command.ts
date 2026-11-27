@@ -1,7 +1,7 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { AuditAction } from '@/modules/audit-log/domain/types/audit-action.type';
 import type { AuditActorState } from '@/modules/audit-log/domain/types/audit-actor-state.interface';
 import type { AuditSubjectState } from '@/modules/audit-log/domain/types/audit-subject-state.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Command used by application use-cases to append audit history without depending on HTTP, storage,

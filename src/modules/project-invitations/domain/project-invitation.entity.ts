@@ -1,6 +1,8 @@
-import { ApplicationError } from '@/shared/application/application-error';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectRole } from '@/modules/access-control/domain/types/project-role.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ProjectInvitationInviterState } from './types/project-invitation-inviter-state.interface';
 import type { ProjectInvitationState } from './types/project-invitation-state.interface';
 

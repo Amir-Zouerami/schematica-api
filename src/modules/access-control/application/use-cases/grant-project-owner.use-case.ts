@@ -1,12 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+
 import type { GrantProjectOwnerCommand } from '../types/grant-project-owner.command';
 import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
+
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
 
 /**
  * Grants the first owner membership for a new project. Ownership creation is kept as a use-case so

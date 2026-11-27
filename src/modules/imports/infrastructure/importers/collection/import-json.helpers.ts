@@ -1,8 +1,9 @@
-import { ApplicationError } from '@/shared/application/application-error';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { ApplicationError } from '@/shared/application/application-error';
 
 /** Parses collection JSON as unknown and rejects non-object roots before format-specific readers run. */
 export function parseJsonObject(content: string, formatName: string): OpenApiJsonObject {

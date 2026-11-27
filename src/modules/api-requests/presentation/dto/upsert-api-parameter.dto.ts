@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsObject, IsOptional, IsString } from 'class-validator';
 
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { ApiParameterLocation } from '@/modules/api-requests/domain/types/api-parameter-location.type';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 
 /** Upsert DTO for one OpenAPI operation parameter. */
 export class UpsertApiParameterDto {

@@ -1,9 +1,11 @@
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+
 import type { ApiOperationResponseGroupState } from './types/api-operation-response-group-state.interface';
 import type { ApiOperationResponseState } from './types/api-operation-response-state.interface';
 import type { ApiResponseExampleState } from './types/api-response-example-state.interface';
 import type { ApiResponseMediaTypeState } from './types/api-response-media-type-state.interface';
-import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 const methodNames = new Set<string>(openApiMethods);
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { OpenApiPathItemEditor } from '@/modules/api-paths/domain/openapi-path-item-editor.service';
 import { ApplicationError } from '@/shared/application/application-error';
+
 import {
 	createOpenApiDocumentFixture,
 	readFixtureObject,

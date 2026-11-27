@@ -1,13 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { OpenApiOperationEditor } from '@/modules/api-operations/domain/openapi-operation-editor.service';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type {
 	ListApiOperationSecurityRequirementsQuery,
 	ListApiOperationSecurityRequirementsResult,

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { OpenApiValidationIssue } from '@/modules/openapi-core/application/types/openapi-validation-report.interface';
-import { EnvOpenApiLintPolicyEvaluatorService } from '@/modules/openapi-core/infrastructure/linting/env-openapi-lint-policy-evaluator.service';
 import type { EnvService } from '@/platform/config/env.service';
+
+import { EnvOpenApiLintPolicyEvaluatorService } from '@/modules/openapi-core/infrastructure/linting/env-openapi-lint-policy-evaluator.service';
 
 const specIssue: OpenApiValidationIssue = {
 	severity: 'warning',

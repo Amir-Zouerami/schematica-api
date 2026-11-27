@@ -1,17 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
+import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
+import type { RevokeProjectInvitationCommand } from '../types/revoke-project-invitation.command';
+
 import { toAuditActor } from '../support/project-invitation-actor.mapper';
 import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
-import type { RevokeProjectInvitationCommand } from '../types/revoke-project-invitation.command';
-import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
 
 /** Revokes a pending project invitation without deleting its audit-visible state. */
 @Injectable()

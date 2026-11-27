@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import {
 	maxReportedOpenApiFindings,
 	SpectralOpenApiLinterService,

@@ -1,4 +1,5 @@
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { ApiDocsMethod } from './api-docs-method.type';
 
 /** Parameter entry displayed by the operation detail viewer. */

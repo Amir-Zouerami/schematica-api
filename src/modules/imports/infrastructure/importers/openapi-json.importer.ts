@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
-import type { ParseOpenApiDocumentResult } from '@/modules/openapi-core/application/types/parse-openapi-document.result';
-import type { Importer } from '@/modules/imports/application/types/importer.interface';
 import type { ImporterPreviewInput } from '@/modules/imports/application/types/importer-preview.input';
+import type { Importer } from '@/modules/imports/application/types/importer.interface';
+import type { ParseOpenApiDocumentResult } from '@/modules/openapi-core/application/types/parse-openapi-document.result';
+
+import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
 
 /**
  * OpenAPI JSON import plugin. It adapts the generic import plugin contract to the OpenAPI core

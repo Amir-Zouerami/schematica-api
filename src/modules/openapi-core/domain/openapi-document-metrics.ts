@@ -1,10 +1,11 @@
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+
 import type {
-	OpenApiDocumentMetrics,
 	OpenApiComponentSectionMetric,
 	OpenApiComponentSectionName,
+	OpenApiDocumentMetrics,
 } from './types/openapi-document-metrics.interface';
 import type { OpenApiJsonObject, OpenApiJsonValue } from './types/openapi-json.type';
-import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 const httpMethods = new Set<string>(openApiMethods);
 

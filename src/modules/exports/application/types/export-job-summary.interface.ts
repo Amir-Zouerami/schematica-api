@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ExportFormat } from '@/modules/exports/domain/types/export-format.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface ExportJobSummary {
 	readonly id: EntityId;

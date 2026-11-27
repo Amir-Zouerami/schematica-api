@@ -1,14 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import { AUDIT_EVENT_REPOSITORY } from '../tokens/audit-log.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { AuditEventRepository } from '../types/audit-event-repository.interface';
 import type { ListAuditEventsQuery } from '../types/list-audit-events.query';
 import type { ListAuditEventsResult } from '../types/list-audit-events.result';
+
+import { AUDIT_EVENT_REPOSITORY } from '../tokens/audit-log.tokens';
 
 /**
  * Lists project audit history after project existence and membership authorization. Audit logs reveal

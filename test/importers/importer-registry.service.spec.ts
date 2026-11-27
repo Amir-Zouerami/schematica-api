@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { DefaultImporterRegistry } from '@/modules/imports/application/registries/default-importer-registry.service';
 import type { Importer } from '@/modules/imports/application/types/importer.interface';
 import type { ParseOpenApiDocumentResult } from '@/modules/openapi-core/application/types/parse-openapi-document.result';
+
+import { DefaultImporterRegistry } from '@/modules/imports/application/registries/default-importer-registry.service';
 import { ApplicationError } from '@/shared/application/application-error';
 
 function importer(sourceFormat: Importer['sourceFormat']): Importer {

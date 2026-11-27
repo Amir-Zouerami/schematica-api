@@ -1,12 +1,12 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { LocalFileStateBackupRepository } from '@/modules/admin/infrastructure/repositories/local-file-state-backup.repository';
 import type { LocalStateSnapshot } from '@/modules/admin/application/types/local-state-snapshot.interface';
 import type { EnvService } from '@/platform/config/env.service';
+
+import { LocalFileStateBackupRepository } from '@/modules/admin/infrastructure/repositories/local-file-state-backup.repository';
 
 const temporaryRoots: string[] = [];
 

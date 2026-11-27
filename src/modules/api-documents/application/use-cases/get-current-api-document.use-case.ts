@@ -1,14 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ApiDocumentRepository } from '../types/api-document-repository.interface';
 import type { GetCurrentApiDocumentQuery } from '../types/get-current-api-document.query';
 import type { GetCurrentApiDocumentResult } from '../types/get-current-api-document.result';
+
+import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
 
 /**
  * Reads the active OpenAPI document for a project. Read authorization lives in the use-case so future

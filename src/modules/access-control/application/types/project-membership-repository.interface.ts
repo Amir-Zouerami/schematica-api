@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Persistence port for project memberships. Database implementations should make project/user lookup

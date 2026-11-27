@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
-import { DefaultExporterRegistry } from '@/modules/exports/application/registries/default-exporter-registry.service';
 import type { Exporter } from '@/modules/exports/application/types/exporter.interface';
-import type { ExportedArtifactState } from '@/modules/exports/domain/types/exported-artifact-state.interface';
 import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
+import type { ExportedArtifactState } from '@/modules/exports/domain/types/exported-artifact-state.interface';
+
+import { DefaultExporterRegistry } from '@/modules/exports/application/registries/default-exporter-registry.service';
 import { ApplicationError } from '@/shared/application/application-error';
 
 function exporter(format: Exporter['format']): Exporter {

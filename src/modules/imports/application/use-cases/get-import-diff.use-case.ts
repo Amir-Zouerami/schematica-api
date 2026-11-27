@@ -1,17 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
-import { IMPORT_JOB_REPOSITORY } from '../tokens/imports.tokens';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { GetImportDiffQuery } from '../types/get-import-diff.query';
 import type { ImportDiffResult } from '../types/import-diff.result';
 import type { ImportJobRepository } from '../types/import-job-repository.interface';
+
+import { IMPORT_JOB_REPOSITORY } from '../tokens/imports.tokens';
 
 /** Recomputes a staged import diff against the current active API document. */
 @Injectable()

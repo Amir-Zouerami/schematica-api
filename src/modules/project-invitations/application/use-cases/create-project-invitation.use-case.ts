@@ -1,29 +1,32 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { createEntityId } from '@/shared/domain/entity-id';
+
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
-import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import {
-	ProjectInvitation,
 	normalizeInvitationEmail,
+	ProjectInvitation,
 } from '@/modules/project-invitations/domain/project-invitation.entity';
-import {
-	toProjectInvitationInviter,
-	toAuditActor,
-} from '../support/project-invitation-actor.mapper';
-import { toProjectInvitationReadModel } from '../project-invitation.mapper';
-import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import { createEntityId } from '@/shared/domain/entity-id';
+
 import type { CreateProjectInvitationCommand } from '../types/create-project-invitation.command';
 import type { ProjectInvitationReadModel } from '../types/project-invitation-read-model.interface';
 import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
+
+import { toProjectInvitationReadModel } from '../project-invitation.mapper';
+import {
+	toAuditActor,
+	toProjectInvitationInviter,
+} from '../support/project-invitation-actor.mapper';
+import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
 
 const invitationLifetimeDays = 14;
 

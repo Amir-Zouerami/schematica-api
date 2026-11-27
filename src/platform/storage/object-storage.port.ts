@@ -1,5 +1,5 @@
-import type { StorageObjectMetadata } from './types/storage-object-metadata.interface';
 import type { StorageObjectKey } from './types/storage-object-key.type';
+import type { StorageObjectMetadata } from './types/storage-object-metadata.interface';
 import type { WriteStorageObjectInput } from './types/write-storage-object.input';
 
 export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');

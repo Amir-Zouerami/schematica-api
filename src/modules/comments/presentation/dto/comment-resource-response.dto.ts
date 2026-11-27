@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
-	commentResourceKinds,
 	type CommentResourceKind,
+	commentResourceKinds,
 } from '@/modules/comments/domain/types/comment-resource-kind.type';
 
 /** Comment target response. */

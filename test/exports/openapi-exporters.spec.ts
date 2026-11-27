@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
+
 import { OpenApiJsonExporter } from '@/modules/exports/infrastructure/exporters/openapi-json.exporter';
+
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 import {
 	createOpenApiDocumentFixture,

@@ -1,19 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { EnvService } from '@/platform/config/env.service';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import {
-	OPENAPI_LINTER,
-	OPENAPI_LINT_POLICY_EVALUATOR,
-	OPENAPI_NORMALIZER,
-	OPENAPI_STRUCTURAL_VALIDATOR,
-} from '../tokens/openapi-core.tokens';
+
+import { EnvService } from '@/platform/config/env.service';
+
 import type { OpenApiLintPolicyEvaluator } from '../types/openapi-lint-policy-evaluator.interface';
 import type { OpenApiLinter } from '../types/openapi-linter.interface';
 import type { OpenApiNormalizer } from '../types/openapi-normalizer.interface';
 import type { OpenApiStructuralValidator } from '../types/openapi-structural-validator.interface';
 import type { ValidateOpenApiDocumentCommand } from '../types/validate-openapi-document.command';
 import type { ValidateOpenApiDocumentResult } from '../types/validate-openapi-document.result';
+
+import {
+	OPENAPI_LINT_POLICY_EVALUATOR,
+	OPENAPI_LINTER,
+	OPENAPI_NORMALIZER,
+	OPENAPI_STRUCTURAL_VALIDATOR,
+} from '../tokens/openapi-core.tokens';
 
 /**
  * Produces a non-throwing validation report for saved documents. Import/parse flows still throw on

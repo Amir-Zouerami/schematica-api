@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import { CollaborationLock } from '../domain/collaboration-lock.entity';
-import { CollaborationPresence } from '../domain/collaboration-presence.entity';
+
+import type { CollaborationRepository } from '../application/types/collaboration-repository.interface';
 import type { CollaborationLockState } from '../domain/types/collaboration-lock-state.interface';
 import type { CollaborationPresenceState } from '../domain/types/collaboration-presence-state.interface';
-import type { CollaborationRepository } from '../application/types/collaboration-repository.interface';
+
+import { CollaborationLock } from '../domain/collaboration-lock.entity';
+import { CollaborationPresence } from '../domain/collaboration-presence.entity';
 
 /**
  * Ephemeral collaboration repository. Live locks and presence intentionally do not survive restarts;

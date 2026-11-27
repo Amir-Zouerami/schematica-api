@@ -3,13 +3,15 @@ import { Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
 import { EnvModule } from '@/platform/config/env.module';
 import { EnvService } from '@/platform/config/env.service';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
+import type { SqlDatabase } from './sql/sql-database.port';
+
 import { DatabasePlatformService } from './database-platform.service';
 import { DatabaseStatisticsService } from './database-statistics.service';
 import { schemaMigrations } from './migrations';
 import { migrateDatabase } from './migrations/migrate';
 import { SqlTransactionManager } from './sql-transaction-manager.service';
 import { createSqlDatabase } from './sql/create-sql-database';
-import type { SqlDatabase } from './sql/sql-database.port';
 import { SQL_DATABASE } from './sql/sql-database.token';
 
 /**

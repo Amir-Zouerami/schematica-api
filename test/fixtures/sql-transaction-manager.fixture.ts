@@ -1,6 +1,7 @@
 import type { EnvService } from '@/platform/config/env.service';
-import { SqlTransactionManager } from '@/platform/database/sql-transaction-manager.service';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
+import { SqlTransactionManager } from '@/platform/database/sql-transaction-manager.service';
 
 /** The real transaction manager over a test database. */
 export function createTransactionManager(database: SqlDatabase): SqlTransactionManager {

@@ -1,9 +1,10 @@
+import type { ExportSelectedOperationState } from '@/modules/exports/domain/types/export-selected-operation-state.interface';
+import type { ExportWarning } from '@/modules/exports/domain/types/export-warning.interface';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import type { ExportSelectedOperationState } from '@/modules/exports/domain/types/export-selected-operation-state.interface';
-import type { ExportWarning } from '@/modules/exports/domain/types/export-warning.interface';
+
 import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 const openApiHttpMethods = new Set<string>(openApiMethods);

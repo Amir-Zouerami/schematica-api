@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
 import { NotificationsPersistenceModule } from '../notifications/notifications-persistence.module';

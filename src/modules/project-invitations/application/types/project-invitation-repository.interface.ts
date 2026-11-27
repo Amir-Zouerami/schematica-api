@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectInvitation } from '@/modules/project-invitations/domain/project-invitation.entity';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface ProjectInvitationRepository {
 	findById(invitationId: EntityId): Promise<ProjectInvitation | null>;

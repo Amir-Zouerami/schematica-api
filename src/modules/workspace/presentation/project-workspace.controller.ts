@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { GetProjectWorkspaceSummaryUseCase } from '../application/use-cases/get-project-workspace-summary.use-case';
 import { ProjectWorkspaceSummaryResponseDto } from './dto/project-workspace-summary-response.dto';
 import { toProjectWorkspaceSummaryResponseDto } from './mappers/project-workspace-response.mapper';

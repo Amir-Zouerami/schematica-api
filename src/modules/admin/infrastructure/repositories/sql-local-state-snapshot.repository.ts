@@ -13,6 +13,9 @@ import type {
 	LocalStateSnapshotCollection,
 } from '@/modules/admin/application/types/local-state-snapshot.interface';
 import type { SqlDatabase, SqlValue } from '@/platform/database/sql/sql-database.port';
+import type { StateRecord } from '@/platform/database/state/state-table-access';
+import type { StateColumn, StateTable } from '@/platform/database/state/state-tables';
+
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
 import {
@@ -20,9 +23,7 @@ import {
 	forEachStateRecord,
 	stateRecordKey,
 } from '@/platform/database/state/state-table-access';
-import type { StateRecord } from '@/platform/database/state/state-table-access';
 import { findStateTable, stateTables } from '@/platform/database/state/state-tables';
-import type { StateColumn, StateTable } from '@/platform/database/state/state-tables';
 
 interface ParsedCollection {
 	readonly table: StateTable;

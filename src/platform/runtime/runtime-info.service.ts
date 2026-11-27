@@ -1,6 +1,5 @@
-import process from 'node:process';
-
 import { Injectable } from '@nestjs/common';
+import process from 'node:process';
 
 import type { RuntimeDiagnostics } from './types/runtime-diagnostics.interface';
 

@@ -1,13 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
-import { CurrentApiDocument } from '@/modules/api-documents/domain/current-api-document.entity';
-import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
 import type {
 	ApiDocumentRevisionState,
 	ApiDocumentRevisionSummaryState,
 } from '@/modules/api-documents/domain/types/api-document-revision-state.interface';
+import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
+import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { CurrentApiDocument } from '@/modules/api-documents/domain/current-api-document.entity';
 import { supportedOpenApiVersions } from '@/modules/openapi-core/domain/types/openapi-version.type';
 import {
 	readOptionalRow,
@@ -15,11 +19,8 @@ import {
 	toIsoText,
 	toJsonText,
 } from '@/platform/database/sql/row-reader';
-import type { RowReader } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { insertRowIfAbsent, upsertRow } from '@/platform/database/sql/upsert';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** Everything except the (potentially large) OpenAPI document body, for list views. */
 const revisionSummaryColumns =

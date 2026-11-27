@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import {
 	Body,
 	Controller,
@@ -11,18 +13,19 @@ import {
 	Res,
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 
+import {
+	formatApiDocumentEtag,
+	parseApiDocumentIfMatchHeader,
+} from '@/modules/api-documents/application/support/api-document-etag';
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { ApplicationError } from '@/shared/application/application-error';
 import { parseEntityId } from '@/shared/domain/entity-id';
-import {
-	parseApiDocumentIfMatchHeader,
-	formatApiDocumentEtag,
-} from '@/modules/api-documents/application/support/api-document-etag';
+
+import type { ApiSecuritySchemeState } from '../domain/types/api-metadata-state.interface';
+
 import { ReadApiMetadataUseCase } from '../application/use-cases/read-api-metadata.use-case';
 import { UpdateApiMetadataUseCase } from '../application/use-cases/update-api-metadata.use-case';
-import type { ApiSecuritySchemeState } from '../domain/types/api-metadata-state.interface';
 import { ApiSecuritySchemeListResponseDto } from './dto/api-security-scheme-list-response.dto';
 import { ApiSecuritySchemeWriteResponseDto } from './dto/api-security-scheme-write-response.dto';
 import { DeleteApiSecuritySchemeResponseDto } from './dto/delete-api-security-scheme-response.dto';

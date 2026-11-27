@@ -1,16 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { ApplicationError } from '@/shared/application/application-error';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
+import type { ApiEnvironmentRepository } from '../types/api-environment-repository.interface';
+import type { DeleteApiEnvironmentResult } from '../types/api-environment.result';
+import type { DeleteApiEnvironmentCommand } from '../types/delete-api-environment.command';
+
 import { toAuditActor } from '../support/audit-actor.mapper';
 import { API_ENVIRONMENT_REPOSITORY } from '../tokens/api-environments.tokens';
-import type { ApiEnvironmentRepository } from '../types/api-environment-repository.interface';
-import type { DeleteApiEnvironmentCommand } from '../types/delete-api-environment.command';
-import type { DeleteApiEnvironmentResult } from '../types/api-environment.result';
 
 /** Deletes one project environment after checking both membership and ownership of the environment. */
 @Injectable()

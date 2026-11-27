@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
 import { PlatformDiagnosticsService } from '@/platform/diagnostics/platform-diagnostics.service';
-import { CollaborationDiagnosticsService } from '../collaboration/infrastructure/collaboration-diagnostics.service';
 
 import type { DiagnosticsResponse } from './diagnostics.types';
+
+import { CollaborationDiagnosticsService } from '../collaboration/infrastructure/collaboration-diagnostics.service';
 
 /**
  * Composes feature diagnostics with the platform diagnostics boundary. The module intentionally does

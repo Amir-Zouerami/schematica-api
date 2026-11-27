@@ -1,8 +1,8 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { ApiResponseObjectKind } from '@/modules/api-responses/domain/types/api-response-object-kind.type';
 import type { ApiResponseObjectState } from '@/modules/api-responses/domain/types/api-response-object-state.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** Query for listing response headers or links attached to one operation/status code. */
 export interface ListApiResponseObjectsQuery {

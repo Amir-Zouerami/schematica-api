@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { ExportFormat } from '@/modules/exports/domain/types/export-format.type';
-import { REGISTERED_EXPORTERS } from '../tokens/exports.tokens';
+
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ExporterRegistry } from '../types/exporter-registry.interface';
 import type { Exporter } from '../types/exporter.interface';
+
+import { REGISTERED_EXPORTERS } from '../tokens/exports.tokens';
 
 /**
  * Runtime export plugin registry. The registry rejects duplicate format bindings so future Postman,

@@ -1,25 +1,28 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
-import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
-import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
-import { PROJECT_NOTIFICATION_REPOSITORY } from '@/modules/notifications/application/tokens/notifications.tokens';
-import { EXPORT_JOB_REPOSITORY } from '@/modules/exports/application/tokens/exports.tokens';
-import { PROJECT_INVITATION_REPOSITORY } from '@/modules/project-invitations/application/tokens/project-invitations.tokens';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
 import type { ApiEnvironmentRepository } from '@/modules/api-environments/application/types/api-environment-repository.interface';
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
-import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
 import type { ExportJobRepository } from '@/modules/exports/application/types/export-job-repository.interface';
+import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
 import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { PROJECT_REPOSITORY } from '../types/project-repository.token';
-import type { ProjectRepository } from '../types/project-repository.interface';
+import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
+import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
+import { EXPORT_JOB_REPOSITORY } from '@/modules/exports/application/tokens/exports.tokens';
+import { PROJECT_NOTIFICATION_REPOSITORY } from '@/modules/notifications/application/tokens/notifications.tokens';
+import { PROJECT_INVITATION_REPOSITORY } from '@/modules/project-invitations/application/tokens/project-invitations.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { DeleteProjectCommand } from '../types/delete-project.command';
+import type { ProjectRepository } from '../types/project-repository.interface';
+
+import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 
 /**
  * Deletes a project shell after owner-level authorization. Related collaboration artifacts are

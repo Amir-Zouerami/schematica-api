@@ -1,21 +1,23 @@
-import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 
-import { SpectralOpenApiLinterService } from '@/modules/openapi-core/infrastructure/linting/spectral-openapi-linter.service';
-import { BasicOpenApiNormalizerService } from '@/modules/openapi-core/infrastructure/normalization/basic-openapi-normalizer.service';
-import { JsonOpenApiParserService } from '@/modules/openapi-core/infrastructure/parsers/json-openapi-parser.service';
-import { YamlOpenApiParserService } from '@/modules/openapi-core/infrastructure/parsers/yaml-openapi-parser.service';
-import { BasicOpenApiStructuralValidatorService } from '@/modules/openapi-core/infrastructure/validation/basic-openapi-structural-validator.service';
+import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
 import type {
 	OpenApiLintPolicyEvaluationInput,
 	OpenApiLintPolicyEvaluator,
 	OpenApiLintPolicyResult,
 } from '@/modules/openapi-core/application/types/openapi-lint-policy-evaluator.interface';
-import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { OpenApiJsonExporter } from '@/modules/exports/infrastructure/exporters/openapi-json.exporter';
 import { OpenApiYamlExporter } from '@/modules/exports/infrastructure/exporters/openapi-yaml.exporter';
-import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
+import { SpectralOpenApiLinterService } from '@/modules/openapi-core/infrastructure/linting/spectral-openapi-linter.service';
+import { BasicOpenApiNormalizerService } from '@/modules/openapi-core/infrastructure/normalization/basic-openapi-normalizer.service';
+import { JsonOpenApiParserService } from '@/modules/openapi-core/infrastructure/parsers/json-openapi-parser.service';
+import { YamlOpenApiParserService } from '@/modules/openapi-core/infrastructure/parsers/yaml-openapi-parser.service';
+import { BasicOpenApiStructuralValidatorService } from '@/modules/openapi-core/infrastructure/validation/basic-openapi-structural-validator.service';
+
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 import {
 	createOpenApi31RoundTripFixture,

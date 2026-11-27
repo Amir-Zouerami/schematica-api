@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { ListImportFormatsUseCase } from '@/modules/imports/application/use-cases/list-import-formats.use-case';
-import type { ImporterRegistry } from '@/modules/imports/application/types/importer-registry.interface';
 import type { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import type { ImporterRegistry } from '@/modules/imports/application/types/importer-registry.interface';
+
+import { ListImportFormatsUseCase } from '@/modules/imports/application/use-cases/list-import-formats.use-case';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 /** Import format listing is part of the backend contract the frontend will consume during rewrite. */

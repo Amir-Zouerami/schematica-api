@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { OpenApiMetadataEditor } from '@/modules/api-metadata/domain/openapi-metadata-editor.service';
 import { ApplicationError } from '@/shared/application/application-error';
+
 import {
 	createOpenApiDocumentFixture,
 	readFixtureObject,

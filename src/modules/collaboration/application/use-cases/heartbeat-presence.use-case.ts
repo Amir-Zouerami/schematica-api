@@ -1,19 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { createEntityId } from '@/shared/domain/entity-id';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { CollaborationPresence } from '@/modules/collaboration/domain/collaboration-presence.entity';
-import { toCollaborationActorState } from '../support/collaboration-actor.mapper';
-import { COLLABORATION_POLICY, COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import { createEntityId } from '@/shared/domain/entity-id';
+
+import type { HeartbeatPresenceCommand } from '../types/collaboration-commands';
 import type { CollaborationPolicy } from '../types/collaboration-policy.interface';
 import type { CollaborationRepository } from '../types/collaboration-repository.interface';
-import type { HeartbeatPresenceCommand } from '../types/collaboration-commands';
 import type { CollaborationPresenceResult } from '../types/collaboration-results';
+
+import { toCollaborationActorState } from '../support/collaboration-actor.mapper';
+import { COLLABORATION_POLICY, COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
 
 /** Records or refreshes the current user's project presence. */
 @Injectable()

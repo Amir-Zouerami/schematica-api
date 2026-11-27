@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 
-import { parseEntityId } from '@/shared/domain/entity-id';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { parseEntityId } from '@/shared/domain/entity-id';
 
 import type { SqlRow } from './sql-database.port';
 

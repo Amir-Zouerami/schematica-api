@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { ListExportFormatsUseCase } from '@/modules/exports/application/use-cases/list-export-formats.use-case';
-import type { ExporterRegistry } from '@/modules/exports/application/types/exporter-registry.interface';
 import type { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import type { ExporterRegistry } from '@/modules/exports/application/types/exporter-registry.interface';
+
+import { ListExportFormatsUseCase } from '@/modules/exports/application/use-cases/list-export-formats.use-case';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 /** Export format listing keeps frontend option dialogs aligned with backend plugin registration. */

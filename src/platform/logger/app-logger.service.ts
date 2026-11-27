@@ -1,8 +1,10 @@
-import { Inject, Injectable, type LoggerService } from '@nestjs/common';
 import type { Logger } from 'pino';
+
+import { Inject, Injectable, type LoggerService } from '@nestjs/common';
 
 import type { ApplicationLogger } from './types/application-logger.interface';
 import type { LoggerFields } from './types/logger-fields.type';
+
 import { PINO_LOGGER } from './pino-logger.token';
 
 /**

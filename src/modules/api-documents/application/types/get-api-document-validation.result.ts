@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ValidateOpenApiDocumentResult } from '@/modules/openapi-core/application/types/validate-openapi-document.result';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Project validation read model. Revision metadata lets the frontend pair validation results with the

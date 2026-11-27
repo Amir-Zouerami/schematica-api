@@ -1,17 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+
 import { normalizeInvitationEmail } from '@/modules/project-invitations/domain/project-invitation.entity';
-import { toProjectInvitationReadModel } from '../project-invitation.mapper';
-import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+
 import type { ListMyProjectInvitationsQuery } from '../types/list-my-project-invitations.query';
 import type { MyProjectInvitationReadModel } from '../types/my-project-invitation-read-model.interface';
 import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
+
+import { toProjectInvitationReadModel } from '../project-invitation.mapper';
+import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
 
 /** Returns claimable invitations for the current signed-in email without requiring project membership. */
 @Injectable()

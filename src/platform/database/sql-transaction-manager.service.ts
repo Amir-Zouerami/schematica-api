@@ -1,14 +1,16 @@
+import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
-import { Inject, Injectable } from '@nestjs/common';
-
-import { EnvService } from '@/platform/config/env.service';
 import type { TransactionContext } from '@/shared/application/types/transaction-context.interface';
 import type {
 	TransactionManager,
 	TransactionOptions,
 } from '@/shared/application/types/transaction-manager.interface';
+
+import { EnvService } from '@/platform/config/env.service';
+
 import type { SqlDatabase } from './sql/sql-database.port';
+
 import { SQL_DATABASE } from './sql/sql-database.token';
 
 /**

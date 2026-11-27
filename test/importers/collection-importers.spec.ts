@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CollectionOpenApiGeneratorService } from '@/modules/imports/infrastructure/importers/collection/collection-openapi-generator.service';
 import { PostmanCollectionParserService } from '@/modules/imports/infrastructure/importers/postman/postman-collection-parser.service';
+
 import { readFixtureArray, readFixtureObject } from '../fixtures/openapi-document.fixture';
 
 /** Collection importer tests protect against flattening examples or leaking collection secrets. */

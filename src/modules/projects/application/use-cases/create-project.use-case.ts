@@ -1,18 +1,21 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { createEntityId } from '@/shared/domain/entity-id';
+
 import { GrantProjectOwnerUseCase } from '@/modules/access-control/application/use-cases/grant-project-owner.use-case';
 import { Project } from '@/modules/projects/domain/project.entity';
-import { toProjectReadModel } from '../project.mapper';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import { createEntityId } from '@/shared/domain/entity-id';
+
 import type { CreateProjectCommand } from '../types/create-project.command';
 import type { ProjectReadModel } from '../types/project-read-model.interface';
-import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 import type { ProjectRepository } from '../types/project-repository.interface';
+
+import { toProjectReadModel } from '../project.mapper';
+import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 
 /**
  * Creates a project shell before any OpenAPI document exists. The creator becomes the first owner so

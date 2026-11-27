@@ -1,12 +1,15 @@
-import { ArgumentsHost, Catch, type ExceptionFilter } from '@nestjs/common';
 import type { Response } from 'express';
 
+import { ArgumentsHost, Catch, type ExceptionFilter } from '@nestjs/common';
+
 import { nowIso } from '@/shared/utils/iso-date';
-import { AppLoggerService } from '../logger/app-logger.service';
+
 import type { ApplicationLogger } from '../logger/types/application-logger.interface';
+import type { HttpErrorResponseBody } from './types/http-error-response.type';
+
+import { AppLoggerService } from '../logger/app-logger.service';
 import { mapExceptionToHttpError } from './http-error.mapper';
 import { RequestContextService } from './request-context.service';
-import type { HttpErrorResponseBody } from './types/http-error-response.type';
 
 /**
  * Final HTTP error boundary. Inner layers throw domain/application errors; this filter is the only

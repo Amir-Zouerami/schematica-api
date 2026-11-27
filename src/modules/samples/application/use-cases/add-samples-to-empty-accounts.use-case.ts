@@ -1,9 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { LocalAuthService } from '@/platform/auth/local-auth.service';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { LocalAuthService } from '@/platform/auth/local-auth.service';
+
 import { AddSampleProjectsUseCase } from './add-sample-projects.use-case';
 
 /** Gives the samples to accounts that predate them. Accounts that have any project are left alone. */

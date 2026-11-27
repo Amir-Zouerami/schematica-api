@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import {
 	Body,
 	Controller,
@@ -11,21 +13,21 @@ import {
 	Res,
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 
+import {
+	formatApiDocumentEtag,
+	parseApiDocumentIfMatchHeader,
+} from '@/modules/api-documents/application/support/api-document-etag';
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
-import {
-	parseApiDocumentIfMatchHeader,
-	formatApiDocumentEtag,
-} from '@/modules/api-documents/application/support/api-document-etag';
+
 import { ReadApiMetadataUseCase } from '../application/use-cases/read-api-metadata.use-case';
 import { UpdateApiMetadataUseCase } from '../application/use-cases/update-api-metadata.use-case';
 import { ApiMetadataResponseDto } from './dto/api-metadata-response.dto';
+import { DeleteSecuritySchemeQueryDto } from './dto/delete-security-scheme-query.dto';
 import { ReplaceApiServersDto } from './dto/replace-api-servers.dto';
 import { ReplaceApiTagsDto } from './dto/replace-api-tags.dto';
 import { ReplaceGlobalSecurityDto } from './dto/replace-global-security.dto';
-import { DeleteSecuritySchemeQueryDto } from './dto/delete-security-scheme-query.dto';
 import { SecuritySchemeNameQueryDto } from './dto/security-scheme-name-query.dto';
 import { UpdateApiInfoDto } from './dto/update-api-info.dto';
 import { UpsertSecuritySchemeDto } from './dto/upsert-security-scheme.dto';

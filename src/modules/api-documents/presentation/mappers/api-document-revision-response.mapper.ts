@@ -3,11 +3,13 @@ import type {
 	ApiDocumentRevisionSummaryState,
 } from '@/modules/api-documents/domain/types/api-document-revision-state.interface';
 import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
-import { toApiDocumentSummaryResponseDto } from './api-document-response.mapper';
+
 import type { ApiDocumentRevisionDetailResponseDto } from '../dto/api-document-revision-detail-response.dto';
 import type { ApiDocumentRevisionListResponseDto } from '../dto/api-document-revision-list-response.dto';
 import type { ApiDocumentRevisionResponseDto } from '../dto/api-document-revision-response.dto';
 import type { RestoreApiDocumentRevisionResponseDto } from '../dto/restore-api-document-revision-response.dto';
+
+import { toApiDocumentSummaryResponseDto } from './api-document-response.mapper';
 
 /** Maps revision history state into stable HTTP DTOs. */
 export function toApiDocumentRevisionListResponseDto(

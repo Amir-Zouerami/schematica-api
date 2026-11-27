@@ -13,16 +13,17 @@ import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestj
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { CreateCommentThreadUseCase } from '../application/use-cases/create-comment-thread.use-case';
-import { EditCommentThreadUseCase } from '../application/use-cases/edit-comment-thread.use-case';
 import { DeleteCommentThreadUseCase } from '../application/use-cases/delete-comment-thread.use-case';
+import { EditCommentThreadUseCase } from '../application/use-cases/edit-comment-thread.use-case';
 import { ListCommentThreadsUseCase } from '../application/use-cases/list-comment-threads.use-case';
 import { ResolveCommentThreadUseCase } from '../application/use-cases/resolve-comment-thread.use-case';
 import { CommentThreadListResponseDto } from './dto/comment-thread-list-response.dto';
 import { CommentThreadResponseDto } from './dto/comment-thread-response.dto';
 import { CreateCommentThreadDto } from './dto/create-comment-thread.dto';
-import { EditCommentThreadDto } from './dto/edit-comment-thread.dto';
 import { DeleteCommentThreadResponseDto } from './dto/delete-comment-thread-response.dto';
+import { EditCommentThreadDto } from './dto/edit-comment-thread.dto';
 import { ListCommentThreadsQueryDto } from './dto/list-comment-threads-query.dto';
 import { ResolveCommentThreadDto } from './dto/resolve-comment-thread.dto';
 import {

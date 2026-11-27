@@ -1,41 +1,44 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
-import { createEntityId } from '@/shared/domain/entity-id';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
-import type { ApiEnvironmentRepository } from '@/modules/api-environments/application/types/api-environment-repository.interface';
-import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import { AUDIT_EVENT_REPOSITORY } from '@/modules/audit-log/application/tokens/audit-log.tokens';
+import type { ApiEnvironmentRepository } from '@/modules/api-environments/application/types/api-environment-repository.interface';
 import type { AuditEventRepository } from '@/modules/audit-log/application/types/audit-event-repository.interface';
-import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
-import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
 import type {
-	ExportOptionsState,
 	ExportEnvironmentVariableState,
+	ExportOptionsState,
 } from '@/modules/exports/domain/types/export-options-state.interface';
 import type { ExportWarning } from '@/modules/exports/domain/types/export-warning.interface';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
+import { AUDIT_EVENT_REPOSITORY } from '@/modules/audit-log/application/tokens/audit-log.tokens';
+import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
 import { ExportJob } from '@/modules/exports/domain/export-job.entity';
-import { EXPORTER_REGISTRY, EXPORT_JOB_REPOSITORY } from '../tokens/exports.tokens';
-import { toAuditActor } from '../support/audit-actor.mapper';
-import { buildSelectedOperationWarnings } from '../support/export-selected-operation-warnings';
-import type { ExporterRegistry } from '../types/exporter-registry.interface';
-import type { ExportJobRepository } from '../types/export-job-repository.interface';
-import type { ExportProjectApiDocumentCommand } from '../types/export-project-api-document.command';
-import type { ExportProjectApiDocumentResult } from '../types/export-project-api-document.result';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import { createEntityId } from '@/shared/domain/entity-id';
+
 import type {
 	NormalizeEnvironmentBaseUrlInput,
 	NormalizeEnvironmentVariablesInput,
 } from '../types/export-environment-normalization.interface';
+import type { ExportJobRepository } from '../types/export-job-repository.interface';
+import type { ExportProjectApiDocumentCommand } from '../types/export-project-api-document.command';
+import type { ExportProjectApiDocumentResult } from '../types/export-project-api-document.result';
+import type { ExporterRegistry } from '../types/exporter-registry.interface';
+
+import { toAuditActor } from '../support/audit-actor.mapper';
+import { buildSelectedOperationWarnings } from '../support/export-selected-operation-warnings';
+import { EXPORT_JOB_REPOSITORY, EXPORTER_REGISTRY } from '../tokens/exports.tokens';
 
 /**
  * Exports the current project API document through the exporter plugin registry. The use-case owns

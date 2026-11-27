@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { OpenApiImportMergeService } from '@/modules/imports/domain/services/openapi-import-merge.service';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { OpenApiImportMergeService } from '@/modules/imports/domain/services/openapi-import-merge.service';
+
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 import { readFixtureObject } from '../fixtures/openapi-document.fixture';
 

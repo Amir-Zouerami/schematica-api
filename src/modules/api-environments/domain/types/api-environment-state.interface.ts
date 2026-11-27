@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { ApiEnvironmentVariableState } from './api-environment-variable-state.interface';
 
 /** Project-scoped runtime/export environment. */

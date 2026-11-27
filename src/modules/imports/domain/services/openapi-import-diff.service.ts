@@ -5,6 +5,9 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+
 import type { OpenApiImportChangeType } from '../types/openapi-import-change-type.type';
 import type {
 	OpenApiImportChangedComponentState,
@@ -14,7 +17,6 @@ import type {
 	OpenApiImportChangedWebhookState,
 	OpenApiImportDiffState,
 } from '../types/openapi-import-diff-state.interface';
-import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 const openApiOperationMethods = new Set<string>(openApiMethods);
 const componentSectionNames = [

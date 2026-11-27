@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ApiComponentSchemaPropertyState } from './types/api-component-schema-property-state.interface';
 import type { ApiComponentSchemaPropertyWriteInput } from './types/api-component-schema-property-write.input';
 import type { ApiComponentSchemaState } from './types/api-component-schema-state.interface';

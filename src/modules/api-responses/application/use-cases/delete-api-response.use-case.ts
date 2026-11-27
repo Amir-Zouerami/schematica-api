@@ -1,22 +1,25 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
-import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import { OpenApiResponseEditor } from '@/modules/api-responses/domain/openapi-response-editor.service';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import { OpenApiResponseEditor } from '@/modules/api-responses/domain/openapi-response-editor.service';
-import { toAuditActor } from '../support/audit-actor.mapper';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { DeleteApiResponseCommand } from '../types/delete-api-response.command';
 import type { DeleteApiResponseResult } from '../types/delete-api-response.result';
+
+import { toAuditActor } from '../support/audit-actor.mapper';
 
 /** Deletes one operation response and keeps at least a valid default response behind if needed. */
 @Injectable()

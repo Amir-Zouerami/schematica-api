@@ -1,23 +1,26 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
-import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
-import { RetargetOperationCommentsUseCase } from '@/modules/comments/application/use-cases/retarget-operation-comments.use-case';
-import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
-import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
 import { OpenApiOperationEditor } from '@/modules/api-operations/domain/openapi-operation-editor.service';
-import { toAuditActor } from '../support/audit-actor.mapper';
+import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { RetargetOperationCommentsUseCase } from '@/modules/comments/application/use-cases/retarget-operation-comments.use-case';
+import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { ApiOperationWriteResult } from '../types/api-operation-write.result';
 import type { MoveApiOperationCommand } from '../types/move-api-operation.command';
+
+import { toAuditActor } from '../support/audit-actor.mapper';
 
 /**
  * Moves an operation through the same optimistic concurrency and validation path as other editor

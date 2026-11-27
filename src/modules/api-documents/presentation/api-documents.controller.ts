@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import {
 	Body,
 	Controller,
@@ -11,10 +13,14 @@ import {
 	Res,
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
+import {
+	formatApiDocumentEtag,
+	parseApiDocumentIfMatchHeader,
+} from '../application/support/api-document-etag';
 import { GetApiDocumentRevisionUseCase } from '../application/use-cases/get-api-document-revision.use-case';
 import { GetApiDocumentValidationUseCase } from '../application/use-cases/get-api-document-validation.use-case';
 import { GetCurrentApiDocumentUseCase } from '../application/use-cases/get-current-api-document.use-case';
@@ -39,10 +45,6 @@ import {
 	toApiDocumentRevisionListResponseDto,
 	toRestoreApiDocumentRevisionResponseDto,
 } from './mappers/api-document-revision-response.mapper';
-import {
-	formatApiDocumentEtag,
-	parseApiDocumentIfMatchHeader,
-} from '../application/support/api-document-etag';
 
 /**
  * API-document HTTP adapter. It exposes project document read, revision-history, and editor-safe

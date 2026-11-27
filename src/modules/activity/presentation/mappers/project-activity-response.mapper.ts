@@ -1,8 +1,9 @@
+import type { ListProjectActivityResult } from '@/modules/activity/application/types/list-project-activity.result';
 import type {
 	ProjectActivityCommentContext,
 	ProjectActivityItem,
 } from '@/modules/activity/application/types/project-activity-item.interface';
-import type { ListProjectActivityResult } from '@/modules/activity/application/types/list-project-activity.result';
+
 import type { ProjectActivityCommentContextDto } from '../dto/project-activity-comment-context.dto';
 import type { ProjectActivityItemResponseDto } from '../dto/project-activity-item-response.dto';
 import type { ProjectActivityListResponseDto } from '../dto/project-activity-list-response.dto';

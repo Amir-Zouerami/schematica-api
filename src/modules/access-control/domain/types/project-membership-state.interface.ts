@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { ProjectRole } from './project-role.type';
 
 /**

@@ -1,4 +1,5 @@
 import type { ExportJob } from '@/modules/exports/domain/export-job.entity';
+
 import type { ExportJobSummary } from '../types/export-job-summary.interface';
 
 /** Converts durable export jobs into compact list rows without exposing artifact content. */

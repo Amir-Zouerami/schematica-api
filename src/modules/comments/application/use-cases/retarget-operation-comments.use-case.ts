@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
+
 import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
 
 export interface RetargetOperationCommentsCommand {

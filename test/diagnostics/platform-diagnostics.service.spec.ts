@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { PlatformDiagnosticsService } from '@/platform/diagnostics/platform-diagnostics.service';
-
 import type { LocalAuthService } from '@/platform/auth/local-auth.service';
-import type { EnvService } from '@/platform/config/env.service';
 import type { ValidationPolicy } from '@/platform/config/env.schema';
+import type { EnvService } from '@/platform/config/env.service';
 import type { DatabasePlatformService } from '@/platform/database/database-platform.service';
 import type { DatabaseStatisticsService } from '@/platform/database/database-statistics.service';
 import type { FrontendAssetsService } from '@/platform/frontend/frontend-assets.service';
 import type { ReleaseInfoService } from '@/platform/release/release-info.service';
 import type { RuntimeInfoService } from '@/platform/runtime/runtime-info.service';
 import type { StorageDiagnosticsReader } from '@/platform/storage/storage-diagnostics.port';
+
+import { PlatformDiagnosticsService } from '@/platform/diagnostics/platform-diagnostics.service';
 
 /** Platform diagnostics compose adapter health without exposing adapter classes to feature modules. */
 describe('PlatformDiagnosticsService', () => {

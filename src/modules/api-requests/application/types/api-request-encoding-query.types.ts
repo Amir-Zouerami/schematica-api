@@ -1,7 +1,7 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { ApiRequestEncodingState } from '@/modules/api-requests/domain/types/api-request-encoding-state.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** Query for listing requestBody encoding objects under one operation media type. */
 export interface ListApiRequestEncodingsQuery {

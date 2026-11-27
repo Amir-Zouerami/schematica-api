@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { OpenApiDocsViewer } from '@/modules/api-docs/domain/openapi-docs-viewer.service';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { OpenApiDocsViewer } from '@/modules/api-docs/domain/openapi-docs-viewer.service';
 
 function stateOf(document: OpenApiJsonObject): OpenApiDocumentState {
 	return {

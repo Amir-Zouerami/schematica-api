@@ -2,8 +2,8 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 import {
-	commentResourceKinds,
 	type CommentResourceKind,
+	commentResourceKinds,
 } from '@/modules/comments/domain/types/comment-resource-kind.type';
 
 /** Create payload for a project comment thread. */

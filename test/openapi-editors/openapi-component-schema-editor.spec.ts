@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { OpenApiComponentExampleEditor } from '@/modules/api-components/domain/openapi-component-example-editor.service';
 import { OpenApiComponentSchemaEditor } from '@/modules/api-components/domain/openapi-component-schema-editor.service';
+
 import { createOpenApiDocumentFixture } from '../fixtures/openapi-document.fixture';
 
 /** Component schema editor tests make sure reusable schemas are edited without dropping existing schemas. */

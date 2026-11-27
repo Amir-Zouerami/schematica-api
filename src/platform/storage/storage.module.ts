@@ -1,7 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 
 import { EnvModule } from '../config/env.module';
-
 import { LocalFileObjectStorageService } from './local/local-file-object-storage.service';
 import { OBJECT_STORAGE } from './object-storage.port';
 import { STORAGE_DIAGNOSTICS } from './storage-diagnostics.port';

@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { CommentResourceKind } from './comment-resource-kind.type';
 
 /** OpenAPI-aware target identity for a comment thread. */

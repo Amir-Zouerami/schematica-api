@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { ApiParameterLocation } from '@/modules/api-requests/domain/types/api-parameter-location.type';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 
 /** Response DTO for one operation parameter. */
 export class ApiParameterResponseDto {

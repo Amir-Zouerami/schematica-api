@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
-import { REGISTERED_IMPORTERS } from '../tokens/imports.tokens';
+
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ImporterRegistry } from '../types/importer-registry.interface';
 import type { Importer } from '../types/importer.interface';
+
+import { REGISTERED_IMPORTERS } from '../tokens/imports.tokens';
 
 /**
  * Runtime import plugin registry. Duplicate registrations fail at startup because silent last-write

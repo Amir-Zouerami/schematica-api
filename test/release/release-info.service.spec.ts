@@ -1,13 +1,12 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { ReleaseInfoService } from '@/platform/release/release-info.service';
-
-import type { EnvService } from '@/platform/config/env.service';
 import type { ReleaseArtifactKind } from '@/platform/config/env.schema';
+import type { EnvService } from '@/platform/config/env.service';
+
+import { ReleaseInfoService } from '@/platform/release/release-info.service';
 
 interface ReleaseInfoEnvFixture {
 	readonly appName: string;

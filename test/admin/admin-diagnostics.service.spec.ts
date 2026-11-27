@@ -4,12 +4,6 @@ vi.mock('@/platform/diagnostics/platform-diagnostics.service', () => ({
 	PlatformDiagnosticsService: class PlatformDiagnosticsService {},
 }));
 
-import { AdminDiagnosticsService } from '@/modules/admin/application/admin-diagnostics.service';
-import { ExportJob } from '@/modules/exports/domain/export-job.entity';
-import { ImportJob } from '@/modules/imports/domain/import-job.entity';
-import { Project } from '@/modules/projects/domain/project.entity';
-import { parseEntityId } from '@/shared/domain/entity-id';
-
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
 import type { ExportJobRepository } from '@/modules/exports/application/types/export-job-repository.interface';
@@ -17,6 +11,12 @@ import type { ImportJobRepository } from '@/modules/imports/application/types/im
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { PlatformDiagnosticsService } from '@/platform/diagnostics/platform-diagnostics.service';
+
+import { AdminDiagnosticsService } from '@/modules/admin/application/admin-diagnostics.service';
+import { ExportJob } from '@/modules/exports/domain/export-job.entity';
+import { ImportJob } from '@/modules/imports/domain/import-job.entity';
+import { Project } from '@/modules/projects/domain/project.entity';
+import { parseEntityId } from '@/shared/domain/entity-id';
 
 /** Admin diagnostics aggregate platform health, document metrics, and import/export history. */
 describe('AdminDiagnosticsService', () => {

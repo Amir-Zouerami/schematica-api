@@ -1,5 +1,6 @@
-import type { PaginatedResult } from '@/shared/application/types/pagination.type';
 import type { ProjectReadModel } from '@/modules/projects/application/types/project-read-model.interface';
+import type { PaginatedResult } from '@/shared/application/types/pagination.type';
+
 import type { ProjectListResponseDto } from '../dto/project-list-response.dto';
 import type { ProjectResponseDto } from '../dto/project-response.dto';
 

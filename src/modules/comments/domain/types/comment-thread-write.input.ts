@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { CommentResourceKind } from './comment-resource-kind.type';
 
 /** User-submitted comment target and text before domain normalization. */

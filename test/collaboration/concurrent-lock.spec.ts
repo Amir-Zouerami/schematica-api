@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { SqlAuditEventRepository } from '@/modules/audit-log/infrastructure/repositories/sql-audit-event.repository';
 import { AcquireCollaborationLockUseCase } from '@/modules/collaboration/application/use-cases/acquire-collaboration-lock.use-case';
@@ -8,9 +11,8 @@ import { CollaborationResource } from '@/modules/collaboration/domain/collaborat
 import { InMemoryCollaborationRepository } from '@/modules/collaboration/infrastructure/in-memory-collaboration.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import { createEntityId } from '@/shared/domain/entity-id';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { FixedClock } from '../fixtures/fixed-clock';
 import { createTransactionManager } from '../fixtures/sql-transaction-manager.fixture';

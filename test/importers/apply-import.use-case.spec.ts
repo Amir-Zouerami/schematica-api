@@ -6,18 +6,20 @@ import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/typ
 import type { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import type { ApplyImportCommand } from '@/modules/imports/application/types/apply-import.command';
 import type { ImportJobRepository } from '@/modules/imports/application/types/import-job-repository.interface';
+import type { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import type { ApplicationError } from '@/shared/application/application-error';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { ApplyImportUseCase } from '@/modules/imports/application/use-cases/apply-import.use-case';
 import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
 import { OpenApiImportMergeService } from '@/modules/imports/domain/services/openapi-import-merge.service';
-import type { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
 import { Project } from '@/modules/projects/domain/project.entity';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
-import type { ApplicationError } from '@/shared/application/application-error';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 
 /** Import apply is a destructive document write, so it must obey the same revision guard as editors. */

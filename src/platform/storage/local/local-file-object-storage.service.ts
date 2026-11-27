@@ -1,16 +1,17 @@
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
-import { Injectable, OnModuleInit } from '@nestjs/common';
-
 import { EnvService } from '@/platform/config/env.service';
+
 import type { ObjectStorage } from '../object-storage.port';
 import type { StorageDiagnosticsReader } from '../storage-diagnostics.port';
 import type { StorageDiagnostics } from '../types/storage-diagnostics.interface';
 import type { StorageObjectMetadata } from '../types/storage-object-metadata.interface';
-import { parseStorageObjectKey, type StorageObjectKey } from '../types/storage-object-key.type';
 import type { WriteStorageObjectInput } from '../types/write-storage-object.input';
+
+import { parseStorageObjectKey, type StorageObjectKey } from '../types/storage-object-key.type';
 
 /**
  * Local filesystem implementation of object storage. It is intentionally isolated at the platform

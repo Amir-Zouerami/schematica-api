@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { OpenApiResponseEditor } from '@/modules/api-responses/domain/openapi-response-editor.service';
-import { DeleteApiResponseUseCase } from '@/modules/api-responses/application/use-cases/delete-api-response.use-case';
+import type { EnvService } from '@/platform/config/env.service';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { SqlApiDocumentRepository } from '@/modules/api-documents/infrastructure/repositories/sql-api-document.repository';
+import { DeleteApiResponseUseCase } from '@/modules/api-responses/application/use-cases/delete-api-response.use-case';
+import { OpenApiResponseEditor } from '@/modules/api-responses/domain/openapi-response-editor.service';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { SqlAuditEventRepository } from '@/modules/audit-log/infrastructure/repositories/sql-audit-event.repository';
 import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
@@ -15,14 +22,9 @@ import { YamlOpenApiParserService } from '@/modules/openapi-core/infrastructure/
 import { BasicOpenApiStructuralValidatorService } from '@/modules/openapi-core/infrastructure/validation/basic-openapi-structural-validator.service';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import type { EnvService } from '@/platform/config/env.service';
 import { SqlTransactionManager } from '@/platform/database/sql-transaction-manager.service';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { createOpenApiDocumentFixture } from '../fixtures/openapi-document.fixture';
 

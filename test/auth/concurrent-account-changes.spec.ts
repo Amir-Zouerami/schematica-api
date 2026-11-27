@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import type { EnvService } from '@/platform/config/env.service';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
 import { PasswordHasherService } from '@/platform/auth/crypto/password-hasher.service';
 import { SessionTokenService } from '@/platform/auth/crypto/session-token.service';
 import { LocalAuthService } from '@/platform/auth/local-auth.service';
 import { SqlLocalAuthApiTokenRepository } from '@/platform/auth/repositories/sql-local-auth-api-token.repository';
 import { SqlLocalAuthSessionRepository } from '@/platform/auth/repositories/sql-local-auth-session.repository';
 import { SqlLocalAuthUserRepository } from '@/platform/auth/repositories/sql-local-auth-user.repository';
-import type { EnvService } from '@/platform/config/env.service';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { FixedClock } from '../fixtures/fixed-clock';
 import { createTransactionManager } from '../fixtures/sql-transaction-manager.fixture';

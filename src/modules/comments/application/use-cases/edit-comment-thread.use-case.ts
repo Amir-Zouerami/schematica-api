@@ -1,18 +1,21 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import type { Clock } from '@/shared/application/types/clock.interface';
 import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { toAuditActor } from '../support/audit-actor.mapper';
+
 import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
 import type { CommentThreadResult } from '../types/comment-thread.result';
 import type { EditCommentThreadCommand } from '../types/edit-comment-thread.command';
+
+import { toAuditActor } from '../support/audit-actor.mapper';
 
 /** Rewrites a note. Only its author may, so nobody's words are changed under their name. */
 @Injectable()

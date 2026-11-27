@@ -1,9 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
+import type { DiagnosticsResponse } from './diagnostics.types';
+
 import { AdminAuthorizationService } from '../admin/application/admin-authorization.service';
 import { DiagnosticsService } from './diagnostics.service';
-import type { DiagnosticsResponse } from './diagnostics.types';
 
 /** Runtime internals are for instance administrators only. */
 @ApiTags('diagnostics')

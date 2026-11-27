@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { ProjectResponseDto } from '@/modules/projects/presentation/dto/project-response.dto';
+
 import { ProjectWorkspaceDocumentSummaryDto } from './project-workspace-document-summary.dto';
 
 class ProjectWorkspaceActorDto {

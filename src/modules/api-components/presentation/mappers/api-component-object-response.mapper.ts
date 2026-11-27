@@ -7,12 +7,14 @@ import type {
 	ListApiComponentObjectsResult,
 } from '@/modules/api-components/application/types/api-component-object-query.types';
 import type { ApiComponentObjectState } from '@/modules/api-components/domain/types/api-component-object-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiComponentObjectListResponseDto } from '../dto/api-component-object-list-response.dto';
 import type { ApiComponentObjectReadResponseDto } from '../dto/api-component-object-read-response.dto';
 import type { ApiComponentObjectResponseDto } from '../dto/api-component-object-response.dto';
 import type { ApiComponentObjectWriteResponseDto } from '../dto/api-component-object-write-response.dto';
 import type { DeleteApiComponentObjectResponseDto } from '../dto/delete-api-component-object-response.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 
 export function toApiComponentObjectListResponseDto(
 	result: ListApiComponentObjectsResult,

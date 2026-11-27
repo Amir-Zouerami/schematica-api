@@ -1,19 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import type { EnvService } from '@/platform/config/env.service';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { CreateApiEnvironmentUseCase } from '@/modules/api-environments/application/use-cases/create-api-environment.use-case';
 import { SqlApiEnvironmentRepository } from '@/modules/api-environments/infrastructure/repositories/sql-api-environment.repository';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { SqlAuditEventRepository } from '@/modules/audit-log/infrastructure/repositories/sql-audit-event.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import type { EnvService } from '@/platform/config/env.service';
 import { SqlTransactionManager } from '@/platform/database/sql-transaction-manager.service';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { Clock } from '@/shared/application/types/clock.interface';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 
 const actor: AuthenticatedActor = {

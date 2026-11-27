@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import type { ImportApplyMode } from '@/modules/imports/domain/types/import-apply-mode.type';
-import { ImportDocumentSummaryDto } from './import-document-summary.dto';
+
 import { ImportApplySelectionSummaryDto } from './import-apply-selection-summary.dto';
+import { ImportDocumentSummaryDto } from './import-document-summary.dto';
 import { OpenApiImportDiffDto } from './openapi-import-diff.dto';
 
 /**

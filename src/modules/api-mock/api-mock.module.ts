@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { IdentityModule } from '@/platform/identity/identity.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
 import { ProjectsPersistenceModule } from '../projects/projects-persistence.module';

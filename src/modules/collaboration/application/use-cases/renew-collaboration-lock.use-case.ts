@@ -1,17 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { COLLABORATION_POLICY, COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
+import type { RenewCollaborationLockCommand } from '../types/collaboration-commands';
 import type { CollaborationPolicy } from '../types/collaboration-policy.interface';
 import type { CollaborationRepository } from '../types/collaboration-repository.interface';
-import type { RenewCollaborationLockCommand } from '../types/collaboration-commands';
 import type { CollaborationLockResult } from '../types/collaboration-results';
+
+import { COLLABORATION_POLICY, COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
 
 /** Extends an existing lock. Only the owner can renew it. */
 @Injectable()

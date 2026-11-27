@@ -1,6 +1,6 @@
-import type { PaginationInput, PaginatedResult } from '@/shared/application/types/pagination.type';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
+import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Persistence port for audit history. Implementations must preserve append order and avoid mutating

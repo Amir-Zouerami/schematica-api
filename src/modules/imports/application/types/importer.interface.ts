@@ -1,5 +1,6 @@
-import type { ParseOpenApiDocumentResult } from '@/modules/openapi-core/application/types/parse-openapi-document.result';
 import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
+import type { ParseOpenApiDocumentResult } from '@/modules/openapi-core/application/types/parse-openapi-document.result';
+
 import type { ImporterPreviewInput } from './importer-preview.input';
 
 /**

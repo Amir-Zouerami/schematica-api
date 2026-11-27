@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { OpenApiResponseExtractor } from '@/modules/api-documents/domain/openapi-response-extractor.service';
-import { GetCurrentApiDocumentUseCase } from './get-current-api-document.use-case';
+
 import type { ListApiOperationResponsesQuery } from '../types/list-api-operation-responses.query';
 import type { ListApiOperationResponsesResult } from '../types/list-api-operation-responses.result';
+
+import { GetCurrentApiDocumentUseCase } from './get-current-api-document.use-case';
 
 /**
  * Builds a response/example editor read model from the active OpenAPI document. This keeps examples

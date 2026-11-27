@@ -1,24 +1,26 @@
 import { Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { isOpenApiMethod } from '@/modules/openapi-core/domain/types/openapi-method.type';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ApiOperationCallbackState } from './types/api-operation-callback-state.interface';
 import type { ApiOperationCallbackWriteInput } from './types/api-operation-callback-write.input';
 import type { ApiOperationMethod } from './types/api-operation-method.type';
 import type { ApiOperationSecurityRequirementState } from './types/api-operation-security-requirement-state.interface';
-import type { ApiOperationServerState } from './types/api-operation-server-state.interface';
 import type { ApiOperationSecurityRequirementWriteInput } from './types/api-operation-security-requirement-write.input';
+import type { ApiOperationServerState } from './types/api-operation-server-state.interface';
 import type { ApiOperationServerWriteInput } from './types/api-operation-server-write.input';
-import type { OperationDuplicateOverrides } from './types/operation-duplicate-overrides.interface';
+import type { ApiOperationState } from './types/api-operation-state.interface';
 import type {
 	ApiOperationPatchInput,
 	ApiOperationWriteInput,
 } from './types/api-operation-write.input';
-import type { ApiOperationState } from './types/api-operation-state.interface';
-import { isOpenApiMethod } from '@/modules/openapi-core/domain/types/openapi-method.type';
+import type { OperationDuplicateOverrides } from './types/operation-duplicate-overrides.interface';
 
 type MutableOpenApiJsonObject = { [key: string]: OpenApiJsonValue };
 

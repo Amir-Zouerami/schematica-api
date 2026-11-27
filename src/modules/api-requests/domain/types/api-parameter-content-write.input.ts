@@ -2,6 +2,7 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { ApiParameterLocation } from './api-parameter-location.type';
 
 /** Write input for one OpenAPI Media Type Object below an operation parameter. */

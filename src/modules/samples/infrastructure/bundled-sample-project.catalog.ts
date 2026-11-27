@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { SampleProjectCatalog } from '@/modules/samples/application/types/sample-project-catalog.interface';
 import type { SampleProject } from '@/modules/samples/domain/sample-project.interface';
+
 import scalarGalaxy from './assets/scalar-galaxy.openapi.json';
 import swaggerPetstore from './assets/swagger-petstore.openapi.json';
 

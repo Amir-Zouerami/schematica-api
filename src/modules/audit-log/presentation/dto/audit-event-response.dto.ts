@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { auditActions } from '@/modules/audit-log/domain/types/audit-action.type';
+
 import { AuditActorDto } from './audit-actor.dto';
 import { AuditSubjectDto } from './audit-subject.dto';
 

@@ -1,11 +1,13 @@
 import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
+import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
-import { countOpenApiOperations, operationSelectionKey } from './openapi-operation-reader';
+
 import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+
+import { countOpenApiOperations, operationSelectionKey } from './openapi-operation-reader';
 
 const httpMethods = new Set<string>(openApiMethods);
 const pathItemSharedFieldNames = new Set(['summary', 'description', 'servers', 'parameters']);

@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { CollaborationActorState } from './types/collaboration-actor-state.interface';
 import type { CollaborationLockState } from './types/collaboration-lock-state.interface';
 import type { CollaborationResourceState } from './types/collaboration-resource-state.interface';

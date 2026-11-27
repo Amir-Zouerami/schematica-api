@@ -1,9 +1,11 @@
-import { DomainError } from '@/shared/domain/domain-error';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import {
 	openApiLintPolicies,
 	type OpenApiLintPolicy,
 } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
+import { DomainError } from '@/shared/domain/domain-error';
+
 import type { ProjectState } from './types/project-state.interface';
 import type { ProjectUpdateInput } from './types/project-update.input';
 import type { ProjectValidationSettings } from './types/project-validation-settings.interface';

@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { SqlProjectMembershipRepository } from '@/modules/access-control/infrastructure/repositories/sql-project-membership.repository';
-import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
-import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import { Project } from '@/modules/projects/domain/project.entity';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
+import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { SqlProjectMembershipRepository } from '@/modules/access-control/infrastructure/repositories/sql-project-membership.repository';
+import { Project } from '@/modules/projects/domain/project.entity';
+import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
 import { createEntityId } from '@/shared/domain/entity-id';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 
 function project(createdAt: string, overrides: { readonly name?: string } = {}): Project {

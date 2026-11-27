@@ -1,6 +1,5 @@
-import { createHash, randomBytes } from 'node:crypto';
-
 import { Injectable } from '@nestjs/common';
+import { createHash, randomBytes } from 'node:crypto';
 
 export interface IssuedSessionToken {
 	readonly token: string;

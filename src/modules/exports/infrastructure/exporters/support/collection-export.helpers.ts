@@ -2,8 +2,10 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { OpenApiOperationEntry } from '../types/openapi-operation-entry.interface';
 import type { OperationResponseExample } from '../types/operation-response-example.interface';
+
 import { readArray, readObject, readString, stableStringify } from './openapi-operation-reader';
 
 export type CollectionParameterLocation = 'path' | 'query' | 'header' | 'cookie';

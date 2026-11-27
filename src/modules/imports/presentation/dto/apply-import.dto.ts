@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsOptional, ValidateNested } from 'class-validator';
 
 import type { ImportApplyMode } from '@/modules/imports/domain/types/import-apply-mode.type';
+
 import { ImportApplySelectionDto } from './import-apply-selection.dto';
 
 const importApplyModes = ['replace', 'merge'] as const;

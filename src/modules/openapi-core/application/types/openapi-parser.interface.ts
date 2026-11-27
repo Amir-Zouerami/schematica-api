@@ -1,5 +1,6 @@
-import type { Result } from '@/shared/domain/result';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+import type { Result } from '@/shared/domain/result';
+
 import type { OpenApiParseFailure } from './openapi-parse-failure.interface';
 
 /**

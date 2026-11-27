@@ -1,12 +1,12 @@
-import { MiddlewareConsumer, Module, RequestMethod, type NestModule } from '@nestjs/common';
+import { MiddlewareConsumer, Module, type NestModule, RequestMethod } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 
 import { PlatformAuthModule } from '../auth/platform-auth.module';
 import { EnvModule } from '../config/env.module';
 import { LoggerModule } from '../logger/logger.module';
 import { AllExceptionsFilter } from './all-exceptions.filter';
-import { AuthenticationGuard } from './authentication.guard';
 import { ApiContractHeadersMiddleware } from './api-contract-headers.middleware';
+import { AuthenticationGuard } from './authentication.guard';
 import { RequestContextMiddleware } from './request-context.middleware';
 import { RequestContextService } from './request-context.service';
 

@@ -3,6 +3,7 @@ import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestj
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { AcquireCollaborationLockUseCase } from '../application/use-cases/acquire-collaboration-lock.use-case';
 import { GetCollaborationStateUseCase } from '../application/use-cases/get-collaboration-state.use-case';
 import { HeartbeatPresenceUseCase } from '../application/use-cases/heartbeat-presence.use-case';

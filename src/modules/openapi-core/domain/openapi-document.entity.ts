@@ -1,5 +1,6 @@
-import { InvalidOpenApiDocumentError } from './errors/openapi-document.errors';
 import type { OpenApiDocumentState } from './types/openapi-document-state.interface';
+
+import { InvalidOpenApiDocumentError } from './errors/openapi-document.errors';
 
 /**
  * Domain representation of an OpenAPI document after parsing and normalization. It intentionally

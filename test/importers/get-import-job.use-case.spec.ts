@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import type { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import type { ImportJobRepository } from '@/modules/imports/application/types/import-job-repository.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { GetImportJobUseCase } from '@/modules/imports/application/use-cases/get-import-job.use-case';
 import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import { createEntityId } from '@/shared/domain/entity-id';
+
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 
 /** Import detail reads the exact staged normalized snapshot that users reviewed before applying. */

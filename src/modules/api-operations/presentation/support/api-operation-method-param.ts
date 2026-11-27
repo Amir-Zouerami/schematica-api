@@ -1,8 +1,8 @@
-import { ApplicationError } from '@/shared/application/application-error';
 import {
-	parseApiOperationMethod,
 	type ApiOperationMethod,
+	parseApiOperationMethod,
 } from '@/modules/api-operations/domain/types/api-operation-method.type';
+import { ApplicationError } from '@/shared/application/application-error';
 
 /**
  * Converts an HTTP method route parameter into an OpenAPI operation key. It throws an application

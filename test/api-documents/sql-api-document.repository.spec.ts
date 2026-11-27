@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { SqlApiDocumentRepository } from '@/modules/api-documents/infrastructure/repositories/sql-api-document.repository';
 import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
-import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import { Project } from '@/modules/projects/domain/project.entity';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
+import { SqlApiDocumentRepository } from '@/modules/api-documents/infrastructure/repositories/sql-api-document.repository';
+import { Project } from '@/modules/projects/domain/project.entity';
+import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
 import { createEntityId } from '@/shared/domain/entity-id';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 

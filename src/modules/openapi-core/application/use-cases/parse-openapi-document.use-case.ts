@@ -1,16 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { OpenApiDocument } from '@/modules/openapi-core/domain/openapi-document.entity';
-import {
-	OPENAPI_JSON_PARSER,
-	OPENAPI_YAML_PARSER,
-	OPENAPI_LINTER,
-	OPENAPI_LINT_POLICY_EVALUATOR,
-	OPENAPI_NORMALIZER,
-	OPENAPI_STRUCTURAL_VALIDATOR,
-} from '../tokens/openapi-core.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { OpenApiLintPolicyEvaluator } from '../types/openapi-lint-policy-evaluator.interface';
 import type { OpenApiLinter } from '../types/openapi-linter.interface';
 import type { OpenApiNormalizer } from '../types/openapi-normalizer.interface';
@@ -18,6 +12,15 @@ import type { OpenApiParser } from '../types/openapi-parser.interface';
 import type { OpenApiStructuralValidator } from '../types/openapi-structural-validator.interface';
 import type { ParseOpenApiDocumentCommand } from '../types/parse-openapi-document.command';
 import type { ParseOpenApiDocumentResult } from '../types/parse-openapi-document.result';
+
+import {
+	OPENAPI_JSON_PARSER,
+	OPENAPI_LINT_POLICY_EVALUATOR,
+	OPENAPI_LINTER,
+	OPENAPI_NORMALIZER,
+	OPENAPI_STRUCTURAL_VALIDATOR,
+	OPENAPI_YAML_PARSER,
+} from '../tokens/openapi-core.tokens';
 import { buildOpenApiDocumentState } from './support/build-openapi-document-state';
 
 /**

@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
-import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
-import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
 import type { AuditEventRepository } from '@/modules/audit-log/application/types/audit-event-repository.interface';
-import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
-import { ListProjectActivityUseCase } from '@/modules/activity/application/use-cases/list-project-activity.use-case';
-import { Project } from '@/modules/projects/domain/project.entity';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
-import { createEntityId } from '@/shared/domain/entity-id';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { ListProjectActivityUseCase } from '@/modules/activity/application/use-cases/list-project-activity.use-case';
+import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
+import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
+import { Project } from '@/modules/projects/domain/project.entity';
+import { createEntityId } from '@/shared/domain/entity-id';
 
 const projectId = createEntityId();
 const actorUserId = createEntityId();

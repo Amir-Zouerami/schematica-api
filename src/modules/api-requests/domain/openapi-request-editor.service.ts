@@ -1,16 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import type { ApiParameterLocation } from './types/api-parameter-location.type';
+
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ApiParameterContentState } from './types/api-parameter-content-state.interface';
 import type { ApiParameterContentWriteInput } from './types/api-parameter-content-write.input';
 import type { ApiParameterExampleState } from './types/api-parameter-example-state.interface';
 import type { ApiParameterExampleWriteInput } from './types/api-parameter-example-write.input';
+import type { ApiParameterLocation } from './types/api-parameter-location.type';
 import type { ApiParameterState } from './types/api-parameter-state.interface';
 import type { ApiParameterWriteInput } from './types/api-parameter-write.input';
 import type { ApiRequestBodyState } from './types/api-request-body-state.interface';

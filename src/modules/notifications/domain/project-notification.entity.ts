@@ -1,7 +1,9 @@
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { CommentResource } from '@/modules/comments/domain/comment-resource';
 import { ApplicationError } from '@/shared/application/application-error';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import { CommentResource } from '@/modules/comments/domain/comment-resource';
+
 import type { NotificationActorState } from './types/notification-actor-state.interface';
 import type { ProjectNotificationCreateInput } from './types/project-notification-create.input';
 import type { ProjectNotificationState } from './types/project-notification-state.interface';

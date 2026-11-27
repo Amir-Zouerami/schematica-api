@@ -1,20 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
-import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
 import type { CommentAuthorState } from '@/modules/comments/domain/types/comment-author-state.interface';
+import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { SqlValue } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
 import {
 	readOptionalRow,
 	readRows,
 	toIsoText,
 	toNullableIsoText,
 } from '@/platform/database/sql/row-reader';
-import type { RowReader } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
-import type { SqlValue } from '@/platform/database/sql/sql-database.port';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { toResourceColumns, toResourceState } from './comment-resource.columns';
 
 @Injectable()

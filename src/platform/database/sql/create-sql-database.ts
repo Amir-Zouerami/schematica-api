@@ -2,9 +2,11 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { DatabaseProvider, DatabaseSslMode } from '@/platform/config/env.schema';
+
+import type { SqlDatabase } from './sql-database.port';
+
 import { redactDatabaseUrl } from '../database-url-redactor';
 import { PostgresDatabase } from './postgres-database';
-import type { SqlDatabase } from './sql-database.port';
 import { SqliteDatabase } from './sqlite-database';
 
 export interface SqlDatabaseOptions {

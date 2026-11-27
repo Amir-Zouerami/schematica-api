@@ -1,10 +1,11 @@
-import { mkdirSync } from 'node:fs';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-import { AsyncMutex } from './async-mutex';
 import type { SqlDatabase, SqlExecutor, SqlRow, SqlValue } from './sql-database.port';
+
+import { AsyncMutex } from './async-mutex';
 
 /**
  * SQLite through the runtime's built-in driver, so no native addon has to match the Node or Bun ABI.

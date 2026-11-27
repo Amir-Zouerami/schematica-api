@@ -1,16 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { openApiLintPolicies } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
-import { Project } from '@/modules/projects/domain/project.entity';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import { queryPage, placeholders } from '@/platform/database/sql/pagination';
-import { readOptionalRow, readRows } from '@/platform/database/sql/row-reader';
 import type { RowReader } from '@/platform/database/sql/row-reader';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
-import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
-import { upsertRow } from '@/platform/database/sql/upsert';
 import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { openApiLintPolicies } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
+import { Project } from '@/modules/projects/domain/project.entity';
+import { placeholders, queryPage } from '@/platform/database/sql/pagination';
+import { readOptionalRow, readRows } from '@/platform/database/sql/row-reader';
+import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
+import { upsertRow } from '@/platform/database/sql/upsert';
 
 const newestFirst = 'created_at DESC, id';
 

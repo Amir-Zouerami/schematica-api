@@ -1,8 +1,8 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { ImportWarning } from '@/modules/imports/domain/types/import-warning.interface';
-import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
+import type { ImportWarning } from '@/modules/imports/domain/types/import-warning.interface';
 import type { OpenApiImportDiffState } from '@/modules/imports/domain/types/openapi-import-diff-state.interface';
+import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Preview result returned to the UI before the user applies the import. The document is normalized,

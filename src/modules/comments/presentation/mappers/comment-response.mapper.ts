@@ -1,17 +1,19 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ListCommentThreadsQuery } from '@/modules/comments/application/types/list-comment-threads.query';
-import type { CommentThreadWriteInput } from '@/modules/comments/domain/types/comment-thread-write.input';
-import { parseEntityId } from '@/shared/domain/entity-id';
 import type { CommentAuthorState } from '@/modules/comments/domain/types/comment-author-state.interface';
 import type { CommentResourceState } from '@/modules/comments/domain/types/comment-resource-state.interface';
 import type { CommentThreadState } from '@/modules/comments/domain/types/comment-thread-state.interface';
-import type { CreateCommentThreadDto } from '../dto/create-comment-thread.dto';
-import type { ListCommentThreadsQueryDto } from '../dto/list-comment-threads-query.dto';
+import type { CommentThreadWriteInput } from '@/modules/comments/domain/types/comment-thread-write.input';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { parseEntityId } from '@/shared/domain/entity-id';
+
 import type { CommentAuthorResponseDto } from '../dto/comment-author-response.dto';
 import type { CommentResourceResponseDto } from '../dto/comment-resource-response.dto';
 import type { CommentThreadListResponseDto } from '../dto/comment-thread-list-response.dto';
 import type { CommentThreadResponseDto } from '../dto/comment-thread-response.dto';
+import type { CreateCommentThreadDto } from '../dto/create-comment-thread.dto';
 import type { DeleteCommentThreadResponseDto } from '../dto/delete-comment-thread-response.dto';
+import type { ListCommentThreadsQueryDto } from '../dto/list-comment-threads-query.dto';
 
 export function toCommentThreadResponseDto(state: CommentThreadState): CommentThreadResponseDto {
 	return {

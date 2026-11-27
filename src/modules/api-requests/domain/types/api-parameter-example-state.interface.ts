@@ -3,6 +3,7 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { ApiParameterLocation } from './api-parameter-location.type';
 
 /** Named OpenAPI Example Object nested below one operation parameter. */

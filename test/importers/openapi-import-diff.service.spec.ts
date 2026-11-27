@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
 
 /** Import diff tests protect the preview contract from hiding non-schema OpenAPI changes. */
 describe('OpenApiImportDiffService', () => {

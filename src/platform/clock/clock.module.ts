@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { CLOCK } from '@/shared/application/tokens/clock.token';
+
 import { SystemClockService } from './system-clock.service';
 
 /**

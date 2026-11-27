@@ -1,24 +1,27 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { CreateProjectNotificationsUseCase } from '@/modules/notifications/application/use-cases/create-project-notifications.use-case';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
+import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
+import type { CommentThreadResult } from '../types/comment-thread.result';
+import type { ResolveCommentThreadCommand } from '../types/resolve-comment-thread.command';
+
 import { toAuditActor } from '../support/audit-actor.mapper';
+import { toCommentAuthor } from '../support/comment-author.mapper';
 import {
 	buildCommentResolutionNotification,
 	toCommentThreadNotificationSubject,
 } from '../support/comment-notification.mapper';
-import { toCommentAuthor } from '../support/comment-author.mapper';
 import { COMMENT_THREAD_REPOSITORY } from '../tokens/comments.tokens';
-import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
-import type { CommentThreadResult } from '../types/comment-thread.result';
-import type { ResolveCommentThreadCommand } from '../types/resolve-comment-thread.command';
 
 /** Toggles thread resolution without deleting the discussion history. */
 @Injectable()

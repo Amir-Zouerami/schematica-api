@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { OpenApiOperationEditor } from '@/modules/api-operations/domain/openapi-operation-editor.service';
 import { parseApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 
 const document: OpenApiJsonObject = {
 	openapi: '3.1.0',

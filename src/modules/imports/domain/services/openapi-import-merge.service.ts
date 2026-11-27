@@ -5,10 +5,12 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+
 import type { ImportApplyMode } from '../types/import-apply-mode.type';
 import type { ImportApplySelection } from '../types/import-apply-selection.interface';
 import type { ImportComponentSectionName } from '../types/import-component-section-name.type';
-import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 interface MergeInput {
 	readonly current: OpenApiDocumentState | null;

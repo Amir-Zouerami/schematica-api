@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
-import { CreateProjectNotificationsUseCase } from '@/modules/notifications/application/use-cases/create-project-notifications.use-case';
 import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
 import type { ProjectNotification } from '@/modules/notifications/domain/project-notification.entity';
-import type { PaginatedResult } from '@/shared/application/types/pagination.type';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { PaginatedResult } from '@/shared/application/types/pagination.type';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { CreateProjectNotificationsUseCase } from '@/modules/notifications/application/use-cases/create-project-notifications.use-case';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 const projectId = createEntityId();

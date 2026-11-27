@@ -1,11 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
+import type { ApiParameterLocation } from '@/modules/api-requests/domain/types/api-parameter-location.type';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import type { ApiParameterLocation } from '@/modules/api-requests/domain/types/api-parameter-location.type';
+
 import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 /** Response DTO for one parameter content Media Type Object. */

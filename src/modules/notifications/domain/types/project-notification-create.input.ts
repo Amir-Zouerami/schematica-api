@@ -1,6 +1,7 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { ProjectNotificationKind } from './notification-kind.type';
+
 import type { NotificationActorState } from './notification-actor-state.interface';
+import type { ProjectNotificationKind } from './notification-kind.type';
 import type { NotificationSubjectState } from './notification-subject-state.interface';
 
 export interface ProjectNotificationCreateInput {

@@ -1,5 +1,5 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { AuditActorState } from '@/modules/audit-log/domain/types/audit-actor-state.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 
 /** Converts the current actor into the denormalized audit snapshot used by metadata mutations. */
 export function toAuditActor(actor: AuthenticatedActor): AuditActorState {

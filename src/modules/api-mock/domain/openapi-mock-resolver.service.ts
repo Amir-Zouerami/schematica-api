@@ -5,10 +5,12 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+
 import type { MockOperationMethod } from './types/mock-operation-method.type';
 import type { MockResponseState } from './types/mock-response-state.interface';
 import type { MockRouteSummaryState } from './types/mock-route-summary-state.interface';
-import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 const supportedMethods = new Set<string>(openApiMethods);
 const nonOperationPathFields = new Set<string>([

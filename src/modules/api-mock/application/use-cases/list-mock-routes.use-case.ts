@@ -1,14 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import type { MockRouteSummaryState } from '@/modules/api-mock/domain/types/mock-route-summary-state.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
-import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
-import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import { OpenApiMockResolver } from '@/modules/api-mock/domain/openapi-mock-resolver.service';
-import type { MockRouteSummaryState } from '@/modules/api-mock/domain/types/mock-route-summary-state.interface';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ListMockRoutesQuery } from '../types/list-mock-routes.query';
 
 /** Lists every operation that can be served by the local mock responder. */

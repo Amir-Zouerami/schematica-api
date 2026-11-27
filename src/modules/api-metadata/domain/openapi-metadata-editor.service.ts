@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type {
 	ApiInfoMetadataState,
 	ApiMetadataState,
@@ -12,7 +15,6 @@ import type {
 	ApiServerState,
 	ApiTagState,
 } from './types/api-metadata-state.interface';
-import type { ApiSecurityRequirementState } from './types/api-security-requirement-state.interface';
 import type {
 	ApiInfoWriteInput,
 	ApiSecurityRequirementWriteInput,
@@ -20,7 +22,7 @@ import type {
 	ApiServerWriteInput,
 	ApiTagWriteInput,
 } from './types/api-metadata-write-input.interface';
-import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+import type { ApiSecurityRequirementState } from './types/api-security-requirement-state.interface';
 
 const securitySchemeNamePattern = /^[a-zA-Z0-9._-]+$/u;
 const pathItemReservedFields = new Set(['$ref', 'summary', 'description', 'servers', 'parameters']);

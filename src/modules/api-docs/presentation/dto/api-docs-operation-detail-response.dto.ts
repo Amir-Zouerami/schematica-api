@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { ApiDocsOperationSummaryResponseDto } from './api-docs-operation-summary-response.dto';
 
 /** Parameter item displayed inside operation detail. */

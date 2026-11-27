@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
+
 import { GetDashboardSummaryUseCase } from '../application/use-cases/get-dashboard-summary.use-case';
 import { DashboardSummaryResponseDto } from './dto/dashboard-summary-response.dto';
 import { toDashboardSummaryResponseDto } from './mappers/dashboard-response.mapper';

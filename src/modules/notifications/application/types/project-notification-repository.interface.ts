@@ -1,6 +1,6 @@
+import type { ProjectNotification } from '@/modules/notifications/domain/project-notification.entity';
 import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { ProjectNotification } from '@/modules/notifications/domain/project-notification.entity';
 
 export interface ListProjectNotificationsInput extends PaginationInput {
 	readonly projectId: EntityId;

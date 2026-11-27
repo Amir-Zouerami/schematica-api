@@ -1,7 +1,6 @@
+import { Injectable } from '@nestjs/common';
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-
-import { Injectable } from '@nestjs/common';
 
 const scrypt = promisify(scryptCallback);
 const keyLength = 64;

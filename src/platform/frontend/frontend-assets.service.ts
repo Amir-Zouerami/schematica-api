@@ -1,11 +1,10 @@
+import { Injectable } from '@nestjs/common';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { Injectable } from '@nestjs/common';
+import type { FrontendAssetsDiagnostics } from './types/frontend-assets-diagnostics.interface';
 
 import { EnvService } from '../config/env.service';
-
-import type { FrontendAssetsDiagnostics } from './types/frontend-assets-diagnostics.interface';
 
 /**
  * Resolves production frontend asset locations without coupling the API runtime to the frontend

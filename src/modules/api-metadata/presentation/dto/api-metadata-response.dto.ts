@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { ApiInfoMetadataDto } from './api-info-metadata.dto';
 import { ApiSecurityRequirementResponseDto } from './api-security-requirement-response.dto';
 import { ApiSecuritySchemeMetadataDto } from './api-security-scheme-metadata.dto';

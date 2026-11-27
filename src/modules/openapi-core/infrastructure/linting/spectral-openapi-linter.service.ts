@@ -1,11 +1,13 @@
+import type { ISpectralDiagnostic, RulesetDefinition } from '@stoplight/spectral-core';
+
 import { Injectable } from '@nestjs/common';
 import { Spectral } from '@stoplight/spectral-core';
-import type { ISpectralDiagnostic, RulesetDefinition } from '@stoplight/spectral-core';
 import { oas } from '@stoplight/spectral-rulesets';
 
 import type { OpenApiLinter } from '@/modules/openapi-core/application/types/openapi-linter.interface';
 import type { OpenApiValidationIssue } from '@/modules/openapi-core/application/types/openapi-validation-report.interface';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { createLocalOnlyReferenceResolver } from './local-only-reference-resolver';
 import { categorizeRule, severityForRule } from './spectral-rule-categories';
 

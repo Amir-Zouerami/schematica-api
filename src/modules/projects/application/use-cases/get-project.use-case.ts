@@ -1,13 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { toProjectReadModel } from '../project.mapper';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { GetProjectQuery } from '../types/get-project.query';
 import type { ProjectReadModel } from '../types/project-read-model.interface';
-import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 import type { ProjectRepository } from '../types/project-repository.interface';
+
+import { toProjectReadModel } from '../project.mapper';
+import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 
 /**
  * Reads project metadata after confirming the caller is a project member. Authorization happens in

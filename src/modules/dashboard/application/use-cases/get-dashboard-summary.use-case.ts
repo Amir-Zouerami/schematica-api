@@ -1,24 +1,26 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
+import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
+import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
-import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
-import { collectOpenApiDocumentMetrics } from '@/modules/openapi-core/domain/openapi-document-metrics';
+
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
-import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { PROJECT_NOTIFICATION_REPOSITORY } from '@/modules/notifications/application/tokens/notifications.tokens';
-import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
+import { collectOpenApiDocumentMetrics } from '@/modules/openapi-core/domain/openapi-document-metrics';
 import { PROJECT_INVITATION_REPOSITORY } from '@/modules/project-invitations/application/tokens/project-invitations.tokens';
-import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import type { GetDashboardSummaryQuery } from '../types/get-dashboard-summary.query';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+
 import type {
 	DashboardProjectReadModel,
 	DashboardSummaryReadModel,
 } from '../types/dashboard-summary-read-model.interface';
+import type { GetDashboardSummaryQuery } from '../types/get-dashboard-summary.query';
 
 const recentProjectLimit = 8;
 

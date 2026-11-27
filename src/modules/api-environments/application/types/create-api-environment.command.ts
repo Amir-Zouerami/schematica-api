@@ -1,6 +1,6 @@
+import type { ApiEnvironmentWriteInput } from '@/modules/api-environments/domain/types/api-environment-write.input';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { ApiEnvironmentWriteInput } from '@/modules/api-environments/domain/types/api-environment-write.input';
 
 export interface CreateApiEnvironmentCommand extends ApiEnvironmentWriteInput {
 	readonly actor: AuthenticatedActor;

@@ -1,6 +1,6 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { SupportedOpenApiVersion } from '@/modules/openapi-core/domain/types/openapi-version.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Immutable snapshot of an active API document revision. Revisions are append-only editor history;

@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import type { EnvService } from '@/platform/config/env.service';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { RestoreApiDocumentRevisionUseCase } from '@/modules/api-documents/application/use-cases/restore-api-document-revision.use-case';
 import { UpdateCurrentApiDocumentUseCase } from '@/modules/api-documents/application/use-cases/update-current-api-document.use-case';
 import { SqlApiDocumentRepository } from '@/modules/api-documents/infrastructure/repositories/sql-api-document.repository';
@@ -20,11 +25,8 @@ import { YamlOpenApiParserService } from '@/modules/openapi-core/infrastructure/
 import { BasicOpenApiStructuralValidatorService } from '@/modules/openapi-core/infrastructure/validation/basic-openapi-structural-validator.service';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import type { EnvService } from '@/platform/config/env.service';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { FixedClock } from '../fixtures/fixed-clock';
 import { createOpenApiDocumentFixture } from '../fixtures/openapi-document.fixture';

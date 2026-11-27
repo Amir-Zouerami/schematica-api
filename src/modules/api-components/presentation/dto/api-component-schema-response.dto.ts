@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { ApiComponentSchemaPropertyResponseDto } from './api-component-schema-property-response.dto';
 
 /** Component schema DTO returned by schema editor endpoints. */

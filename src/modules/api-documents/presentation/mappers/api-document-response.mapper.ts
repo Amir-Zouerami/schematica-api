@@ -1,10 +1,12 @@
-import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
-import type { ApiOperationResponseGroupState } from '@/modules/api-documents/domain/types/api-operation-response-group-state.interface';
 import type { GetApiDocumentValidationResult } from '@/modules/api-documents/application/types/get-api-document-validation.result';
+import type { ApiOperationResponseGroupState } from '@/modules/api-documents/domain/types/api-operation-response-group-state.interface';
+import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiDocumentSummaryResponseDto } from '../dto/api-document-summary-response.dto';
 import type { ApiDocumentValidationResponseDto } from '../dto/api-document-validation-response.dto';
 import type { ApiOperationResponsesResponseDto } from '../dto/api-operation-responses-response.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 
 /**
  * Maps application read models to transport DTOs without leaking DTO classes into use-cases.

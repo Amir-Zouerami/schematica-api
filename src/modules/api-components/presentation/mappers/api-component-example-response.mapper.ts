@@ -1,14 +1,16 @@
+import type { DeleteApiComponentExampleResult } from '@/modules/api-components/application/types/delete-api-component-example.result';
 import type { GetApiComponentExampleResult } from '@/modules/api-components/application/types/get-api-component-example.result';
 import type { ListApiComponentExamplesResult } from '@/modules/api-components/application/types/list-api-component-examples.result';
 import type { UpsertApiComponentExampleResult } from '@/modules/api-components/application/types/upsert-api-component-example.result';
-import type { DeleteApiComponentExampleResult } from '@/modules/api-components/application/types/delete-api-component-example.result';
 import type { ApiComponentExampleState } from '@/modules/api-components/domain/types/api-component-example-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiComponentExampleListResponseDto } from '../dto/api-component-example-list-response.dto';
 import type { ApiComponentExampleReadResponseDto } from '../dto/api-component-example-read-response.dto';
 import type { ApiComponentExampleResponseDto } from '../dto/api-component-example-response.dto';
 import type { ApiComponentExampleWriteResponseDto } from '../dto/api-component-example-write-response.dto';
 import type { DeleteApiComponentExampleResponseDto } from '../dto/delete-api-component-example-response.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 
 /** Maps reusable component examples to HTTP DTOs. */
 export function toApiComponentExampleResponseDto(

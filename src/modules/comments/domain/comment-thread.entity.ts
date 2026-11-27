@@ -1,10 +1,13 @@
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { ApplicationError } from '@/shared/application/application-error';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import { CommentResource } from './comment-resource';
+
 import type { CommentAuthorState } from './types/comment-author-state.interface';
 import type { CommentThreadState } from './types/comment-thread-state.interface';
 import type { CommentThreadWriteInput } from './types/comment-thread-write.input';
+
+import { CommentResource } from './comment-resource';
 
 const maxBodyLength = 5000;
 

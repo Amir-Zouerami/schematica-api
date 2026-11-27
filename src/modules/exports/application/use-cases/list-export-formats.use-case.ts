@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { EXPORTER_REGISTRY } from '../tokens/exports.tokens';
+
 import type { ExporterRegistry } from '../types/exporter-registry.interface';
 import type { ListExportFormatsQuery } from '../types/list-export-formats.query';
 import type { ListExportFormatsResult } from '../types/list-export-formats.result';
+
+import { EXPORTER_REGISTRY } from '../tokens/exports.tokens';
 
 /**
  * Exposes registered export plugins through an authorized use-case so frontend dialogs follow backend

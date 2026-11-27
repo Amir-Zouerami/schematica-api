@@ -1,7 +1,7 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { SystemRole } from '@/shared/application/types/system-role.type';
 import type { ProjectRole } from '@/modules/access-control/domain/types/project-role.type';
 import type { SupportedOpenApiVersion } from '@/modules/openapi-core/domain/types/openapi-version.type';
+import type { SystemRole } from '@/shared/application/types/system-role.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface DashboardUserReadModel {
 	readonly id: EntityId;

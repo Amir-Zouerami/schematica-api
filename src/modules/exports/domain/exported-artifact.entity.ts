@@ -1,4 +1,5 @@
 import { DomainError } from '@/shared/domain/domain-error';
+
 import type { ExportedArtifactState } from './types/exported-artifact-state.interface';
 
 /**

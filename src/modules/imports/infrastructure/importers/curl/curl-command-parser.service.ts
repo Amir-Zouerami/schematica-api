@@ -1,4 +1,5 @@
 import { ApplicationError } from '@/shared/application/application-error';
+
 import type {
 	CurlBasicAuthState,
 	CurlBodyPartState,

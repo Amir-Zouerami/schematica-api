@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { ProjectMembershipState } from './types/project-membership-state.interface';
 import type { ProjectRole } from './types/project-role.type';
 

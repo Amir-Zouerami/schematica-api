@@ -1,6 +1,7 @@
 import type { SqlDatabase } from '../sql/sql-database.port';
-import { RowReader } from '../sql/row-reader';
 import type { Migration } from './migration';
+
+import { RowReader } from '../sql/row-reader';
 
 export interface MigrationResult {
 	readonly currentVersion: number;

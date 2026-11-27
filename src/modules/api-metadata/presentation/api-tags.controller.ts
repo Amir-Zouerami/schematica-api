@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import {
 	Body,
 	Controller,
@@ -11,16 +13,17 @@ import {
 	Res,
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
-import { parseEntityId } from '@/shared/domain/entity-id';
 import {
-	parseApiDocumentIfMatchHeader,
 	formatApiDocumentEtag,
+	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
+import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { ApplicationError } from '@/shared/application/application-error';
+import { parseEntityId } from '@/shared/domain/entity-id';
+
 import type { ApiTagState } from '../domain/types/api-metadata-state.interface';
+
 import { ReadApiMetadataUseCase } from '../application/use-cases/read-api-metadata.use-case';
 import { UpdateApiMetadataUseCase } from '../application/use-cases/update-api-metadata.use-case';
 import { ApiTagListResponseDto } from './dto/api-tag-list-response.dto';

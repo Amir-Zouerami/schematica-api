@@ -1,5 +1,6 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectRole } from '@/modules/access-control/domain/types/project-role.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { ProjectInvitationInviterState } from './project-invitation-inviter-state.interface';
 import type { ProjectInvitationStatus } from './project-invitation-status.type';
 

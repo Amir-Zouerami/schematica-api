@@ -1,14 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ApiEnvironmentRepository } from '@/modules/api-environments/application/types/api-environment-repository.interface';
-import { ApiEnvironment } from '@/modules/api-environments/domain/api-environment.entity';
 import type { ApiEnvironmentState } from '@/modules/api-environments/domain/types/api-environment-state.interface';
 import type { ApiEnvironmentVariableState } from '@/modules/api-environments/domain/types/api-environment-variable-state.interface';
-import { RowReader, readRows, toIsoText } from '@/platform/database/sql/row-reader';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { ApiEnvironment } from '@/modules/api-environments/domain/api-environment.entity';
+import { readRows, RowReader, toIsoText } from '@/platform/database/sql/row-reader';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Environments are stored as a row plus ordered variable rows, so the variable order the user chose

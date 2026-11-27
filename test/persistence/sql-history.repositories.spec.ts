@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
 import { SqlAuditEventRepository } from '@/modules/audit-log/infrastructure/repositories/sql-audit-event.repository';
 import { ExportJob } from '@/modules/exports/domain/export-job.entity';
@@ -8,9 +11,8 @@ import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { SqlImportJobRepository } from '@/modules/imports/infrastructure/repositories/sql-import-job.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { createOpenApiDocumentFixture } from '../fixtures/openapi-document.fixture';
 

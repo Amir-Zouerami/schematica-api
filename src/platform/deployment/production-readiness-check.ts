@@ -1,9 +1,9 @@
 import { URL } from 'node:url';
 
-import { redactDatabaseUrl } from '@/platform/database/database-url-redactor';
-
 import type { EnvService } from '@/platform/config/env.service';
 import type { ReleaseInfoService } from '@/platform/release/release-info.service';
+
+import { redactDatabaseUrl } from '@/platform/database/database-url-redactor';
 
 import type {
 	ProductionReadinessCheck,

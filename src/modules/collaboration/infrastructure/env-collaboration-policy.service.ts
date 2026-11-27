@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '@/platform/config/env.service';
+
 import type { CollaborationPolicy } from '../application/types/collaboration-policy.interface';
 
 /** Adapts typed environment configuration to the application collaboration policy port. */

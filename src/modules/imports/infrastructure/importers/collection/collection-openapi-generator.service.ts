@@ -2,6 +2,7 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type {
 	ImportedParameter,
 	ImportedResponseExample,

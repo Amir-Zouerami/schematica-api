@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { OpenApiOperationEditor } from '@/modules/api-operations/domain/openapi-operation-editor.service';
 import { ApplicationError } from '@/shared/application/application-error';
+
 import {
 	createOpenApiDocumentFixture,
 	readFixtureObject,

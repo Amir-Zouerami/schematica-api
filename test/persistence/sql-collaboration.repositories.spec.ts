@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import type { CommentResourceState } from '@/modules/comments/domain/types/comment-resource-state.interface';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { ApiEnvironment } from '@/modules/api-environments/domain/api-environment.entity';
 import { SqlApiEnvironmentRepository } from '@/modules/api-environments/infrastructure/repositories/sql-api-environment.repository';
 import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
-import type { CommentResourceState } from '@/modules/comments/domain/types/comment-resource-state.interface';
 import { SqlCommentThreadRepository } from '@/modules/comments/infrastructure/repositories/sql-comment-thread.repository';
 import { ProjectNotification } from '@/modules/notifications/domain/project-notification.entity';
 import { SqlProjectNotificationRepository } from '@/modules/notifications/infrastructure/repositories/sql-project-notification.repository';
@@ -11,9 +14,8 @@ import { ProjectInvitation } from '@/modules/project-invitations/domain/project-
 import { SqlProjectInvitationRepository } from '@/modules/project-invitations/infrastructure/repositories/sql-project-invitation.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 
 const person = (name = 'Amir') => ({

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
 import { AuditLogModule } from '../audit-log/audit-log.module';
@@ -11,9 +12,9 @@ import { GetImportDiffUseCase } from './application/use-cases/get-import-diff.us
 import { GetImportJobUseCase } from './application/use-cases/get-import-job.use-case';
 import { ListImportFormatsUseCase } from './application/use-cases/list-import-formats.use-case';
 import { ListImportsUseCase } from './application/use-cases/list-imports.use-case';
-import { ImportsController } from './presentation/imports.controller';
 import { ImportsApplicationModule } from './imports-application.module';
 import { ImportsPersistenceModule } from './imports-persistence.module';
+import { ImportsController } from './presentation/imports.controller';
 
 /**
  * Import module composition root. It wires plugin adapters and temporary repositories while keeping

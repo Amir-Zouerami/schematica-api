@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
 import { AuditLogModule } from '../audit-log/audit-log.module';
@@ -20,12 +21,12 @@ import { ApplyImportUseCase } from './application/use-cases/apply-import.use-cas
 import { PreviewImportUseCase } from './application/use-cases/preview-import.use-case';
 import { OpenApiImportDiffService } from './domain/services/openapi-import-diff.service';
 import { OpenApiImportMergeService } from './domain/services/openapi-import-merge.service';
+import { ImportsPersistenceModule } from './imports-persistence.module';
 import { CurlImporter } from './infrastructure/importers/curl.importer';
 import { InsomniaCollectionImporter } from './infrastructure/importers/insomnia-collection.importer';
 import { OpenApiJsonImporter } from './infrastructure/importers/openapi-json.importer';
 import { OpenApiYamlImporter } from './infrastructure/importers/openapi-yaml.importer';
 import { PostmanCollectionImporter } from './infrastructure/importers/postman-collection.importer';
-import { ImportsPersistenceModule } from './imports-persistence.module';
 
 /** The preview and apply pipeline with its importers, usable without the import routes. */
 @Module({

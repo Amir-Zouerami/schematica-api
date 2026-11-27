@@ -2,11 +2,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
 import type { ImportJobRepository } from '@/modules/imports/application/types/import-job-repository.interface';
+import type { ImportWarning } from '@/modules/imports/domain/types/import-warning.interface';
+import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
+import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { importJobStatuses } from '@/modules/imports/domain/types/import-job-status.type';
 import { importSourceFormats } from '@/modules/imports/domain/types/import-source-format.type';
-import type { ImportWarning } from '@/modules/imports/domain/types/import-warning.interface';
-import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import { supportedOpenApiVersions } from '@/modules/openapi-core/domain/types/openapi-version.type';
 import {
 	readOptionalRow,
@@ -15,11 +19,8 @@ import {
 	toJsonText,
 	toNullableIsoText,
 } from '@/platform/database/sql/row-reader';
-import type { RowReader } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 const warningsSchema: z.ZodType<readonly ImportWarning[]> = z.array(
 	z.object({

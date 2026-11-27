@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { AuditAction } from './audit-action.type';
 import type { AuditActorState } from './audit-actor-state.interface';
 import type { AuditSubjectState } from './audit-subject-state.interface';

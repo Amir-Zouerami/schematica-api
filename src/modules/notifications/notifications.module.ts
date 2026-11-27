@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { CreateProjectNotificationsUseCase } from './application/use-cases/create-project-notifications.use-case';
 import { ListProjectNotificationsUseCase } from './application/use-cases/list-project-notifications.use-case';

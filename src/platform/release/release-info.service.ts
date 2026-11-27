@@ -1,14 +1,12 @@
+import { Injectable } from '@nestjs/common';
 import { join, resolve } from 'node:path';
 
-import { Injectable } from '@nestjs/common';
+import type { ReleaseDiagnostics } from './types/release-diagnostics.interface';
+import type { ReleaseManifestReadResult } from './types/release-manifest-read-result.interface';
+import type { ReleaseManifest } from './types/release-manifest.interface';
 
 import { EnvService } from '../config/env.service';
-
 import { readReleaseManifest } from './support/release-manifest-reader';
-
-import type { ReleaseDiagnostics } from './types/release-diagnostics.interface';
-import type { ReleaseManifest } from './types/release-manifest.interface';
-import type { ReleaseManifestReadResult } from './types/release-manifest-read-result.interface';
 
 const releaseManifestFileName = 'release-manifest.json';
 

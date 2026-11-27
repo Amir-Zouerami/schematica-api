@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { GetApiDocsComponentUseCase } from '../application/use-cases/get-api-docs-component.use-case';
 import { GetApiDocsNavigationUseCase } from '../application/use-cases/get-api-docs-navigation.use-case';
 import { GetApiDocsOperationUseCase } from '../application/use-cases/get-api-docs-operation.use-case';
@@ -22,8 +23,8 @@ import {
 	ApiDocsComponentIndexResponseDto,
 } from './dto/api-docs-component-response.dto';
 import { ApiDocsNavigationResponseDto } from './dto/api-docs-navigation-response.dto';
-import { parseApiDocsMethod } from './dto/api-docs-operation-method-param';
 import { ApiDocsOperationDetailResponseDto } from './dto/api-docs-operation-detail-response.dto';
+import { parseApiDocsMethod } from './dto/api-docs-operation-method-param';
 import { ApiDocsOperationPathQueryDto } from './dto/api-docs-operation-path-query.dto';
 import { ApiDocsOverviewResponseDto } from './dto/api-docs-overview-response.dto';
 import { ApiDocsSchemaNameQueryDto } from './dto/api-docs-schema-name-query.dto';

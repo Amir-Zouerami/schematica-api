@@ -1,19 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { ApiEnvironment } from '@/modules/api-environments/domain/api-environment.entity';
-import { toAuditActor } from '../support/audit-actor.mapper';
-import { API_ENVIRONMENT_REPOSITORY } from '../tokens/api-environments.tokens';
+import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { ApiEnvironmentRepository } from '../types/api-environment-repository.interface';
 import type { ApiEnvironmentResult } from '../types/api-environment.result';
 import type { CreateApiEnvironmentCommand } from '../types/create-api-environment.command';
+
+import { toAuditActor } from '../support/audit-actor.mapper';
+import { API_ENVIRONMENT_REPOSITORY } from '../tokens/api-environments.tokens';
 
 /** Creates a named project environment and records an audit event for future collaboration history. */
 @Injectable()

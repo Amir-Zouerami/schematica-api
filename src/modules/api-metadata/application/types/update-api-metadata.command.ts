@@ -1,6 +1,3 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type {
 	ApiInfoWriteInput,
 	ApiSecurityRequirementWriteInput,
@@ -8,6 +5,9 @@ import type {
 	ApiServerWriteInput,
 	ApiTagWriteInput,
 } from '@/modules/api-metadata/domain/types/api-metadata-write-input.interface';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** Metadata mutation supported by the document metadata editor. */
 export type ApiMetadataMutation =

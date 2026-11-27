@@ -1,8 +1,9 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { ImportApplyMode } from '@/modules/imports/domain/types/import-apply-mode.type';
-import type { ImportApplySelectionSummary } from './import-apply-selection-summary.interface';
 import type { OpenApiImportDiffState } from '@/modules/imports/domain/types/openapi-import-diff-state.interface';
+import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import type { ImportApplySelectionSummary } from './import-apply-selection-summary.interface';
 
 /** Apply result for the imported document now considered active for a project. */
 export interface ApplyImportResult {

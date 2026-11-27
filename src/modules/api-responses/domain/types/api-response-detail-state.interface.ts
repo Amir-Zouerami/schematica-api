@@ -1,5 +1,6 @@
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { ApiResponseContentState } from './api-response-content-state.interface';
 
 /**

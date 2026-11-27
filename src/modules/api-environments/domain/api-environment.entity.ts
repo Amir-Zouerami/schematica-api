@@ -1,6 +1,8 @@
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { ApplicationError } from '@/shared/application/application-error';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { ApiEnvironmentState } from './types/api-environment-state.interface';
 import type { ApiEnvironmentVariableState } from './types/api-environment-variable-state.interface';
 import type { ApiEnvironmentWriteInput } from './types/api-environment-write.input';

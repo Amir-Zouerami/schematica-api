@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { toExportJobSummary } from '@/modules/exports/application/support/export-job-summary.mapper';
 import type { ExportProjectApiDocumentResult } from '@/modules/exports/application/types/export-project-api-document.result';
+
+import { toExportJobSummary } from '@/modules/exports/application/support/export-job-summary.mapper';
 import { ExportJob } from '@/modules/exports/domain/export-job.entity';
 import { toExportArtifactResponseDto } from '@/modules/exports/presentation/mappers/export-job-response.mapper';
 import { toExportApiDocumentResponseDto } from '@/modules/exports/presentation/mappers/export-response.mapper';

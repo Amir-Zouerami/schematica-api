@@ -14,7 +14,6 @@ import type {
 	GetApiParameterExampleResult,
 	ListApiParameterExamplesResult,
 } from '@/modules/api-requests/application/types/api-parameter-example-query.types';
-import type { ApiRequestExampleWriteResult } from '@/modules/api-requests/application/types/api-request-example-write.result';
 import type {
 	DeleteApiRequestEncodingResult,
 	UpsertApiRequestEncodingResult,
@@ -23,8 +22,9 @@ import type {
 	GetApiRequestEncodingResult,
 	ListApiRequestEncodingsResult,
 } from '@/modules/api-requests/application/types/api-request-encoding-query.types';
-import type { ApiRequestResult } from '@/modules/api-requests/application/types/api-request.result';
+import type { ApiRequestExampleWriteResult } from '@/modules/api-requests/application/types/api-request-example-write.result';
 import type { ApiRequestWriteResult } from '@/modules/api-requests/application/types/api-request-write.result';
+import type { ApiRequestResult } from '@/modules/api-requests/application/types/api-request.result';
 import type { DeleteApiRequestBodyExampleResult } from '@/modules/api-requests/application/types/delete-api-request-body-example.result';
 import type { DeleteApiRequestPartResult } from '@/modules/api-requests/application/types/delete-api-request-part.result';
 import type { ApiParameterContentState } from '@/modules/api-requests/domain/types/api-parameter-content-state.interface';
@@ -35,6 +35,9 @@ import type { ApiRequestContentState } from '@/modules/api-requests/domain/types
 import type { ApiRequestEncodingState } from '@/modules/api-requests/domain/types/api-request-encoding-state.interface';
 import type { ApiRequestExampleState } from '@/modules/api-requests/domain/types/api-request-example-state.interface';
 import type { ApiRequestState } from '@/modules/api-requests/domain/types/api-request-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiParameterContentListResponseDto } from '../dto/api-parameter-content-list-response.dto';
 import type { ApiParameterContentReadResponseDto } from '../dto/api-parameter-content-read-response.dto';
 import type { ApiParameterContentResponseDto } from '../dto/api-parameter-content-response.dto';
@@ -60,7 +63,6 @@ import type { DeleteApiParameterExampleResponseDto } from '../dto/delete-api-par
 import type { DeleteApiRequestBodyExampleResponseDto } from '../dto/delete-api-request-body-example-response.dto';
 import type { DeleteApiRequestEncodingResponseDto } from '../dto/delete-api-request-encoding-response.dto';
 import type { DeleteApiRequestPartResponseDto } from '../dto/delete-api-request-part-response.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 
 export function toApiRequestReadResponseDto(result: ApiRequestResult): ApiRequestReadResponseDto {
 	return {

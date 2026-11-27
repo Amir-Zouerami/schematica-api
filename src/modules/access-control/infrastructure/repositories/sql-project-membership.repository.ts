@@ -1,14 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
+import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
 import { projectRoles } from '@/modules/access-control/domain/types/project-role.type';
 import { readOptionalRow, readRows } from '@/platform/database/sql/row-reader';
-import type { RowReader } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** Authorization checks sit on common request paths, so every lookup is index-backed. */
 @Injectable()

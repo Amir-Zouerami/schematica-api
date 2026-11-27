@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
 import { AuditLogModule } from '../audit-log/audit-log.module';
@@ -11,9 +12,9 @@ import { DeleteApiParameterContentUseCase } from './application/use-cases/delete
 import { DeleteApiParameterExampleUseCase } from './application/use-cases/delete-api-parameter-example.use-case';
 import { DeleteApiParameterUseCase } from './application/use-cases/delete-api-parameter.use-case';
 import { DeleteApiRequestBodyContentUseCase } from './application/use-cases/delete-api-request-body-content.use-case';
-import { DeleteApiRequestEncodingUseCase } from './application/use-cases/delete-api-request-encoding.use-case';
 import { DeleteApiRequestBodyExampleUseCase } from './application/use-cases/delete-api-request-body-example.use-case';
 import { DeleteApiRequestBodyUseCase } from './application/use-cases/delete-api-request-body.use-case';
+import { DeleteApiRequestEncodingUseCase } from './application/use-cases/delete-api-request-encoding.use-case';
 import { GetApiParameterContentUseCase } from './application/use-cases/get-api-parameter-content.use-case';
 import { GetApiParameterExampleUseCase } from './application/use-cases/get-api-parameter-example.use-case';
 import { GetApiRequestEncodingUseCase } from './application/use-cases/get-api-request-encoding.use-case';
@@ -25,9 +26,9 @@ import { UpsertApiParameterContentUseCase } from './application/use-cases/upsert
 import { UpsertApiParameterExampleUseCase } from './application/use-cases/upsert-api-parameter-example.use-case';
 import { UpsertApiParameterUseCase } from './application/use-cases/upsert-api-parameter.use-case';
 import { UpsertApiRequestBodyContentUseCase } from './application/use-cases/upsert-api-request-body-content.use-case';
-import { UpsertApiRequestEncodingUseCase } from './application/use-cases/upsert-api-request-encoding.use-case';
 import { UpsertApiRequestBodyExampleUseCase } from './application/use-cases/upsert-api-request-body-example.use-case';
 import { UpsertApiRequestBodyUseCase } from './application/use-cases/upsert-api-request-body.use-case';
+import { UpsertApiRequestEncodingUseCase } from './application/use-cases/upsert-api-request-encoding.use-case';
 import { OpenApiRequestEditor } from './domain/openapi-request-editor.service';
 import { ApiRequestsController } from './presentation/api-requests.controller';
 

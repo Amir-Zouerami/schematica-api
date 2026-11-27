@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { AdminStateSnapshotService } from '@/modules/admin/application/admin-state-snapshot.service';
-import type {
-	LocalStateRestoreCommand,
-	LocalStateRestoreResult,
-	LocalStateSnapshotValidationResult,
-} from '@/modules/admin/application/types/local-state-restore.interface';
 import type {
 	LocalStateBackupDetail,
 	LocalStateBackupRepository,
@@ -17,8 +11,15 @@ import type {
 	LocalStateIntegrityReport,
 	LocalStateMaintenanceRepository,
 } from '@/modules/admin/application/types/local-state-maintenance.interface';
+import type {
+	LocalStateRestoreCommand,
+	LocalStateRestoreResult,
+	LocalStateSnapshotValidationResult,
+} from '@/modules/admin/application/types/local-state-restore.interface';
 import type { LocalStateSnapshotRepository } from '@/modules/admin/application/types/local-state-snapshot-repository.interface';
 import type { LocalStateSnapshot } from '@/modules/admin/application/types/local-state-snapshot.interface';
+
+import { AdminStateSnapshotService } from '@/modules/admin/application/admin-state-snapshot.service';
 
 /** Admin restore confirmation is tested at the application boundary, not in the JSON adapter. */
 describe('AdminStateSnapshotService', () => {

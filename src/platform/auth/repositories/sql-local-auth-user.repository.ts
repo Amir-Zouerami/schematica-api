@@ -1,12 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
-import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
-import { readOptionalRow, readRows } from '@/platform/database/sql/row-reader';
 import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { readOptionalRow, readRows } from '@/platform/database/sql/row-reader';
+import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
 import { systemRoles } from '@/shared/application/types/system-role.type';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { LocalAuthUserRepository } from '../types/local-auth-repository.interface';
 import type { LocalAuthUserState } from '../types/local-auth-user-state.interface';
 

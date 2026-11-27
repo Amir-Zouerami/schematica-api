@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto';
-
 import { Client } from 'pg';
+
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 
 import { schemaMigrations } from '@/platform/database/migrations';
 import { migrateDatabase } from '@/platform/database/migrations/migrate';
 import { PostgresDatabase } from '@/platform/database/sql/postgres-database';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SqliteDatabase } from '@/platform/database/sql/sqlite-database';
 
 export interface DatabaseEngine {

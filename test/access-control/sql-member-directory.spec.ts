@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
 import { SqlMemberDirectory } from '@/modules/access-control/infrastructure/repositories/sql-member-directory.repository';
 import { SqlLocalAuthUserRepository } from '@/platform/auth/repositories/sql-local-auth-user.repository';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { createEntityId } from '@/shared/domain/entity-id';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 
 describe.each(databaseEngines)('member directory on $name', (engine) => {

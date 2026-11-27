@@ -12,11 +12,13 @@ import {
 	ValidateNested,
 } from 'class-validator';
 
-import {
-	exportFormats,
-	type ExportFormat,
-} from '@/modules/exports/domain/types/export-format.type';
 import type { ExportGrouping } from '@/modules/exports/domain/types/export-grouping.type';
+
+import {
+	type ExportFormat,
+	exportFormats,
+} from '@/modules/exports/domain/types/export-format.type';
+
 import { ExportSelectedOperationDto } from './export-selected-operation.dto';
 
 const supportedGroupings = ['none', 'tag'] as const;

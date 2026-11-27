@@ -1,4 +1,5 @@
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
+
 import type { OpenApiValidationIssue } from './openapi-validation-report.interface';
 
 /**

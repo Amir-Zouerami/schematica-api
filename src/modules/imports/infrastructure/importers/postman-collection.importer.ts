@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
+import type { ImporterPreviewInput } from '@/modules/imports/application/types/importer-preview.input';
+import type { Importer } from '@/modules/imports/application/types/importer.interface';
 import type { OpenApiValidationIssue } from '@/modules/openapi-core/application/types/openapi-validation-report.interface';
 import type { ParseOpenApiDocumentResult } from '@/modules/openapi-core/application/types/parse-openapi-document.result';
+
 import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
-import type { Importer } from '@/modules/imports/application/types/importer.interface';
-import type { ImporterPreviewInput } from '@/modules/imports/application/types/importer-preview.input';
+
 import { CollectionOpenApiGeneratorService } from './collection/collection-openapi-generator.service';
 import { PostmanCollectionParserService } from './postman/postman-collection-parser.service';
 

@@ -4,11 +4,12 @@ import type {
 	MemberDirectory,
 	MemberProfile,
 } from '@/modules/access-control/application/types/member-directory.interface';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { placeholders } from '@/platform/database/sql/pagination';
 import { readRows } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** Reads member profiles from the local account table without loading credential columns. */
 @Injectable()

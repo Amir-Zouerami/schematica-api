@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import {
 	Body,
 	Controller,
@@ -12,15 +14,15 @@ import {
 	Res,
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
-import { parseEntityId } from '@/shared/domain/entity-id';
-import { parseApiOperationMethodParam } from '@/modules/api-operations/presentation/support/api-operation-method-param';
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
+import { parseApiOperationMethodParam } from '@/modules/api-operations/presentation/support/api-operation-method-param';
+import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { CreateApiResponseUseCase } from '../application/use-cases/create-api-response.use-case';
 import { DeleteApiResponseContentUseCase } from '../application/use-cases/delete-api-response-content.use-case';
 import { DeleteApiResponseExampleUseCase } from '../application/use-cases/delete-api-response-example.use-case';

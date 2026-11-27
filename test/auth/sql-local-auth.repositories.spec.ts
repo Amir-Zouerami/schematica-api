@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { SqlLocalAuthApiTokenRepository } from '@/platform/auth/repositories/sql-local-auth-api-token.repository';
-import { SqlLocalAuthSessionRepository } from '@/platform/auth/repositories/sql-local-auth-session.repository';
-import { SqlLocalAuthUserRepository } from '@/platform/auth/repositories/sql-local-auth-user.repository';
 import type { LocalAuthApiTokenState } from '@/platform/auth/types/local-auth-api-token-state.interface';
 import type { LocalAuthSessionState } from '@/platform/auth/types/local-auth-session-state.interface';
 import type { LocalAuthUserState } from '@/platform/auth/types/local-auth-user-state.interface';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
+import { SqlLocalAuthApiTokenRepository } from '@/platform/auth/repositories/sql-local-auth-api-token.repository';
+import { SqlLocalAuthSessionRepository } from '@/platform/auth/repositories/sql-local-auth-session.repository';
+import { SqlLocalAuthUserRepository } from '@/platform/auth/repositories/sql-local-auth-user.repository';
 import { createEntityId } from '@/shared/domain/entity-id';
+
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 
 const now = '2026-06-26T12:00:00.000Z';

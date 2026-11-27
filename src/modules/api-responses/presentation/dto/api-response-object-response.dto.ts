@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { ApiResponseObjectKind } from '@/modules/api-responses/domain/types/api-response-object-kind.type';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 
 /** Response header or link object read model. */
 export class ApiResponseObjectResponseDto {

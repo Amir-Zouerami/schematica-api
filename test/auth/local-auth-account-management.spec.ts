@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-	PasswordHasherService,
-	type PasswordHashResult,
-} from '@/platform/auth/crypto/password-hasher.service';
-import { SessionTokenService } from '@/platform/auth/crypto/session-token.service';
-import { LocalAuthService } from '@/platform/auth/local-auth.service';
 import type { LocalAuthApiTokenState } from '@/platform/auth/types/local-auth-api-token-state.interface';
 import type {
 	LocalAuthApiTokenRepository,
@@ -15,10 +9,18 @@ import type {
 import type { LocalAuthSessionState } from '@/platform/auth/types/local-auth-session-state.interface';
 import type { LocalAuthUserState } from '@/platform/auth/types/local-auth-user-state.interface';
 import type { EnvService } from '@/platform/config/env.service';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import {
+	PasswordHasherService,
+	type PasswordHashResult,
+} from '@/platform/auth/crypto/password-hasher.service';
+import { SessionTokenService } from '@/platform/auth/crypto/session-token.service';
+import { LocalAuthService } from '@/platform/auth/local-auth.service';
+import { createEntityId } from '@/shared/domain/entity-id';
+
 import { FixedClock } from '../fixtures/fixed-clock';
 import { passthroughTransactions } from '../fixtures/passthrough-transaction-manager.fixture';
-import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 const userId = createEntityId();
 

@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { projectRoles } from '@/modules/access-control/domain/types/project-role.type';
+
 import { ProjectInvitationInviterDto } from './project-invitation-inviter.dto';
 
 const projectInvitationStatuses = ['pending', 'accepted', 'revoked', 'expired'] as const;

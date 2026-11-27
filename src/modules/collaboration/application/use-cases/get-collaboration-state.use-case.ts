@@ -1,13 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import { COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
-import type { CollaborationRepository } from '../types/collaboration-repository.interface';
+
 import type { GetCollaborationStateQuery } from '../types/collaboration-commands';
+import type { CollaborationRepository } from '../types/collaboration-repository.interface';
 import type { CollaborationStateResult } from '../types/collaboration-results';
+
+import { COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
 
 /** Reads live collaboration state after pruning stale presences and locks. */
 @Injectable()

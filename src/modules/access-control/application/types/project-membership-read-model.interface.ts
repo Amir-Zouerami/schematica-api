@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectRole } from '@/modules/access-control/domain/types/project-role.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Read model exposed to controllers. It deliberately does not expose invitation or billing metadata

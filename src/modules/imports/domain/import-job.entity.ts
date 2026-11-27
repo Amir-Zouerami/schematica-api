@@ -1,5 +1,7 @@
-import { createEntityId } from '@/shared/domain/entity-id';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { createEntityId } from '@/shared/domain/entity-id';
+
 import type { ImportJobState } from './types/import-job-state.interface';
 import type { ImportSourceFormat } from './types/import-source-format.type';
 

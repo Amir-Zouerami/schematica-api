@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { ExportedArtifactState } from './exported-artifact-state.interface';
 
 export const exportJobStatuses = ['completed'] as const;

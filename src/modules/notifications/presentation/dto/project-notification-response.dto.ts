@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { projectNotificationKinds } from '@/modules/notifications/domain/types/notification-kind.type';
+
 import { NotificationActorResponseDto } from './notification-actor-response.dto';
 import { NotificationSubjectResponseDto } from './notification-subject-response.dto';
 

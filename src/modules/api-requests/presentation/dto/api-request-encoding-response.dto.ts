@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 /** Response DTO for one OpenAPI Encoding Object under requestBody content. */

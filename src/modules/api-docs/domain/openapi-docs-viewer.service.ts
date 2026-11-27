@@ -1,12 +1,14 @@
-import { resolveComponentReference } from './openapi-component-reference';
 import { Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type {
 	ApiDocsComponentDetailState,
 	ApiDocsComponentGroupState,
@@ -43,7 +45,8 @@ import type {
 	ApiDocsWebhookOperationState,
 	ApiDocsWebhookSummaryState,
 } from './types/api-docs-webhook-state.interface';
-import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+
+import { resolveComponentReference } from './openapi-component-reference';
 
 const supportedMethods = new Set<string>(openApiMethods);
 const pathItemNonOperationFields = new Set<string>([

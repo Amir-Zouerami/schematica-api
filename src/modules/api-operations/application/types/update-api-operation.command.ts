@@ -1,7 +1,7 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { ApiOperationPatchInput } from '@/modules/api-operations/domain/types/api-operation-write.input';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Updates operation metadata or raw OpenAPI operation JSON. `path` and `method` identify the

@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import type {
-	OpenApiJsonObject,
-	OpenApiJsonValue,
-} from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { OpenApiStructuralValidator } from '@/modules/openapi-core/application/types/openapi-structural-validator.interface';
 import type {
 	OpenApiValidationIssue,
 	OpenApiValidationReport,
 } from '@/modules/openapi-core/application/types/openapi-validation-report.interface';
+import type {
+	OpenApiJsonObject,
+	OpenApiJsonValue,
+} from '@/modules/openapi-core/domain/types/openapi-json.type';
 
 /**
  * Structural validator for import previews. It checks only the minimum shape needed for Schematica to

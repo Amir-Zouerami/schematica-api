@@ -2,8 +2,8 @@ import { Body, Controller, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ParseOpenApiDocumentUseCase } from '../application/use-cases/parse-openapi-document.use-case';
-import { ParseOpenApiPreviewDto } from './dto/parse-openapi-preview.dto';
 import { OpenApiParsePreviewResponseDto } from './dto/openapi-parse-preview-response.dto';
+import { ParseOpenApiPreviewDto } from './dto/parse-openapi-preview.dto';
 import { toOpenApiParsePreviewResponse } from './mappers/openapi-preview-response.mapper';
 
 /**

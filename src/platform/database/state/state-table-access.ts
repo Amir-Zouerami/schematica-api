@@ -1,6 +1,7 @@
-import { readCount } from '../sql/row-reader';
 import type { SqlDatabase, SqlExecutor, SqlRow, SqlValue } from '../sql/sql-database.port';
 import type { StateColumn, StateTable } from './state-tables';
+
+import { readCount } from '../sql/row-reader';
 
 export type StateRecord = Readonly<Record<string, SqlValue>>;
 

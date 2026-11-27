@@ -1,13 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from './authorize-project-action.use-case';
-import { toProjectMembershipReadModel } from '../project-membership.mapper';
-import { MEMBER_DIRECTORY, PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+
 import type { ListProjectMembershipsQuery } from '../types/list-project-memberships.query';
 import type { MemberDirectory } from '../types/member-directory.interface';
 import type { ProjectMemberReadModel } from '../types/project-member-read-model.interface';
 import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
+
+import { toProjectMembershipReadModel } from '../project-membership.mapper';
+import { MEMBER_DIRECTORY, PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+import { AuthorizeProjectActionUseCase } from './authorize-project-action.use-case';
 
 /**
  * Lists project members after verifying the caller can inspect membership metadata. Member listing

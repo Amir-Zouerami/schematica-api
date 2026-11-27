@@ -1,21 +1,24 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
-import { IMPORTER_REGISTRY, IMPORT_JOB_REPOSITORY } from '../tokens/imports.tokens';
+import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+
 import type { ImportJobRepository } from '../types/import-job-repository.interface';
-import type { ImporterRegistry } from '../types/importer-registry.interface';
 import type { ImportPreviewCommand } from '../types/import-preview.command';
 import type { ImportPreviewResult } from '../types/import-preview.result';
+import type { ImporterRegistry } from '../types/importer-registry.interface';
+
+import { IMPORT_JOB_REPOSITORY, IMPORTER_REGISTRY } from '../tokens/imports.tokens';
 
 /**
  * Runs the first import pipeline stage. It checks project membership, delegates format-specific

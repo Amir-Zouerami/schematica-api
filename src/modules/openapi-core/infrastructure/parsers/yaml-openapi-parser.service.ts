@@ -7,7 +7,8 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import { failure, success, type Result } from '@/shared/domain/result';
+
+import { failure, type Result, success } from '@/shared/domain/result';
 
 /**
  * YAML parser for OpenAPI documents. It converts parsed YAML into the same JSON-compatible shape as

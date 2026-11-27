@@ -1,11 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import { apiComponentObjectKinds } from '@/modules/api-components/domain/types/api-component-object-kind.type';
 import type {
 	ApiComponentObjectKind,
 	ApiComponentObjectSectionKey,
 } from '@/modules/api-components/domain/types/api-component-object-kind.type';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { apiComponentObjectKinds } from '@/modules/api-components/domain/types/api-component-object-kind.type';
 
 /** Reusable non-schema component object returned to API editors. */
 export class ApiComponentObjectResponseDto {

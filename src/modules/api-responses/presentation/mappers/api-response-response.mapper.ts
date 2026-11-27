@@ -1,5 +1,4 @@
 import type { ApiResponseExampleWriteResult } from '@/modules/api-responses/application/types/api-response-example-write.result';
-import type { ApiResponseWriteResult } from '@/modules/api-responses/application/types/api-response-write.result';
 import type {
 	DeleteApiResponseObjectResult,
 	UpsertApiResponseObjectResult,
@@ -8,6 +7,7 @@ import type {
 	GetApiResponseObjectResult,
 	ListApiResponseObjectsResult,
 } from '@/modules/api-responses/application/types/api-response-object-query.types';
+import type { ApiResponseWriteResult } from '@/modules/api-responses/application/types/api-response-write.result';
 import type { DeleteApiResponseExampleResult } from '@/modules/api-responses/application/types/delete-api-response-example.result';
 import type { DeleteApiResponseResult } from '@/modules/api-responses/application/types/delete-api-response.result';
 import type { ListApiResponsesResult } from '@/modules/api-responses/application/types/list-api-responses.result';
@@ -15,6 +15,9 @@ import type { ApiResponseContentState } from '@/modules/api-responses/domain/typ
 import type { ApiResponseDetailState } from '@/modules/api-responses/domain/types/api-response-detail-state.interface';
 import type { ApiResponseExampleState } from '@/modules/api-responses/domain/types/api-response-example-state.interface';
 import type { ApiResponseObjectState } from '@/modules/api-responses/domain/types/api-response-object-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiResponseContentResponseDto } from '../dto/api-response-content-response.dto';
 import type { ApiResponseDetailResponseDto } from '../dto/api-response-detail-response.dto';
 import type { ApiResponseExampleResponseDto } from '../dto/api-response-example-response.dto';
@@ -26,9 +29,8 @@ import type { ApiResponseObjectResponseDto } from '../dto/api-response-object-re
 import type { ApiResponseObjectWriteResponseDto } from '../dto/api-response-object-write-response.dto';
 import type { ApiResponseWriteResponseDto } from '../dto/api-response-write-response.dto';
 import type { DeleteApiResponseExampleResponseDto } from '../dto/delete-api-response-example-response.dto';
-import type { DeleteApiResponseResponseDto } from '../dto/delete-api-response-response.dto';
 import type { DeleteApiResponseObjectResponseDto } from '../dto/delete-api-response-object-response.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+import type { DeleteApiResponseResponseDto } from '../dto/delete-api-response-response.dto';
 
 /** Maps response editor application models to HTTP DTOs. */
 export function toApiResponseDetailResponseDto(

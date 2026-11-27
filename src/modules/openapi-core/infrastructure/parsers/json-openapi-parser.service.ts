@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { failure, success, type Result } from '@/shared/domain/result';
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { OpenApiParseFailure } from '@/modules/openapi-core/application/types/openapi-parse-failure.interface';
 import type { OpenApiParser } from '@/modules/openapi-core/application/types/openapi-parser.interface';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { failure, type Result, success } from '@/shared/domain/result';
 
 /**
  * JSON parser for the first import path. YAML is intentionally not hidden here; it should be added as

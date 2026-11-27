@@ -1,17 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { ValidateOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/validate-openapi-document.use-case';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+
 import type { ApiDocumentRepository } from '../types/api-document-repository.interface';
 import type { GetApiDocumentValidationQuery } from '../types/get-api-document-validation.query';
 import type { GetApiDocumentValidationResult } from '../types/get-api-document-validation.result';
+
+import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
 
 /**
  * Revalidates the saved current document with the project's lint policy. This endpoint powers the

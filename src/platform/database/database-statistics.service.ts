@@ -1,11 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { RowReader } from './sql/row-reader';
 import type { SqlDatabase } from './sql/sql-database.port';
+import type { DatabaseStatistics } from './types/database-statistics.interface';
+
+import { RowReader } from './sql/row-reader';
 import { SQL_DATABASE } from './sql/sql-database.token';
 import { countStateRows, measureStateTableBytes } from './state/state-table-access';
 import { stateTables } from './state/state-tables';
-import type { DatabaseStatistics } from './types/database-statistics.interface';
 
 @Injectable()
 export class DatabaseStatisticsService {

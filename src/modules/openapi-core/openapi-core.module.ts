@@ -1,18 +1,19 @@
 import { Module } from '@nestjs/common';
 
 import { EnvModule } from '@/platform/config/env.module';
+
 import {
 	OPENAPI_JSON_PARSER,
-	OPENAPI_YAML_PARSER,
-	OPENAPI_LINTER,
 	OPENAPI_LINT_POLICY_EVALUATOR,
+	OPENAPI_LINTER,
 	OPENAPI_NORMALIZER,
 	OPENAPI_STRUCTURAL_VALIDATOR,
+	OPENAPI_YAML_PARSER,
 } from './application/tokens/openapi-core.tokens';
 import { ParseOpenApiDocumentUseCase } from './application/use-cases/parse-openapi-document.use-case';
 import { ValidateOpenApiDocumentUseCase } from './application/use-cases/validate-openapi-document.use-case';
-import { SpectralOpenApiLinterService } from './infrastructure/linting/spectral-openapi-linter.service';
 import { EnvOpenApiLintPolicyEvaluatorService } from './infrastructure/linting/env-openapi-lint-policy-evaluator.service';
+import { SpectralOpenApiLinterService } from './infrastructure/linting/spectral-openapi-linter.service';
 import { BasicOpenApiNormalizerService } from './infrastructure/normalization/basic-openapi-normalizer.service';
 import { JsonOpenApiParserService } from './infrastructure/parsers/json-openapi-parser.service';
 import { YamlOpenApiParserService } from './infrastructure/parsers/yaml-openapi-parser.service';

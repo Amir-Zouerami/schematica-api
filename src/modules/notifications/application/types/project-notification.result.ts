@@ -1,5 +1,5 @@
-import type { PaginationMeta } from '@/shared/application/types/pagination.type';
 import type { ProjectNotificationState } from '@/modules/notifications/domain/types/project-notification-state.interface';
+import type { PaginationMeta } from '@/shared/application/types/pagination.type';
 
 export interface ProjectNotificationResult {
 	readonly notification: ProjectNotificationState;

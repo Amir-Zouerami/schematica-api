@@ -1,4 +1,5 @@
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { ApiOperationMethod } from './api-operation-method.type';
 
 /** Named Callback Object attached directly to an OpenAPI operation. */

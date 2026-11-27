@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { LocalAuthApiTokenState } from './local-auth-api-token-state.interface';
 import type { LocalAuthSessionState } from './local-auth-session-state.interface';
 import type { LocalAuthUserState } from './local-auth-user-state.interface';

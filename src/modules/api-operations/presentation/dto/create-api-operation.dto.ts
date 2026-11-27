@@ -1,8 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsIn, IsObject, IsOptional, IsString, Matches } from 'class-validator';
 
-import { apiOperationMethods } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { apiOperationMethods } from '@/modules/api-operations/domain/types/api-operation-method.type';
 
 /**
  * Create-operation DTO. Simple fields are enough for common editor forms; rawOperation allows an

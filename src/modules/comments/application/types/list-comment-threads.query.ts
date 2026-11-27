@@ -1,6 +1,6 @@
+import type { CommentResourceKind } from '@/modules/comments/domain/types/comment-resource-kind.type';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { CommentResourceKind } from '@/modules/comments/domain/types/comment-resource-kind.type';
 
 export interface ListCommentThreadsQuery {
 	readonly actor: AuthenticatedActor;

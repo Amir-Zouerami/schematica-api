@@ -1,17 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { toProjectReadModel } from '../project.mapper';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { ProjectReadModel } from '../types/project-read-model.interface';
-import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 import type { ProjectRepository } from '../types/project-repository.interface';
 import type { UpdateProjectCommand } from '../types/update-project.command';
+
+import { toProjectReadModel } from '../project.mapper';
+import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 
 /**
  * Updates project metadata after a membership authorization check. Undefined fields stay unchanged;

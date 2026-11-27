@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { OpenApiDocsViewer } from '@/modules/api-docs/domain/openapi-docs-viewer.service';
 import type { ApiDocsOverviewState } from '@/modules/api-docs/domain/types/api-docs-overview-state.interface';
-import { ApiDocsDocumentLoader } from '../support/api-docs-document-loader';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { OpenApiDocsViewer } from '@/modules/api-docs/domain/openapi-docs-viewer.service';
+
 import type { ApiDocsProjectQuery } from '../types/api-docs-query.types';
+
+import { ApiDocsDocumentLoader } from '../support/api-docs-document-loader';
 
 /** Returns the complete docs viewer overview model for a project API document. */
 @Injectable()

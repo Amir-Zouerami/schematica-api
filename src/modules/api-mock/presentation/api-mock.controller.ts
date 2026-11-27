@@ -1,12 +1,15 @@
+import type { Request, Response } from 'express';
+
 import { All, Controller, Get, Param, ParseUUIDPipe, Req, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Request, Response } from 'express';
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
+import type { MockResponseState } from '../domain/types/mock-response-state.interface';
+
 import { ListMockRoutesUseCase } from '../application/use-cases/list-mock-routes.use-case';
 import { ResolveMockResponseUseCase } from '../application/use-cases/resolve-mock-response.use-case';
-import type { MockResponseState } from '../domain/types/mock-response-state.interface';
 import { MockRouteListResponseDto } from './dto/mock-route-summary.dto';
 import { toMockRouteListResponseDto } from './mappers/mock-route-response.mapper';
 import { readMockRequestPath } from './support/mock-request-path';

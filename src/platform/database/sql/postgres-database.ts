@@ -1,10 +1,11 @@
-import { AsyncLocalStorage } from 'node:async_hooks';
-
-import { Pool } from 'pg';
 import type { PoolClient, PoolConfig } from 'pg';
 
-import { toNumberedPlaceholders } from './postgres-placeholders';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { Pool } from 'pg';
+
 import type { SqlDatabase, SqlExecutor, SqlRow, SqlValue } from './sql-database.port';
+
+import { toNumberedPlaceholders } from './postgres-placeholders';
 
 export interface PostgresDatabaseOptions {
 	readonly connectionString: string;

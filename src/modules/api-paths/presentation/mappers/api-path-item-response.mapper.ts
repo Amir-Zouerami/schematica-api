@@ -3,12 +3,14 @@ import type { ApiPathItemListResult } from '@/modules/api-paths/application/type
 import type { ApiPathItemWriteResult } from '@/modules/api-paths/application/types/api-path-item-write.result';
 import type { DeleteApiPathItemResult } from '@/modules/api-paths/application/types/delete-api-path-item.result';
 import type { ApiPathItemState } from '@/modules/api-paths/domain/types/api-path-item-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiPathItemDetailResponseDto } from '../dto/api-path-item-detail-response.dto';
 import type { ApiPathItemListResponseDto } from '../dto/api-path-item-list-response.dto';
 import type { ApiPathItemResponseDto } from '../dto/api-path-item-response.dto';
 import type { ApiPathItemWriteResponseDto } from '../dto/api-path-item-write-response.dto';
 import type { DeleteApiPathItemResponseDto } from '../dto/delete-api-path-item-response.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 
 export function toApiPathItemResponseDto(pathItem: ApiPathItemState): ApiPathItemResponseDto {
 	return {

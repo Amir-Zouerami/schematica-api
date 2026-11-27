@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+
 import { LocalAuthService } from '@/platform/auth/local-auth.service';
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { ApplicationError } from '@/shared/application/application-error';
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 
 /**
  * Instance-wide admin guard for operational endpoints. Project access-control intentionally stays

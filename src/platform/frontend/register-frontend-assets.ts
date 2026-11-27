@@ -3,7 +3,6 @@ import type { NextFunction, Request, Response } from 'express';
 
 import type { EnvService } from '../config/env.service';
 import type { ApplicationLogger } from '../logger/types/application-logger.interface';
-
 import type { FrontendAssetsService } from './frontend-assets.service';
 
 const HTML_ACCEPT_HEADER_FRAGMENT = 'text/html';

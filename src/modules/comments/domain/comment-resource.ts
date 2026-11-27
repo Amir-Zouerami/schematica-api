@@ -1,7 +1,10 @@
-import { ApplicationError } from '@/shared/application/application-error';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import { commentResourceKinds, type CommentResourceKind } from './types/comment-resource-kind.type';
+
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { CommentResourceState } from './types/comment-resource-state.interface';
+
+import { type CommentResourceKind, commentResourceKinds } from './types/comment-resource-kind.type';
 
 /**
  * Builds a deterministic target key for comments. It mirrors collaboration-resource intent but keeps

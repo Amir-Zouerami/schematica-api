@@ -1,17 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
-import { toProjectMembershipReadModel } from '../project-membership.mapper';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { ProjectMembershipReadModel } from '../types/project-membership-read-model.interface';
 import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
 import type { UpsertProjectMembershipCommand } from '../types/upsert-project-membership.command';
+
+import { toProjectMembershipReadModel } from '../project-membership.mapper';
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
 import { AuthorizeProjectActionUseCase } from './authorize-project-action.use-case';
 
 /**

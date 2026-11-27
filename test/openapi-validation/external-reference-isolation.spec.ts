@@ -1,10 +1,11 @@
-import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 
+import { createServer } from 'node:http';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { SpectralOpenApiLinterService } from '@/modules/openapi-core/infrastructure/linting/spectral-openapi-linter.service';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { SpectralOpenApiLinterService } from '@/modules/openapi-core/infrastructure/linting/spectral-openapi-linter.service';
 
 let server: Server | undefined;
 

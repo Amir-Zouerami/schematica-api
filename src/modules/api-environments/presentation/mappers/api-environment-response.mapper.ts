@@ -1,9 +1,10 @@
-import type { ApiEnvironmentState } from '@/modules/api-environments/domain/types/api-environment-state.interface';
 import type {
 	ApiEnvironmentListResult,
 	ApiEnvironmentResult,
 	DeleteApiEnvironmentResult,
 } from '@/modules/api-environments/application/types/api-environment.result';
+import type { ApiEnvironmentState } from '@/modules/api-environments/domain/types/api-environment-state.interface';
+
 import type { ApiEnvironmentListResponseDto } from '../dto/api-environment-list-response.dto';
 import type { ApiEnvironmentResponseDto } from '../dto/api-environment-response.dto';
 import type { DeleteApiEnvironmentResponseDto } from '../dto/delete-api-environment-response.dto';

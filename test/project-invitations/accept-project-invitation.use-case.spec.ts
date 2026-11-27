@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
-import { AcceptProjectInvitationUseCase } from '@/modules/project-invitations/application/use-cases/accept-project-invitation.use-case';
-import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
-import { ProjectInvitation } from '@/modules/project-invitations/domain/project-invitation.entity';
 import type { ProjectRole } from '@/modules/access-control/domain/types/project-role.type';
 import type { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { TransactionContext } from '@/shared/application/types/transaction-context.interface';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { AcceptProjectInvitationUseCase } from '@/modules/project-invitations/application/use-cases/accept-project-invitation.use-case';
+import { ProjectInvitation } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 const projectId = createEntityId();

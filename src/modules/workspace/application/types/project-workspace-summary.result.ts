@@ -1,7 +1,7 @@
 import type { ProjectPermission } from '@/modules/access-control/domain/types/project-permission.type';
 import type { ProjectRole } from '@/modules/access-control/domain/types/project-role.type';
-import type { SupportedOpenApiVersion } from '@/modules/openapi-core/domain/types/openapi-version.type';
 import type { OpenApiComponentSectionMetric } from '@/modules/openapi-core/domain/types/openapi-document-metrics.interface';
+import type { SupportedOpenApiVersion } from '@/modules/openapi-core/domain/types/openapi-version.type';
 import type { ProjectReadModel } from '@/modules/projects/application/types/project-read-model.interface';
 
 export interface ProjectWorkspaceDocumentSummaryReadModel {

@@ -1,16 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
+import { ApplicationError } from '@/shared/application/application-error';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
+import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
+import type { DeleteCommentThreadResult } from '../types/comment-thread.result';
+import type { DeleteCommentThreadCommand } from '../types/delete-comment-thread.command';
+
 import { toAuditActor } from '../support/audit-actor.mapper';
 import { COMMENT_THREAD_REPOSITORY } from '../tokens/comments.tokens';
-import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
-import type { DeleteCommentThreadCommand } from '../types/delete-comment-thread.command';
-import type { DeleteCommentThreadResult } from '../types/comment-thread.result';
 
 /** Deletes a comment thread for moderation or cleanup while preserving an audit trail. */
 @Injectable()

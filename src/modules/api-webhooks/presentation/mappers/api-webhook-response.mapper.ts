@@ -3,12 +3,14 @@ import type { ApiWebhookListResult } from '@/modules/api-webhooks/application/ty
 import type { ApiWebhookWriteResult } from '@/modules/api-webhooks/application/types/api-webhook-write.result';
 import type { DeleteApiWebhookResult } from '@/modules/api-webhooks/application/types/delete-api-webhook.result';
 import type { ApiWebhookState } from '@/modules/api-webhooks/domain/types/api-webhook-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiWebhookDetailResponseDto } from '../dto/api-webhook-detail-response.dto';
 import type { ApiWebhookListResponseDto } from '../dto/api-webhook-list-response.dto';
 import type { ApiWebhookResponseDto } from '../dto/api-webhook-response.dto';
 import type { ApiWebhookWriteResponseDto } from '../dto/api-webhook-write-response.dto';
 import type { DeleteApiWebhookResponseDto } from '../dto/delete-api-webhook-response.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 
 export function toApiWebhookResponseDto(webhook: ApiWebhookState): ApiWebhookResponseDto {
 	return {

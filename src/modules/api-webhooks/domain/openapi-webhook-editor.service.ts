@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ApiWebhookState } from './types/api-webhook-state.interface';
 import type { ApiWebhookWriteInput } from './types/api-webhook-write.input';
-import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
 
 type MutableOpenApiJsonObject = { [key: string]: OpenApiJsonValue };
 

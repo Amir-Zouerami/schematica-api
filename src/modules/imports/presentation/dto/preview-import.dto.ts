@@ -2,8 +2,8 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsString, MinLength } from 'class-validator';
 
 import {
-	importSourceFormats,
 	type ImportSourceFormat,
+	importSourceFormats,
 } from '@/modules/imports/domain/types/import-source-format.type';
 
 /**

@@ -1,24 +1,25 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { AuditEventRepository } from '@/modules/audit-log/application/types/audit-event-repository.interface';
+import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
 import { auditActions } from '@/modules/audit-log/domain/types/audit-action.type';
 import {
-	auditActorTypes,
 	type AuditActorState,
+	auditActorTypes,
 } from '@/modules/audit-log/domain/types/audit-actor-state.interface';
 import {
-	auditSubjectTypes,
 	type AuditSubjectState,
+	auditSubjectTypes,
 } from '@/modules/audit-log/domain/types/audit-subject-state.interface';
 import { queryPage } from '@/platform/database/sql/pagination';
 import { readRows, toIsoText, toJsonText } from '@/platform/database/sql/row-reader';
-import type { RowReader } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { insertRowIfAbsent } from '@/platform/database/sql/upsert';
-import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Append-only audit log. Rows are never updated, and they deliberately outlive their project so a

@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import {
-	importSourceFormats,
 	type ImportSourceFormat,
+	importSourceFormats,
 } from '@/modules/imports/domain/types/import-source-format.type';
 
 export class ImportFormatListResponseDto {

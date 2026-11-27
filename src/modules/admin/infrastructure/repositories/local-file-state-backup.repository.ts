@@ -1,16 +1,16 @@
+import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import { Injectable } from '@nestjs/common';
-
-import { EnvService } from '@/platform/config/env.service';
 import type {
 	LocalStateBackupDetail,
 	LocalStateBackupRepository,
 	LocalStateBackupSummary,
 } from '@/modules/admin/application/types/local-state-backup.interface';
 import type { LocalStateSnapshot } from '@/modules/admin/application/types/local-state-snapshot.interface';
+
+import { EnvService } from '@/platform/config/env.service';
 
 type BackupRecord = Readonly<Record<string, unknown>>;
 

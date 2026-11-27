@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** Repository port for project discussion threads. */
 export interface CommentThreadRepository {

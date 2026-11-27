@@ -1,5 +1,5 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { CollaborationActorState } from '@/modules/collaboration/domain/types/collaboration-actor-state.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 
 /** Captures only stable, non-secret identity fields in live collaboration state. */
 export function toCollaborationActorState(actor: AuthenticatedActor): CollaborationActorState {

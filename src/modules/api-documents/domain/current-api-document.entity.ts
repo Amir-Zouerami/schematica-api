@@ -1,4 +1,5 @@
 import { DomainError } from '@/shared/domain/domain-error';
+
 import type { CurrentApiDocumentState } from './types/current-api-document-state.interface';
 
 /**

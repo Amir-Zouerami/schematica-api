@@ -1,33 +1,27 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
-import { createEntityId } from '@/shared/domain/entity-id';
+import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import { EnvService } from '../config/env.service';
-import { PasswordHasherService } from './crypto/password-hasher.service';
-import { SessionTokenService } from './crypto/session-token.service';
-import {
-	LOCAL_AUTH_API_TOKEN_REPOSITORY,
-	LOCAL_AUTH_SESSION_REPOSITORY,
-	LOCAL_AUTH_USER_REPOSITORY,
-} from './tokens';
-import type { AuthDiagnostics } from './types/auth-diagnostics.interface';
-import type { ChangeCurrentAuthPasswordInput } from './types/change-current-auth-password.input';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import { createEntityId } from '@/shared/domain/entity-id';
+
 import type { AuthCredentialMaintenanceResult } from './types/auth-credential-maintenance-result.interface';
+import type { AuthDiagnostics } from './types/auth-diagnostics.interface';
 import type { ChangeCurrentAuthPasswordResult } from './types/change-current-auth-password-result.interface';
+import type { ChangeCurrentAuthPasswordInput } from './types/change-current-auth-password.input';
 import type { LocalAuthApiTokenResult } from './types/local-auth-api-token-result.interface';
 import type { LocalAuthApiTokenState } from './types/local-auth-api-token-state.interface';
-import type { LocalAuthSessionResult } from './types/local-auth-session-result.interface';
 import type {
 	LocalAuthApiTokenRepository,
 	LocalAuthSessionRepository,
 	LocalAuthUserRepository,
 } from './types/local-auth-repository.interface';
+import type { LocalAuthSessionResult } from './types/local-auth-session-result.interface';
 import type { LocalAuthSessionState } from './types/local-auth-session-state.interface';
 import type { LocalAuthSystemRole } from './types/local-auth-system-role.type';
 import type {
@@ -38,6 +32,15 @@ import type { PublicAuthApiToken } from './types/public-auth-api-token.interface
 import type { PublicAuthSession } from './types/public-auth-session.interface';
 import type { PublicAuthUser } from './types/public-auth-user.interface';
 import type { UpdateCurrentAuthUserInput } from './types/update-current-auth-user.input';
+
+import { EnvService } from '../config/env.service';
+import { PasswordHasherService } from './crypto/password-hasher.service';
+import { SessionTokenService } from './crypto/session-token.service';
+import {
+	LOCAL_AUTH_API_TOKEN_REPOSITORY,
+	LOCAL_AUTH_SESSION_REPOSITORY,
+	LOCAL_AUTH_USER_REPOSITORY,
+} from './tokens';
 
 /**
  * Local username/password authentication service for self-hosted alpha deployments. It deliberately

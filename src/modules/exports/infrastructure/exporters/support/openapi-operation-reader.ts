@@ -3,8 +3,10 @@ import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
-import type { OpenApiOperationEntry } from '../types/openapi-operation-entry.interface';
+
 import { openApiMethods } from '@/modules/openapi-core/domain/types/openapi-method.type';
+
+import type { OpenApiOperationEntry } from '../types/openapi-operation-entry.interface';
 
 const httpMethods = new Set<string>(openApiMethods);
 

@@ -1,12 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
-import { ApplicationError } from '@/shared/application/application-error';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+
+import { ApplicationError } from '@/shared/application/application-error';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { DeleteProjectMembershipCommand } from '../types/delete-project-membership.command';
 import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
+
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
 import { AuthorizeProjectActionUseCase } from './authorize-project-action.use-case';
 
 /**

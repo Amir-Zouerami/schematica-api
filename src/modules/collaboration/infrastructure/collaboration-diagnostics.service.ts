@@ -1,14 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
+
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+
+import type { CollaborationPolicy } from '../application/types/collaboration-policy.interface';
+import type { CollaborationRepository } from '../application/types/collaboration-repository.interface';
+import type { CollaborationDiagnostics } from '../application/types/collaboration-results';
+
 import {
 	COLLABORATION_POLICY,
 	COLLABORATION_REPOSITORY,
 } from '../application/tokens/collaboration.tokens';
-import type { CollaborationPolicy } from '../application/types/collaboration-policy.interface';
-import type { CollaborationRepository } from '../application/types/collaboration-repository.interface';
-import type { CollaborationDiagnostics } from '../application/types/collaboration-results';
 
 /** Diagnostics adapter for live collaboration state. */
 @Injectable()

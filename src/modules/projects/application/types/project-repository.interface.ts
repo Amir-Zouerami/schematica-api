@@ -1,6 +1,6 @@
+import type { Project } from '@/modules/projects/domain/project.entity';
 import type { PaginatedResult, PaginationInput } from '@/shared/application/types/pagination.type';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { Project } from '@/modules/projects/domain/project.entity';
 
 /**
  * Persistence port for projects. Application use-cases depend on this interface only; database and

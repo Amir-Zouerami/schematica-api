@@ -1,6 +1,6 @@
 import {
-	openApiMethods,
 	type OpenApiMethod,
+	openApiMethods,
 } from '@/modules/openapi-core/domain/types/openapi-method.type';
 /**
  * HTTP methods that OpenAPI treats as operations under a path item. The values are lowercase because

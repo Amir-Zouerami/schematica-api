@@ -11,22 +11,24 @@ import {
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import type { PublicAuthUser } from '@/platform/auth/types/public-auth-user.interface';
+
+import { AddSampleProjectsUseCase } from '@/modules/samples/application/use-cases/add-sample-projects.use-case';
 import { LocalAuthService } from '@/platform/auth/local-auth.service';
 import { PublicRoute } from '@/platform/auth/public-route.decorator';
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { AppLoggerService } from '@/platform/logger/app-logger.service';
-import { AddSampleProjectsUseCase } from '@/modules/samples/application/use-cases/add-sample-projects.use-case';
-import type { PublicAuthUser } from '@/platform/auth/types/public-auth-user.interface';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { AuthApiTokenCreatedResponseDto } from './dto/auth-api-token-created-response.dto';
 import { AuthApiTokenListResponseDto } from './dto/auth-api-token-list-response.dto';
-import { ChangePasswordRequestDto } from './dto/change-password-request.dto';
-import { ChangePasswordResponseDto } from './dto/change-password-response.dto';
 import { AuthApiTokenResponseDto } from './dto/auth-api-token-response.dto';
 import { AuthSessionListResponseDto } from './dto/auth-session-list-response.dto';
 import { AuthSessionResponseDto } from './dto/auth-session-response.dto';
 import { AuthTokenResponseDto } from './dto/auth-token-response.dto';
 import { AuthUserResponseDto } from './dto/auth-user-response.dto';
+import { ChangePasswordRequestDto } from './dto/change-password-request.dto';
+import { ChangePasswordResponseDto } from './dto/change-password-response.dto';
 import { CreateApiTokenRequestDto } from './dto/create-api-token-request.dto';
 import { LoginRequestDto } from './dto/login-request.dto';
 import { LogoutResponseDto } from './dto/logout-response.dto';

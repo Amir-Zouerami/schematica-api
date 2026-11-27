@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { stateTables } from '@/platform/database/state/state-tables';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
 import { RowReader } from '@/platform/database/sql/row-reader';
+import { stateTables } from '@/platform/database/state/state-tables';
+
 import { createMigratedDatabase, databaseEngines } from './engines';
 
 interface ActualColumn {

@@ -3,8 +3,8 @@ import { IsIn, IsOptional } from 'class-validator';
 
 import {
 	openApiLintPolicies,
-	openApiLintPolicyDescription,
 	type OpenApiLintPolicy,
+	openApiLintPolicyDescription,
 } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
 
 export class UpdateProjectValidationSettingsDto {

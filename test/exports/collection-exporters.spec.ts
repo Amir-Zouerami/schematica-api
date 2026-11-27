@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ExportOptionsState } from '@/modules/exports/domain/types/export-options-state.interface';
+import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { InsomniaCollectionExporter } from '@/modules/exports/infrastructure/exporters/insomnia-collection.exporter';
 import { PostmanCollectionExporter } from '@/modules/exports/infrastructure/exporters/postman-collection.exporter';
+
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 import { readFixtureArray, readFixtureObject } from '../fixtures/openapi-document.fixture';
-import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 
 const baseOptions: ExportOptionsState = {
 	includeResponseExamples: true,

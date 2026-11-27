@@ -1,6 +1,6 @@
+import type { ApiDocsMethod } from '@/modules/api-docs/domain/types/api-docs-method.type';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { ApiDocsMethod } from '@/modules/api-docs/domain/types/api-docs-method.type';
 
 /** Base project-scoped docs query requiring an authenticated actor. */
 export interface ApiDocsProjectQuery {

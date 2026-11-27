@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { ListAuditEventsUseCase } from '../application/use-cases/list-audit-events.use-case';
 import { AuditEventListResponseDto } from './dto/audit-event-list-response.dto';
 import { ListAuditEventsQueryDto } from './dto/list-audit-events-query.dto';

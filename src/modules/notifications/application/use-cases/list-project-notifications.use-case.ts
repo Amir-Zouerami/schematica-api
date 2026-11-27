@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { PROJECT_NOTIFICATION_REPOSITORY } from '../tokens/notifications.tokens';
+
 import type { ListProjectNotificationsQuery } from '../types/list-project-notifications.query';
-import type { ProjectNotificationListResult } from '../types/project-notification.result';
 import type { ProjectNotificationRepository } from '../types/project-notification-repository.interface';
+import type { ProjectNotificationListResult } from '../types/project-notification.result';
+
+import { PROJECT_NOTIFICATION_REPOSITORY } from '../tokens/notifications.tokens';
 
 /** Lists the current member's project notifications without exposing other recipients' read state. */
 @Injectable()

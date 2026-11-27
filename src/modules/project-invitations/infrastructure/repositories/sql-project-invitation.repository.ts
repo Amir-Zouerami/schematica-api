@@ -1,7 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { projectRoles } from '@/modules/access-control/domain/types/project-role.type';
 import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
+import type { RowReader } from '@/platform/database/sql/row-reader';
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { projectRoles } from '@/modules/access-control/domain/types/project-role.type';
 import { ProjectInvitation } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { projectInvitationStatuses } from '@/modules/project-invitations/domain/types/project-invitation-status.type';
 import {
@@ -10,11 +14,8 @@ import {
 	toIsoText,
 	toNullableIsoText,
 } from '@/platform/database/sql/row-reader';
-import type { RowReader } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /** An invitation can still be accepted while it is pending and has not passed its expiry. */
 const pendingCondition = "status = 'pending' AND expires_at > ?";

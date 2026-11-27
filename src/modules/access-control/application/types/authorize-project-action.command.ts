@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectPermission } from '@/modules/access-control/domain/types/project-permission.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Authorization command used by project-scoped use-cases before reading or mutating protected state.

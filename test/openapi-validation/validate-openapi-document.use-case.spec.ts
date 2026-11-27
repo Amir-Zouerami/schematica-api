@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { EnvService } from '@/platform/config/env.service';
-import { ValidateOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/validate-openapi-document.use-case';
 import type {
 	OpenApiLintPolicyEvaluationInput,
 	OpenApiLintPolicyEvaluator,
@@ -16,6 +14,10 @@ import type {
 } from '@/modules/openapi-core/application/types/openapi-validation-report.interface';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 import type { OpenApiLintPolicy } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
+import type { EnvService } from '@/platform/config/env.service';
+
+import { ValidateOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/validate-openapi-document.use-case';
+
 import { createOpenApiDocumentFixture } from '../fixtures/openapi-document.fixture';
 
 const lintIssue: OpenApiValidationIssue = {

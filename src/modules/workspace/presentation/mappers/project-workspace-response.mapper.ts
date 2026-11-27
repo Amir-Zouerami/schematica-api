@@ -1,5 +1,7 @@
-import { toProjectResponseDto } from '@/modules/projects/presentation/mappers/project-response.mapper';
 import type { ProjectWorkspaceSummaryReadModel } from '@/modules/workspace/application/types/project-workspace-summary.result';
+
+import { toProjectResponseDto } from '@/modules/projects/presentation/mappers/project-response.mapper';
+
 import type { ProjectWorkspaceSummaryResponseDto } from '../dto/project-workspace-summary-response.dto';
 
 /** Converts workspace read models into the route DTO consumed by the future project editor shell. */

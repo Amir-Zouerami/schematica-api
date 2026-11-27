@@ -1,4 +1,5 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import type { LocalAuthSystemRole } from './local-auth-system-role.type';
 import type { LocalAuthUserStatus } from './local-auth-user-state.interface';
 

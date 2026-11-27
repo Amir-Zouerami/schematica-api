@@ -1,5 +1,6 @@
-import { ApplicationError } from '@/shared/application/application-error';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { ApplicationError } from '@/shared/application/application-error';
 
 /**
  * Centralizes project use-case failures so controllers do not duplicate message or code choices.

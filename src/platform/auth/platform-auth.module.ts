@@ -5,10 +5,10 @@ import { EnvModule } from '../config/env.module';
 import { PasswordHasherService } from './crypto/password-hasher.service';
 import { SessionTokenService } from './crypto/session-token.service';
 import { LocalAuthService } from './local-auth.service';
-import { RequestAuthenticatorService } from './request-authenticator.service';
 import { SqlLocalAuthApiTokenRepository } from './repositories/sql-local-auth-api-token.repository';
 import { SqlLocalAuthSessionRepository } from './repositories/sql-local-auth-session.repository';
 import { SqlLocalAuthUserRepository } from './repositories/sql-local-auth-user.repository';
+import { RequestAuthenticatorService } from './request-authenticator.service';
 import {
 	LOCAL_AUTH_API_TOKEN_REPOSITORY,
 	LOCAL_AUTH_SESSION_REPOSITORY,

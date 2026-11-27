@@ -1,31 +1,33 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import type { Clock } from '@/shared/application/types/clock.interface';
-import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { getProjectPermissionsForRole } from '@/modules/access-control/domain/project-permissions';
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
-import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
-import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { ApiEnvironmentRepository } from '@/modules/api-environments/application/types/api-environment-repository.interface';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
-import { collectOpenApiDocumentMetrics } from '@/modules/openapi-core/domain/openapi-document-metrics';
-import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
-import { EXPORT_JOB_REPOSITORY } from '@/modules/exports/application/tokens/exports.tokens';
 import type { ExportJobRepository } from '@/modules/exports/application/types/export-job-repository.interface';
-import { IMPORT_JOB_REPOSITORY } from '@/modules/imports/application/tokens/imports.tokens';
 import type { ImportJobRepository } from '@/modules/imports/application/types/import-job-repository.interface';
-import { PROJECT_NOTIFICATION_REPOSITORY } from '@/modules/notifications/application/tokens/notifications.tokens';
 import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
-import { PROJECT_INVITATION_REPOSITORY } from '@/modules/project-invitations/application/tokens/project-invitations.tokens';
 import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import type { Clock } from '@/shared/application/types/clock.interface';
+import type { UseCase } from '@/shared/application/types/use-case.interface';
+
+import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { getProjectPermissionsForRole } from '@/modules/access-control/domain/project-permissions';
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
+import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
+import { EXPORT_JOB_REPOSITORY } from '@/modules/exports/application/tokens/exports.tokens';
+import { IMPORT_JOB_REPOSITORY } from '@/modules/imports/application/tokens/imports.tokens';
+import { PROJECT_NOTIFICATION_REPOSITORY } from '@/modules/notifications/application/tokens/notifications.tokens';
+import { collectOpenApiDocumentMetrics } from '@/modules/openapi-core/domain/openapi-document-metrics';
+import { PROJECT_INVITATION_REPOSITORY } from '@/modules/project-invitations/application/tokens/project-invitations.tokens';
 import { toProjectReadModel } from '@/modules/projects/application/project.mapper';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+
 import type { GetProjectWorkspaceSummaryQuery } from '../types/get-project-workspace-summary.query';
 import type { ProjectWorkspaceSummaryReadModel } from '../types/project-workspace-summary.result';
 

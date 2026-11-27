@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+
 import { ApplicationError } from '@/shared/application/application-error';
 
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import { RequestContextService } from '../http/request-context.service';
 
 /**

@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import {
 	Body,
 	Controller,
@@ -11,14 +13,14 @@ import {
 	Res,
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
-import { parseEntityId } from '@/shared/domain/entity-id';
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
+import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { DeleteApiComponentSchemaPropertyUseCase } from '../application/use-cases/delete-api-component-schema-property.use-case';
 import { DeleteApiComponentSchemaUseCase } from '../application/use-cases/delete-api-component-schema.use-case';
 import { GetApiComponentSchemaUseCase } from '../application/use-cases/get-api-component-schema.use-case';
@@ -30,8 +32,8 @@ import { ApiComponentSchemaNameQueryDto } from './dto/api-component-schema-name-
 import { ApiComponentSchemaReadResponseDto } from './dto/api-component-schema-read-response.dto';
 import { ApiComponentSchemaWriteResponseDto } from './dto/api-component-schema-write-response.dto';
 import { DeleteApiComponentSchemaResponseDto } from './dto/delete-api-component-schema-response.dto';
-import { UpsertApiComponentSchemaDto } from './dto/upsert-api-component-schema.dto';
 import { UpsertApiComponentSchemaPropertyDto } from './dto/upsert-api-component-schema-property.dto';
+import { UpsertApiComponentSchemaDto } from './dto/upsert-api-component-schema.dto';
 import {
 	toApiComponentSchemaListResponseDto,
 	toApiComponentSchemaReadResponseDto,

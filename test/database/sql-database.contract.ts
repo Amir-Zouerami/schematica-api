@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { schemaMigrations } from '@/platform/database/migrations';
-import { migrateDatabase } from '@/platform/database/migrations/migrate';
 import type { Migration } from '@/platform/database/migrations/migration';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+
+import { schemaMigrations } from '@/platform/database/migrations';
+import { migrateDatabase } from '@/platform/database/migrations/migrate';
 import { RowReader } from '@/platform/database/sql/row-reader';
 
 /**

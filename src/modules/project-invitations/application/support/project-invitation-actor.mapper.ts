@@ -1,6 +1,6 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { AuditActorState } from '@/modules/audit-log/domain/types/audit-actor-state.interface';
 import type { ProjectInvitationInviterState } from '@/modules/project-invitations/domain/types/project-invitation-inviter-state.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 
 /** Stores identity snapshots on invitations and audit records without coupling to mutable user rows. */
 export function toProjectInvitationInviter(

@@ -1,4 +1,5 @@
 import type { OpenApiLintPolicy } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
+
 import type { OpenApiValidationIssue } from './openapi-validation-report.interface';
 
 export interface OpenApiLintPolicyEvaluationInput {

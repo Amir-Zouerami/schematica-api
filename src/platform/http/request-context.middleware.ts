@@ -1,13 +1,15 @@
-import { randomUUID } from 'node:crypto';
-
-import { Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 
+import { Injectable, type NestMiddleware } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+
 import { nowIso } from '@/shared/utils/iso-date';
+
+import type { RequestContext } from './types/request-context.type';
+
 import { RequestAuthenticatorService } from '../auth/request-authenticator.service';
 import { requestIdHeader } from './api-contract.constants';
 import { RequestContextService } from './request-context.service';
-import type { RequestContext } from './types/request-context.type';
 
 /**
  * Creates correlation and identity context for every request. Bearer-token authentication is resolved

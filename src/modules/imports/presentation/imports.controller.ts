@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import {
 	Body,
 	Controller,
@@ -11,23 +13,23 @@ import {
 	Res,
 } from '@nestjs/common';
 import {
-	ApiHeader,
 	ApiCreatedResponse,
+	ApiHeader,
 	ApiOkResponse,
 	ApiOperation,
 	ApiTags,
 } from '@nestjs/swagger';
-import type { Response } from 'express';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
-import { parseEntityId } from '@/shared/domain/entity-id';
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
+import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { parseEntityId } from '@/shared/domain/entity-id';
+
+import { ApplyImportUseCase } from '../application/use-cases/apply-import.use-case';
 import { GetImportDiffUseCase } from '../application/use-cases/get-import-diff.use-case';
 import { GetImportJobUseCase } from '../application/use-cases/get-import-job.use-case';
-import { ApplyImportUseCase } from '../application/use-cases/apply-import.use-case';
 import { ListImportFormatsUseCase } from '../application/use-cases/list-import-formats.use-case';
 import { ListImportsUseCase } from '../application/use-cases/list-imports.use-case';
 import { PreviewImportUseCase } from '../application/use-cases/preview-import.use-case';

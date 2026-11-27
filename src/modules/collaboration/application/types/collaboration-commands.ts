@@ -1,7 +1,7 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { CollaborationPresenceState } from '@/modules/collaboration/domain/types/collaboration-presence-state.interface';
 import type { CollaborationResourceState } from '@/modules/collaboration/domain/types/collaboration-resource-state.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface GetCollaborationStateQuery {
 	readonly actor: AuthenticatedActor;

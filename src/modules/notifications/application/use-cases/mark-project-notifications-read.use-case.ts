@@ -1,13 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
-import { PROJECT_NOTIFICATION_REPOSITORY } from '../tokens/notifications.tokens';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+
 import type { MarkProjectNotificationsReadCommand } from '../types/mark-project-notifications-read.command';
-import type { MarkProjectNotificationsReadResult } from '../types/project-notification.result';
 import type { ProjectNotificationRepository } from '../types/project-notification-repository.interface';
+import type { MarkProjectNotificationsReadResult } from '../types/project-notification.result';
+
+import { PROJECT_NOTIFICATION_REPOSITORY } from '../tokens/notifications.tokens';
 
 /** Bulk read operation for clearing a project's notification badge for the current member. */
 @Injectable()

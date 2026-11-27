@@ -1,4 +1,5 @@
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import type { ApiDocsMethod } from './api-docs-method.type';
 
 /** Compact webhook Path Item Object entry shown in the docs viewer. */

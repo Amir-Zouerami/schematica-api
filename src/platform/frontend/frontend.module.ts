@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 
 import { EnvModule } from '../config/env.module';
-
 import { FrontendAssetsService } from './frontend-assets.service';
 
 @Module({

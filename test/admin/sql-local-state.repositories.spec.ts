@@ -1,15 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { SqlProjectMembershipRepository } from '@/modules/access-control/infrastructure/repositories/sql-project-membership.repository';
 import { SqlLocalStateMaintenanceRepository } from '@/modules/admin/infrastructure/repositories/sql-local-state-maintenance.repository';
 import { SqlLocalStateSnapshotRepository } from '@/modules/admin/infrastructure/repositories/sql-local-state-snapshot.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
-import { SqlProjectMembershipRepository } from '@/modules/access-control/infrastructure/repositories/sql-project-membership.repository';
-import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
 import { RowReader } from '@/platform/database/sql/row-reader';
-import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { createEntityId } from '@/shared/domain/entity-id';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import {
 	createMigratedDatabase,
 	databaseEngines,

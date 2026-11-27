@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { EnvService } from '../config/env.service';
+import type { DatabaseDiagnostics } from './types/database-diagnostics.interface';
 
+import { EnvService } from '../config/env.service';
 import { redactDatabaseUrl } from './database-url-redactor';
 import { latestSchemaVersion } from './migrations';
-import type { DatabaseDiagnostics } from './types/database-diagnostics.interface';
 
 /**
  * Database platform facade. Repository adapters persist through the configured SQL provider while

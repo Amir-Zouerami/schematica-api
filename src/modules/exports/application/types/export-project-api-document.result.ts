@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ExportedArtifactState } from '@/modules/exports/domain/types/exported-artifact-state.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Export result returned to HTTP clients. The generated content stays inline for immediate download,

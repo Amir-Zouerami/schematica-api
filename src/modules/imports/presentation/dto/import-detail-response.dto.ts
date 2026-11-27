@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
 import type { ImportJobStatus } from '@/modules/imports/domain/types/import-job-status.type';
+import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
+
 import { ImportDocumentSummaryDto } from './import-document-summary.dto';
 import { ImportWarningDto } from './import-warning.dto';
 

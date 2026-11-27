@@ -1,7 +1,7 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectNotificationKind } from '@/modules/notifications/domain/types/notification-kind.type';
 import type { NotificationSubjectState } from '@/modules/notifications/domain/types/notification-subject-state.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface CreateProjectNotificationsCommand {
 	readonly projectId: EntityId;

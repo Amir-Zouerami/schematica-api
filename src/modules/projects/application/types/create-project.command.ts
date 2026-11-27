@@ -1,5 +1,5 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { ProjectValidationSettings } from '@/modules/projects/domain/types/project-validation-settings.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 
 /**
  * Command for creating the top-level container that will later hold OpenAPI documents, teams,

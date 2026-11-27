@@ -1,12 +1,12 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
-import type { PlatformDiagnostics } from '@/platform/diagnostics/types/platform-diagnostics.interface';
-import type { OpenApiLintPolicy } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
+import type { ExportFormat } from '@/modules/exports/domain/types/export-format.type';
+import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
 import type {
 	OpenApiComponentSectionMetric,
 	OpenApiComponentSectionName,
 } from '@/modules/openapi-core/domain/types/openapi-document-metrics.interface';
-import type { ExportFormat } from '@/modules/exports/domain/types/export-format.type';
-import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
+import type { OpenApiLintPolicy } from '@/modules/openapi-core/domain/types/openapi-lint-policy.type';
+import type { PlatformDiagnostics } from '@/platform/diagnostics/types/platform-diagnostics.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface AdminDiagnosticsProjectDocumentSummary {
 	readonly revision: number;

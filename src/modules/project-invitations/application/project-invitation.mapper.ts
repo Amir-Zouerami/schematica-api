@@ -1,5 +1,5 @@
-import type { ProjectInvitationReadModel } from './types/project-invitation-read-model.interface';
 import type { ProjectInvitation } from '../domain/project-invitation.entity';
+import type { ProjectInvitationReadModel } from './types/project-invitation-read-model.interface';
 
 export function toProjectInvitationReadModel(
 	invitation: ProjectInvitation,

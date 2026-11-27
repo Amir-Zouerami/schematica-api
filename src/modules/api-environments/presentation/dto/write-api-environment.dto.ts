@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
 	ArrayMaxSize,
@@ -8,7 +9,6 @@ import {
 	MinLength,
 	ValidateNested,
 } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { ApiEnvironmentVariableDto } from './api-environment-variable.dto';
 

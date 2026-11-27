@@ -6,12 +6,15 @@ import type {
 	ApiServerState,
 	ApiTagState,
 } from '@/modules/api-metadata/domain/types/api-metadata-state.interface';
+
+import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
 import type { ApiMetadataResponseDto } from '../dto/api-metadata-response.dto';
-import { toApiSecurityRequirementResponseDto } from './api-security-requirement-response.mapper';
 import type { ApiSecuritySchemeMetadataDto } from '../dto/api-security-scheme-metadata.dto';
 import type { ApiServerMetadataDto } from '../dto/api-server-metadata.dto';
 import type { ApiTagMetadataDto } from '../dto/api-tag-metadata.dto';
-import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
+
+import { toApiSecurityRequirementResponseDto } from './api-security-requirement-response.mapper';
 
 /** Maps application metadata state to the HTTP DTO contract. */
 export function toApiMetadataResponseDto(

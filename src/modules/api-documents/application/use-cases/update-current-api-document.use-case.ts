@@ -1,22 +1,25 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ApplicationError } from '@/shared/application/application-error';
-import { CLOCK } from '@/shared/application/tokens/clock.token';
-import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
-import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import { toAuditActor } from '../support/audit-actor.mapper';
-import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
+import { ApplicationError } from '@/shared/application/application-error';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
+
 import type { ApiDocumentRepository } from '../types/api-document-repository.interface';
 import type { UpdateCurrentApiDocumentCommand } from '../types/update-current-api-document.command';
 import type { UpdateCurrentApiDocumentResult } from '../types/update-current-api-document.result';
+
 import { assertCurrentRevision } from '../support/assert-current-revision';
+import { toAuditActor } from '../support/audit-actor.mapper';
+import { API_DOCUMENT_REPOSITORY } from '../tokens/api-documents.tokens';
 
 /**
  * Replaces the active OpenAPI document after checking the caller's expected revision. This is the

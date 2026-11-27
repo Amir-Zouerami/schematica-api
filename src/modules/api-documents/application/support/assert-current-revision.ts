@@ -1,5 +1,7 @@
-import { ApplicationError } from '@/shared/application/application-error';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
+import { ApplicationError } from '@/shared/application/application-error';
+
 import type { ApiDocumentRepository } from '../types/api-document-repository.interface';
 
 /**

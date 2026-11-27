@@ -1,7 +1,8 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { CurrentApiDocumentState } from '@/modules/api-documents/domain/types/current-api-document-state.interface';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
+
 import { createOpenApiDocumentFixture } from './openapi-document.fixture';
 
 /**

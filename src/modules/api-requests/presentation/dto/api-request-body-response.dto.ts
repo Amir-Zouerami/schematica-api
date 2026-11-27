@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { ApiRequestContentResponseDto } from './api-request-content-response.dto';
 
 /** Response DTO for one operation requestBody object. */

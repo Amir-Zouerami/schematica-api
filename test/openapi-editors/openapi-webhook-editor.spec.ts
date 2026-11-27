@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { OpenApiWebhookEditor } from '@/modules/api-webhooks/domain/openapi-webhook-editor.service';
 import { ApplicationError } from '@/shared/application/application-error';
+
 import {
 	createOpenApiDocumentFixture,
 	readFixtureObject,

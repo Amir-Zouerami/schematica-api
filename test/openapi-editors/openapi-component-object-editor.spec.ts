@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { OpenApiComponentObjectEditor } from '@/modules/api-components/domain/openapi-component-object-editor.service';
+
 import { createOpenApiDocumentFixture } from '../fixtures/openapi-document.fixture';
 
 /** Reusable component object tests cover OpenAPI components that are not schemas/examples/security. */

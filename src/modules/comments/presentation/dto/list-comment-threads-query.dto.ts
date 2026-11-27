@@ -2,8 +2,8 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import {
-	commentResourceKinds,
 	type CommentResourceKind,
+	commentResourceKinds,
 } from '@/modules/comments/domain/types/comment-resource-kind.type';
 
 const booleanQueryValues = ['true', 'false'] as const;

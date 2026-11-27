@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
 import { MoveApiOperationDto } from './move-api-operation.dto';
 
 /**

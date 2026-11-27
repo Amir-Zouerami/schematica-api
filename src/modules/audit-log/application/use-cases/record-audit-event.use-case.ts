@@ -1,13 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { CLOCK } from '@/shared/application/tokens/clock.token';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
-import { createEntityId } from '@/shared/domain/entity-id';
+
 import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
-import { AUDIT_EVENT_REPOSITORY } from '../tokens/audit-log.tokens';
+import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { createEntityId } from '@/shared/domain/entity-id';
+
 import type { AuditEventRepository } from '../types/audit-event-repository.interface';
 import type { RecordAuditEventCommand } from '../types/record-audit-event.command';
+
+import { AUDIT_EVENT_REPOSITORY } from '../tokens/audit-log.tokens';
 
 /**
  * Appends a business audit event. The writer is intentionally small and reusable so feature

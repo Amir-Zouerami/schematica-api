@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ProjectValidationSettings } from '@/modules/projects/domain/types/project-validation-settings.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Command for partial project updates. Undefined fields are ignored; null description means the

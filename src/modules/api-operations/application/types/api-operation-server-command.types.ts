@@ -1,8 +1,8 @@
-import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
+import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { ApiOperationServerState } from '@/modules/api-operations/domain/types/api-operation-server-state.interface';
 import type { ApiOperationServerWriteInput } from '@/modules/api-operations/domain/types/api-operation-server-write.input';
-import type { ApiOperationMethod } from '@/modules/api-operations/domain/types/api-operation-method.type';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 export interface UpsertApiOperationServerCommand extends ApiOperationServerWriteInput {
 	readonly projectId: EntityId;

@@ -2,11 +2,12 @@ import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
+
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiEnvironmentsPersistenceModule } from '../api-environments/api-environments-persistence.module';
 import { CommentsPersistenceModule } from '../comments/comments-persistence.module';
-import { NotificationsPersistenceModule } from '../notifications/notifications-persistence.module';
 import { ExportsPersistenceModule } from '../exports/exports-persistence.module';
+import { NotificationsPersistenceModule } from '../notifications/notifications-persistence.module';
 import { ProjectInvitationsPersistenceModule } from '../project-invitations/project-invitations-persistence.module';
 import { DeleteProjectUseCase } from './application/use-cases/delete-project.use-case';
 import { GetProjectUseCase } from './application/use-cases/get-project.use-case';

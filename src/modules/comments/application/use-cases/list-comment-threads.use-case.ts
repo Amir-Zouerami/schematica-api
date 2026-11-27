@@ -1,12 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { UseCase } from '@/shared/application/types/use-case.interface';
+
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { CommentResource } from '@/modules/comments/domain/comment-resource';
-import { COMMENT_THREAD_REPOSITORY } from '../tokens/comments.tokens';
+
 import type { CommentThreadRepository } from '../types/comment-thread-repository.interface';
 import type { CommentThreadListResult } from '../types/comment-thread.result';
 import type { ListCommentThreadsQuery } from '../types/list-comment-threads.query';
+
+import { COMMENT_THREAD_REPOSITORY } from '../tokens/comments.tokens';
 
 /** Reads project discussion threads, optionally narrowed to one OpenAPI/editor resource. */
 @Injectable()

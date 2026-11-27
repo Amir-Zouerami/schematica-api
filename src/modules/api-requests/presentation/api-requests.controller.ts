@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import {
 	Body,
 	Controller,
@@ -11,22 +13,22 @@ import {
 	Res,
 } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 
-import { CurrentActorService } from '@/platform/identity/current-actor.service';
-import { parseEntityId } from '@/shared/domain/entity-id';
-import { parseApiOperationMethodParam } from '@/modules/api-operations/presentation/support/api-operation-method-param';
 import {
 	formatApiDocumentEtag,
 	parseApiDocumentIfMatchHeader,
 } from '@/modules/api-documents/application/support/api-document-etag';
+import { parseApiOperationMethodParam } from '@/modules/api-operations/presentation/support/api-operation-method-param';
+import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { DeleteApiParameterContentUseCase } from '../application/use-cases/delete-api-parameter-content.use-case';
 import { DeleteApiParameterExampleUseCase } from '../application/use-cases/delete-api-parameter-example.use-case';
 import { DeleteApiParameterUseCase } from '../application/use-cases/delete-api-parameter.use-case';
 import { DeleteApiRequestBodyContentUseCase } from '../application/use-cases/delete-api-request-body-content.use-case';
-import { DeleteApiRequestEncodingUseCase } from '../application/use-cases/delete-api-request-encoding.use-case';
 import { DeleteApiRequestBodyExampleUseCase } from '../application/use-cases/delete-api-request-body-example.use-case';
 import { DeleteApiRequestBodyUseCase } from '../application/use-cases/delete-api-request-body.use-case';
+import { DeleteApiRequestEncodingUseCase } from '../application/use-cases/delete-api-request-encoding.use-case';
 import { GetApiParameterContentUseCase } from '../application/use-cases/get-api-parameter-content.use-case';
 import { GetApiParameterExampleUseCase } from '../application/use-cases/get-api-parameter-example.use-case';
 import { GetApiRequestEncodingUseCase } from '../application/use-cases/get-api-request-encoding.use-case';
@@ -38,9 +40,9 @@ import { UpsertApiParameterContentUseCase } from '../application/use-cases/upser
 import { UpsertApiParameterExampleUseCase } from '../application/use-cases/upsert-api-parameter-example.use-case';
 import { UpsertApiParameterUseCase } from '../application/use-cases/upsert-api-parameter.use-case';
 import { UpsertApiRequestBodyContentUseCase } from '../application/use-cases/upsert-api-request-body-content.use-case';
-import { UpsertApiRequestEncodingUseCase } from '../application/use-cases/upsert-api-request-encoding.use-case';
 import { UpsertApiRequestBodyExampleUseCase } from '../application/use-cases/upsert-api-request-body-example.use-case';
 import { UpsertApiRequestBodyUseCase } from '../application/use-cases/upsert-api-request-body.use-case';
+import { UpsertApiRequestEncodingUseCase } from '../application/use-cases/upsert-api-request-encoding.use-case';
 import { ApiParameterChildQueryDto } from './dto/api-parameter-child-query.dto';
 import { ApiParameterContentListResponseDto } from './dto/api-parameter-content-list-response.dto';
 import { ApiParameterContentQueryDto } from './dto/api-parameter-content-query.dto';

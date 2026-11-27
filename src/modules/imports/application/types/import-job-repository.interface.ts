@@ -1,5 +1,5 @@
-import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ImportJob } from '@/modules/imports/domain/import-job.entity';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Persistence port for staged import jobs. Durable implementations store preview snapshots so users

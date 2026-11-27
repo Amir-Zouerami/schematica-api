@@ -1,7 +1,9 @@
 import type { Request } from 'express';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LocalAuthService } from '@/platform/auth/local-auth.service';
+
 import { RequestAuthenticatorService } from '@/platform/auth/request-authenticator.service';
 import { EnvService } from '@/platform/config/env.service';
 

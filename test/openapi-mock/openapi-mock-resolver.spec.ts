@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { OpenApiMockResolver } from '@/modules/api-mock/domain/openapi-mock-resolver.service';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { OpenApiMockResolver } from '@/modules/api-mock/domain/openapi-mock-resolver.service';
 
 function createPersianMockFixture(): OpenApiDocumentState {
 	const document: OpenApiJsonObject = {

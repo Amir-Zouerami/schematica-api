@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { SqlTransactionManager } from '@/platform/database/sql-transaction-manager.service';
-import { SqliteDatabase } from '@/platform/database/sql/sqlite-database';
-import { RowReader } from '@/platform/database/sql/row-reader';
 import type { EnvService } from '@/platform/config/env.service';
+
+import { SqlTransactionManager } from '@/platform/database/sql-transaction-manager.service';
+import { RowReader } from '@/platform/database/sql/row-reader';
+import { SqliteDatabase } from '@/platform/database/sql/sqlite-database';
 
 async function createFixture(): Promise<{
 	readonly database: SqliteDatabase;

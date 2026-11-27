@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { apiOperationMethods } from '@/modules/api-operations/domain/types/api-operation-method.type';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
+
+import { apiOperationMethods } from '@/modules/api-operations/domain/types/api-operation-method.type';
 
 /**
  * Operation response DTO for editor screens. It includes both normalized metadata and raw operation

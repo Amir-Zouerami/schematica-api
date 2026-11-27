@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 
-import type { ReleaseManifest } from '../types/release-manifest.interface';
 import type { ReleaseManifestReadResult } from '../types/release-manifest-read-result.interface';
+import type { ReleaseManifest } from '../types/release-manifest.interface';
 
 /**
  * Reads and validates the small release manifest without throwing. Diagnostics must stay available

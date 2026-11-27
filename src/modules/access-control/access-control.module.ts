@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
+
 import {
 	MEMBER_DIRECTORY,
 	PROJECT_MEMBERSHIP_REPOSITORY,
@@ -11,8 +12,8 @@ import { DeleteProjectMembershipUseCase } from './application/use-cases/delete-p
 import { GrantProjectOwnerUseCase } from './application/use-cases/grant-project-owner.use-case';
 import { ListProjectMembershipsUseCase } from './application/use-cases/list-project-memberships.use-case';
 import { UpsertProjectMembershipUseCase } from './application/use-cases/upsert-project-membership.use-case';
-import { SqlProjectMembershipRepository } from './infrastructure/repositories/sql-project-membership.repository';
 import { SqlMemberDirectory } from './infrastructure/repositories/sql-member-directory.repository';
+import { SqlProjectMembershipRepository } from './infrastructure/repositories/sql-project-membership.repository';
 import { ProjectMembershipsController } from './presentation/project-memberships.controller';
 
 /**

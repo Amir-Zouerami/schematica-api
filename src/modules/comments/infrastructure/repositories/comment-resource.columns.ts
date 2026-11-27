@@ -1,7 +1,8 @@
 import type { CommentResourceState } from '@/modules/comments/domain/types/comment-resource-state.interface';
-import { commentResourceKinds } from '@/modules/comments/domain/types/comment-resource-kind.type';
 import type { RowReader } from '@/platform/database/sql/row-reader';
 import type { SqlValue } from '@/platform/database/sql/sql-database.port';
+
+import { commentResourceKinds } from '@/modules/comments/domain/types/comment-resource-kind.type';
 
 /** Column mapping for the resource a comment or notification points at, shared by both tables. */
 export function toResourceColumns(

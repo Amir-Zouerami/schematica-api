@@ -1,4 +1,5 @@
 import type { MockRouteSummaryState } from '@/modules/api-mock/domain/types/mock-route-summary-state.interface';
+
 import type { MockRouteListResponseDto } from '../dto/mock-route-summary.dto';
 
 export function toMockRouteListResponseDto(

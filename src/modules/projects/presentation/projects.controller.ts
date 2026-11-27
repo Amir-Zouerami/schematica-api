@@ -21,6 +21,7 @@ import {
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
+
 import { CreateProjectUseCase } from '../application/use-cases/create-project.use-case';
 import { DeleteProjectUseCase } from '../application/use-cases/delete-project.use-case';
 import { GetProjectUseCase } from '../application/use-cases/get-project.use-case';
