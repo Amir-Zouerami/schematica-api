@@ -190,6 +190,10 @@ export class EnvService {
 		return this.values.LOGS_DIR;
 	}
 
+	get secretsEncryptionKey(): string {
+		return this.values.SECRETS_ENCRYPTION_KEY;
+	}
+
 	get localStateDir(): string {
 		return this.values.LOCAL_STATE_DIR;
 	}

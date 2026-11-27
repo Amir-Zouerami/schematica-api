@@ -11,5 +11,7 @@ export default defineConfig({
 	},
 	test: {
 		include: ['test/**/*.spec.ts'],
+		// No test may ever open the developer's own database or state directory.
+		setupFiles: ['test/setup/isolate-data.ts'],
 	},
 });

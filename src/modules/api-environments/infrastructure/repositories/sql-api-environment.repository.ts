@@ -4,12 +4,14 @@ import type { ApiEnvironmentRepository } from '@/modules/api-environments/applic
 import type { ApiEnvironmentState } from '@/modules/api-environments/domain/types/api-environment-state.interface';
 import type { ApiEnvironmentVariableState } from '@/modules/api-environments/domain/types/api-environment-variable-state.interface';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { SecretCipher } from '@/shared/application/types/secret-cipher.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { ApiEnvironment } from '@/modules/api-environments/domain/api-environment.entity';
 import { readRows, RowReader, toIsoText } from '@/platform/database/sql/row-reader';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 import { upsertRow } from '@/platform/database/sql/upsert';
+import { SECRET_CIPHER } from '@/shared/application/tokens/secret-cipher.token';
 
 /**
  * Environments are stored as a row plus ordered variable rows, so the variable order the user chose
@@ -17,7 +19,10 @@ import { upsertRow } from '@/platform/database/sql/upsert';
  */
 @Injectable()
 export class SqlApiEnvironmentRepository implements ApiEnvironmentRepository {
-	constructor(@Inject(SQL_DATABASE) private readonly database: SqlDatabase) {}
+	constructor(
+		@Inject(SQL_DATABASE) private readonly database: SqlDatabase,
+		@Inject(SECRET_CIPHER) private readonly cipher: SecretCipher,
+	) {}
 
 	async save(environment: ApiEnvironment): Promise<void> {
 		const state = environment.toState();
@@ -47,7 +52,7 @@ export class SqlApiEnvironmentRepository implements ApiEnvironmentRepository {
 						state.id,
 						position,
 						variable.key,
-						variable.value,
+						this.cipher.encrypt(variable.value),
 						variable.enabled ? 1 : 0,
 						variable.secret ? 1 : 0,
 						variable.description,
@@ -111,7 +116,7 @@ export class SqlApiEnvironmentRepository implements ApiEnvironmentRepository {
 			const variables = variablesByEnvironment.get(environmentId) ?? [];
 			variables.push({
 				key: reader.text('key'),
-				value: reader.text('value'),
+				value: this.cipher.decrypt(reader.text('value')),
 				enabled: reader.boolean('enabled'),
 				secret: reader.boolean('secret'),
 				description: reader.nullableText('description'),

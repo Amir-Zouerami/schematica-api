@@ -78,6 +78,7 @@ export const envSchema = z.object({
 	UPLOADS_DIR: z.string().min(1).default('./data/uploads'),
 	LOGS_DIR: z.string().min(1).default('./data/logs'),
 	LOCAL_STATE_DIR: z.string().min(1).default('./data/state'),
+	SECRETS_ENCRYPTION_KEY: z.string().default(''),
 	BACKUPS_DIR: z.string().min(1).default('./data/backups'),
 	LOG_LEVEL: z.enum(logLevelValues).default('info'),
 	LOG_PRETTY: booleanFromEnv.default(true),

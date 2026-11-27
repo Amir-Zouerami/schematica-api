@@ -17,6 +17,7 @@ import { SqlProjectRepository } from '@/modules/projects/infrastructure/reposito
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
+import { testCipher } from '../fixtures/secret-cipher.fixture';
 
 const person = (name = 'Amir') => ({
 	userId: createEntityId(),
@@ -82,7 +83,7 @@ describe.each(databaseEngines)('collaboration repositories on $name', (engine) =
 		}
 
 		it('round-trips an environment and keeps the variable order', async () => {
-			const repository = new SqlApiEnvironmentRepository(database);
+			const repository = new SqlApiEnvironmentRepository(database, testCipher);
 			const saved = environment('Staging', ['zeta', 'alpha', 'mid']);
 			await repository.save(saved);
 
@@ -92,7 +93,7 @@ describe.each(databaseEngines)('collaboration repositories on $name', (engine) =
 		});
 
 		it('replaces the variables when an environment is saved again', async () => {
-			const repository = new SqlApiEnvironmentRepository(database);
+			const repository = new SqlApiEnvironmentRepository(database, testCipher);
 			const saved = environment('Staging', ['a', 'b', 'c']);
 			await repository.save(saved);
 			await repository.save(
@@ -108,7 +109,7 @@ describe.each(databaseEngines)('collaboration repositories on $name', (engine) =
 		});
 
 		it('finds by name ignoring case and surrounding spaces, and lists by name', async () => {
-			const repository = new SqlApiEnvironmentRepository(database);
+			const repository = new SqlApiEnvironmentRepository(database, testCipher);
 			const production = environment('Production', []);
 			const dev = environment('dev', []);
 			await repository.save(production);
@@ -123,14 +124,14 @@ describe.each(databaseEngines)('collaboration repositories on $name', (engine) =
 		});
 
 		it('refuses two environments whose names differ only by case', async () => {
-			const repository = new SqlApiEnvironmentRepository(database);
+			const repository = new SqlApiEnvironmentRepository(database, testCipher);
 			await repository.save(environment('Staging', []));
 
 			await expect(repository.save(environment('staging', []))).rejects.toThrow();
 		});
 
 		it('deletes one environment or all environments of a project', async () => {
-			const repository = new SqlApiEnvironmentRepository(database);
+			const repository = new SqlApiEnvironmentRepository(database, testCipher);
 			const first = environment('One', ['a']);
 			const second = environment('Two', ['b']);
 			await repository.save(first);

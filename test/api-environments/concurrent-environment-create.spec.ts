@@ -17,6 +17,7 @@ import { SqlTransactionManager } from '@/platform/database/sql-transaction-manag
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
+import { testCipher } from '../fixtures/secret-cipher.fixture';
 
 const actor: AuthenticatedActor = {
 	userId: createEntityId(),
@@ -51,7 +52,7 @@ describe.each(databaseEngines)('concurrent environment creation on $name', (engi
 	});
 
 	it('answers the loser with a conflict instead of a database error', async () => {
-		const environments = new SqlApiEnvironmentRepository(database);
+		const environments = new SqlApiEnvironmentRepository(database, testCipher);
 		const useCase = new CreateApiEnvironmentUseCase(
 			{
 				execute: () => Promise.resolve(undefined),
