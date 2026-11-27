@@ -60,6 +60,20 @@ export class CommentThread {
 		return this.state.resource.key;
 	}
 
+	get authorUserId(): EntityId {
+		return this.state.author.userId;
+	}
+
+	edit(body: string, now: Date): CommentThread {
+		return new CommentThread({ ...this.state, body: normalizeBody(body), updatedAt: now });
+	}
+
+	/** Points the thread at an operation's new location, keeping when it was last discussed. */
+	retarget(location: { readonly path: string; readonly method: string }): CommentThread {
+		const resource = CommentResource.create({ ...this.state.resource, ...location }).toState();
+		return new CommentThread({ ...this.state, resource });
+	}
+
 	resolve(actor: CommentAuthorState, now: Date): CommentThread {
 		return new CommentThread({
 			...this.state,

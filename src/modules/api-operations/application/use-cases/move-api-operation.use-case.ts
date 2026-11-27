@@ -9,6 +9,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import { RetargetOperationCommentsUseCase } from '@/modules/comments/application/use-cases/retarget-operation-comments.use-case';
 import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cases/record-audit-event.use-case';
 import { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
@@ -40,6 +41,7 @@ export class MoveApiOperationUseCase implements UseCase<
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
 		private readonly recordAuditEvent: RecordAuditEventUseCase,
+		private readonly retargetComments: RetargetOperationCommentsUseCase,
 	) {}
 
 	async execute(command: MoveApiOperationCommand): Promise<ApiOperationWriteResult> {
@@ -99,6 +101,12 @@ export class MoveApiOperationUseCase implements UseCase<
 					revision: nextRevision,
 					importedAt: currentDocument.importedAt,
 					updatedAt,
+				});
+
+				await this.retargetComments.execute({
+					projectId: command.projectId,
+					from: { path: command.sourcePath, method: command.sourceMethod },
+					to: { path: command.targetPath, method: command.targetMethod },
 				});
 
 				await this.recordAuditEvent.execute({

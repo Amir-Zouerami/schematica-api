@@ -14,12 +14,14 @@ import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestj
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
 import { parseEntityId } from '@/shared/domain/entity-id';
 import { CreateCommentThreadUseCase } from '../application/use-cases/create-comment-thread.use-case';
+import { EditCommentThreadUseCase } from '../application/use-cases/edit-comment-thread.use-case';
 import { DeleteCommentThreadUseCase } from '../application/use-cases/delete-comment-thread.use-case';
 import { ListCommentThreadsUseCase } from '../application/use-cases/list-comment-threads.use-case';
 import { ResolveCommentThreadUseCase } from '../application/use-cases/resolve-comment-thread.use-case';
 import { CommentThreadListResponseDto } from './dto/comment-thread-list-response.dto';
 import { CommentThreadResponseDto } from './dto/comment-thread-response.dto';
 import { CreateCommentThreadDto } from './dto/create-comment-thread.dto';
+import { EditCommentThreadDto } from './dto/edit-comment-thread.dto';
 import { DeleteCommentThreadResponseDto } from './dto/delete-comment-thread-response.dto';
 import { ListCommentThreadsQueryDto } from './dto/list-comment-threads-query.dto';
 import { ResolveCommentThreadDto } from './dto/resolve-comment-thread.dto';
@@ -41,6 +43,7 @@ export class CommentsController {
 		private readonly createCommentThread: CreateCommentThreadUseCase,
 		private readonly resolveCommentThread: ResolveCommentThreadUseCase,
 		private readonly deleteCommentThread: DeleteCommentThreadUseCase,
+		private readonly editCommentThread: EditCommentThreadUseCase,
 	) {}
 
 	@Get()
@@ -71,6 +74,23 @@ export class CommentsController {
 			actor: this.currentActor.getRequiredActor(),
 			projectId: parseEntityId(projectId),
 			...toCommentThreadInput(body),
+		});
+		return toCommentThreadResponseDto(result.thread);
+	}
+
+	@Patch(':threadId')
+	@ApiOperation({ summary: 'Edit your own comment' })
+	@ApiOkResponse({ type: CommentThreadResponseDto })
+	async edit(
+		@Param('projectId', new ParseUUIDPipe({ version: '4' })) projectId: string,
+		@Param('threadId', new ParseUUIDPipe({ version: '4' })) threadId: string,
+		@Body() body: EditCommentThreadDto,
+	): Promise<CommentThreadResponseDto> {
+		const result = await this.editCommentThread.execute({
+			actor: this.currentActor.getRequiredActor(),
+			projectId: parseEntityId(projectId),
+			threadId: parseEntityId(threadId),
+			body: body.body,
 		});
 		return toCommentThreadResponseDto(result.thread);
 	}

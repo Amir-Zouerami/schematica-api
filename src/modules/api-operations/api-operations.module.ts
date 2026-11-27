@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { CommentsRetargetingModule } from '@/modules/comments/comments-retargeting.module';
+
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
 import { AccessControlModule } from '../access-control/access-control.module';
@@ -42,6 +44,7 @@ import { ApiOperationsController } from './presentation/api-operations.controlle
 		ClockModule,
 		ApiDocumentsPersistenceModule,
 		AuditLogModule,
+		CommentsRetargetingModule,
 		IdentityModule,
 		OpenApiCoreModule,
 		ProjectsPersistenceModule,

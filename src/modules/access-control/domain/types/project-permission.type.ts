@@ -15,6 +15,7 @@ export type ProjectPermission =
 	| 'environment.read'
 	| 'environment.manage'
 	| 'comment.read'
+	| 'comment.create'
 	| 'comment.manage'
 	| 'notification.read'
 	| 'activity.read'

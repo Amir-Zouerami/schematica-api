@@ -7,6 +7,7 @@ import { AuditLogModule } from '../audit-log/audit-log.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { CommentsPersistenceModule } from './comments-persistence.module';
 import { CreateCommentThreadUseCase } from './application/use-cases/create-comment-thread.use-case';
+import { EditCommentThreadUseCase } from './application/use-cases/edit-comment-thread.use-case';
 import { DeleteCommentThreadUseCase } from './application/use-cases/delete-comment-thread.use-case';
 import { ListCommentThreadsUseCase } from './application/use-cases/list-comment-threads.use-case';
 import { ResolveCommentThreadUseCase } from './application/use-cases/resolve-comment-thread.use-case';
@@ -28,6 +29,7 @@ import { CommentsController } from './presentation/comments.controller';
 		CreateCommentThreadUseCase,
 		ResolveCommentThreadUseCase,
 		DeleteCommentThreadUseCase,
+		EditCommentThreadUseCase,
 	],
 	exports: [],
 })

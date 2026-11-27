@@ -45,7 +45,7 @@ export class CreateCommentThreadUseCase implements UseCase<
 		await this.authorize.execute({
 			projectId: command.projectId,
 			actorUserId: command.actor.userId,
-			permission: 'comment.manage',
+			permission: 'comment.create',
 		});
 
 		const now = this.clock.now();

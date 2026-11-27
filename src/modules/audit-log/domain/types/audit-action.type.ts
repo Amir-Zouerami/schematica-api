@@ -67,6 +67,7 @@ export const auditActions = [
 	'api_environment.updated',
 	'api_environment.deleted',
 	'comment.created',
+	'comment.edited',
 	'comment.resolved',
 	'comment.reopened',
 	'comment.deleted',
