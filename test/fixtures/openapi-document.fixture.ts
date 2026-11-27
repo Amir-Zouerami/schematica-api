@@ -356,11 +356,15 @@ export function createOpenApi31RoundTripFixture(): OpenApiJsonObject {
 
 /** Reads a JSON object from a fixture while keeping tests free of unsafe casts and `any`. */
 export function readFixtureObject(value: OpenApiJsonValue | undefined): OpenApiJsonObject {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+	if (!isJsonObject(value)) {
 		throw new Error('Expected fixture value to be a JSON object.');
 	}
 
 	return value;
+}
+
+function isJsonObject(value: OpenApiJsonValue | undefined): value is OpenApiJsonObject {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** Reads a JSON array from a fixture while keeping tests explicit about the expected shape. */

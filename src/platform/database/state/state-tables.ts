@@ -266,6 +266,7 @@ export const stateTables: readonly StateTable[] = [
 			integer('source_document_revision'),
 			text('source_document_etag'),
 			text('created_at'),
+			integer('contains_environment'),
 		],
 	},
 	{

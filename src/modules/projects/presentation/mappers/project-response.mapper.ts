@@ -1,6 +1,8 @@
 import type { ProjectReadModel } from '@/modules/projects/application/types/project-read-model.interface';
 import type { PaginatedResult } from '@/shared/application/types/pagination.type';
 
+import { projectEtag } from '@/modules/projects/domain/project-etag';
+
 import type { ProjectListResponseDto } from '../dto/project-list-response.dto';
 import type { ProjectResponseDto } from '../dto/project-response.dto';
 
@@ -14,6 +16,8 @@ export function toProjectResponseDto(project: ProjectReadModel): ProjectResponse
 		name: project.name,
 		description: project.description,
 		validation: { ...project.validation },
+		links: project.links.map((link) => ({ ...link })),
+		etag: projectEtag(project.updatedAt),
 		createdAt: project.createdAt,
 		updatedAt: project.updatedAt,
 	};

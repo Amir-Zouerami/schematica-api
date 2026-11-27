@@ -1,5 +1,6 @@
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
+import type { ProjectLink } from './project-link.interface';
 import type { ProjectValidationSettings } from './project-validation-settings.interface';
 
 /**
@@ -11,6 +12,7 @@ export interface ProjectState {
 	readonly name: string;
 	readonly description: string | null;
 	readonly validation: ProjectValidationSettings;
+	readonly links: readonly ProjectLink[];
 	readonly createdAt: Date;
 	readonly updatedAt: Date;
 }

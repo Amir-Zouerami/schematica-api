@@ -1,4 +1,6 @@
+import type { ProjectLink } from '@/modules/projects/domain/types/project-link.interface';
 import type { ProjectValidationSettings } from '@/modules/projects/domain/types/project-validation-settings.interface';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
@@ -7,8 +9,11 @@ import type { EntityId } from '@/shared/domain/types/entity-id.type';
  */
 export interface UpdateProjectCommand {
 	readonly projectId: EntityId;
-	readonly actorUserId: EntityId;
+	readonly actor: AuthenticatedActor;
+	/** The state the caller was editing. */
+	readonly expectedEtag: string;
 	readonly name?: string;
 	readonly description?: string | null;
 	readonly validation?: Partial<ProjectValidationSettings>;
+	readonly links?: readonly ProjectLink[];
 }

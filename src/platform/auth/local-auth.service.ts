@@ -210,6 +210,11 @@ export class LocalAuthService {
 		return this.sessions.deleteInactive(this.timestamp());
 	}
 
+	async findUser(userId: string): Promise<PublicAuthUser | null> {
+		const user = await this.users.findById(userId as EntityId);
+		return user === null ? null : toPublicUser(user);
+	}
+
 	async getUser(actor: AuthenticatedActor): Promise<PublicAuthUser> {
 		const user = await this.users.findById(actor.userId);
 		if (user === null) {

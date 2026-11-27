@@ -12,7 +12,7 @@
 		"healthcheck": "node dist/main.js healthcheck",
 		"database:check": "node dist/main.js database-check",
 		"database:check:build": "bun run build && node dist/main.js database-check",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "tsc --noEmit && tsc -p tsconfig.eslint.json --noEmit",
 		"typecheck:watch": "tsc --noEmit --watch",
 		"lint": "eslint .",
 		"format": "prettier --write .",

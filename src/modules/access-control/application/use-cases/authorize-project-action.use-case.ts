@@ -7,9 +7,9 @@ import { getProjectPermissionsForRole } from '@/modules/access-control/domain/pr
 import { ApplicationError } from '@/shared/application/application-error';
 
 import type { AuthorizeProjectActionCommand } from '../types/authorize-project-action.command';
-import type { ProjectMembershipRepository } from '../types/project-membership-repository.interface';
+import type { ProjectRoleResolver } from '../types/project-role-resolver.interface';
 
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '../tokens/access-control.tokens';
+import { PROJECT_ROLE_RESOLVER } from '../tokens/access-control.tokens';
 
 /**
  * Central project authorization use-case. Every future project-scoped module should call this before
@@ -20,27 +20,24 @@ export class AuthorizeProjectActionUseCase
 	implements ProjectAuthorizer, UseCase<AuthorizeProjectActionCommand, void>
 {
 	constructor(
-		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
-		private readonly memberships: ProjectMembershipRepository,
+		@Inject(PROJECT_ROLE_RESOLVER)
+		private readonly roles: ProjectRoleResolver,
 	) {}
 
 	async execute(command: AuthorizeProjectActionCommand): Promise<void> {
-		const membership = await this.memberships.findByProjectAndUser(
-			command.projectId,
-			command.actorUserId,
-		);
-		if (membership === null) {
+		const role = await this.roles.resolve(command.projectId, command.actorUserId);
+		if (role === null) {
 			throw new ApplicationError('FORBIDDEN', 'You are not a member of this project.');
 		}
 
-		const permissions = getProjectPermissionsForRole(membership.role);
+		const permissions = getProjectPermissionsForRole(role);
 		if (!permissions.includes(command.permission)) {
 			throw new ApplicationError(
 				'FORBIDDEN',
 				'Your project role does not allow this operation.',
 				{
 					details: {
-						role: membership.role,
+						role,
 						permission: command.permission,
 					},
 				},

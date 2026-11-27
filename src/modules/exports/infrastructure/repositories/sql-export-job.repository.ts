@@ -64,6 +64,7 @@ export class SqlExportJobRepository implements ExportJobRepository {
 				generated_at: artifact.metadata.generatedAt,
 				source_document_revision: artifact.metadata.sourceDocumentRevision,
 				source_document_etag: artifact.metadata.sourceDocumentEtag,
+				contains_environment: artifact.metadata.containsEnvironment === true ? 1 : 0,
 				created_at: toIsoText(state.createdAt),
 			},
 		);
@@ -134,6 +135,7 @@ function toExportJob(row: RowReader): ExportJob {
 				generatedAt: row.text('generated_at'),
 				sourceDocumentRevision: row.integer('source_document_revision'),
 				sourceDocumentEtag: row.text('source_document_etag'),
+				...(row.boolean('contains_environment') ? { containsEnvironment: true } : {}),
 			},
 		},
 		createdAt: row.date('created_at'),

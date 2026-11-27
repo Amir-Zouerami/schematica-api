@@ -1,3 +1,4 @@
+import type { ProjectLink } from '@/modules/projects/domain/types/project-link.interface';
 import type { ProjectValidationSettings } from '@/modules/projects/domain/types/project-validation-settings.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 
@@ -10,4 +11,5 @@ export interface CreateProjectCommand {
 	readonly name: string;
 	readonly description?: string | null;
 	readonly validation?: Partial<ProjectValidationSettings>;
+	readonly links?: readonly ProjectLink[];
 }

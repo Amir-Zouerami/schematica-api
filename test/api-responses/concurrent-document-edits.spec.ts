@@ -63,6 +63,7 @@ describe.each(databaseEngines)('concurrent document edits on $name', (engine) =>
 			name: 'Payments',
 			description: null,
 			validation: { lintPolicy: 'warn' },
+			links: [],
 			createdAt: new Date('2026-06-01T00:00:00.000Z'),
 			updatedAt: new Date('2026-06-01T00:00:00.000Z'),
 		});

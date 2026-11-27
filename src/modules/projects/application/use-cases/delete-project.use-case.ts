@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
 import type { ApiEnvironmentRepository } from '@/modules/api-environments/application/types/api-environment-repository.interface';
+import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
 import type { ExportJobRepository } from '@/modules/exports/application/types/export-job-repository.interface';
 import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
@@ -13,6 +14,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
+import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
 import { EXPORT_JOB_REPOSITORY } from '@/modules/exports/application/tokens/exports.tokens';
 import { PROJECT_NOTIFICATION_REPOSITORY } from '@/modules/notifications/application/tokens/notifications.tokens';
@@ -50,6 +52,8 @@ export class DeleteProjectUseCase implements UseCase<DeleteProjectCommand, void>
 		private readonly transactions: TransactionManager,
 		@Inject(PROJECT_AUTHORIZER)
 		private readonly authorizeProjectAction: ProjectAuthorizer,
+		@Inject(AUDIT_RECORDER)
+		private readonly audit: AuditRecorder,
 	) {}
 
 	async execute(command: DeleteProjectCommand): Promise<void> {
@@ -60,7 +64,7 @@ export class DeleteProjectUseCase implements UseCase<DeleteProjectCommand, void>
 
 		await this.authorizeProjectAction.execute({
 			projectId: command.projectId,
-			actorUserId: command.actorUserId,
+			actorUserId: command.actor.userId,
 			permission: 'project.delete',
 		});
 
@@ -77,6 +81,18 @@ export class DeleteProjectUseCase implements UseCase<DeleteProjectCommand, void>
 				await this.notifications.deleteByProject(command.projectId);
 				await this.invitations.deleteByProject(command.projectId);
 				await this.exportJobs.deleteByProject(command.projectId);
+				// Kept after the project is gone: this is the record that it existed.
+				await this.audit.execute({
+					projectId: command.projectId,
+					action: 'project.deleted',
+					actor: {
+						type: 'user',
+						id: command.actor.userId,
+						displayName: command.actor.displayName,
+					},
+					subject: { type: 'project', id: command.projectId },
+					summary: `Deleted the project ${project.name}.`,
+				});
 			},
 			{ label: 'project.delete' },
 		);

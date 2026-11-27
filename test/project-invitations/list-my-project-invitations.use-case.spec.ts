@@ -35,6 +35,7 @@ describe.each(databaseEngines)('invitations for the signed-in user on $name', (e
 				name: 'Payments',
 				description: null,
 				validation: { lintPolicy: 'warn' },
+				links: [],
 				createdAt: clock.now(),
 				updatedAt: clock.now(),
 			}),

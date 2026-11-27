@@ -8,6 +8,8 @@ export const teamsAccessAndAccountsMigration: Migration = {
 	version: 2,
 	name: 'teams-access-and-accounts',
 	script: `
+		ALTER TABLE export_jobs ADD COLUMN contains_environment INTEGER NOT NULL DEFAULT 0;
+
 		ALTER TABLE auth_users ADD COLUMN picture_key TEXT;
 		ALTER TABLE auth_users ADD COLUMN picture_type TEXT;
 

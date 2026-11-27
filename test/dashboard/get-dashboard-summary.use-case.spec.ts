@@ -22,6 +22,7 @@ import { Project } from '@/modules/projects/domain/project.entity';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
+import { rolesFromMemberships } from '../fixtures/project-roles.fixture';
 
 const userId = createEntityId();
 const firstProjectId = createEntityId();
@@ -56,10 +57,12 @@ describe('GetDashboardSummaryUseCase', () => {
 		});
 
 		const useCase = new GetDashboardSummaryUseCase(
-			new StaticMembershipRepository([
-				membership(firstProjectId, userId, 'owner'),
-				membership(secondProjectId, userId, 'viewer'),
-			]),
+			rolesFromMemberships(
+				new StaticMembershipRepository([
+					membership(firstProjectId, userId, 'owner'),
+					membership(secondProjectId, userId, 'viewer'),
+				]),
+			),
 			new StaticProjectRepository([
 				project(firstProjectId, 'قدیمی', new Date('2026-06-20T10:00:00.000Z')),
 				project(secondProjectId, 'جدید', new Date('2026-06-26T10:00:00.000Z')),
@@ -269,6 +272,7 @@ function project(projectId: EntityId, name: string, updatedAt: Date): Project {
 		name,
 		description: null,
 		validation: { lintPolicy: 'warn' },
+		links: [],
 		createdAt: new Date('2026-06-01T10:00:00.000Z'),
 		updatedAt,
 	});

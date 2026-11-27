@@ -68,7 +68,7 @@ describe('import HTTP contract mappers', () => {
 const documentState: OpenApiDocumentState = {
 	title: 'Contract API',
 	version: '1.0.0',
-	openapiVersion: '3.1.0',
+	openapiVersion: '3.1',
 	pathCount: 1,
 	operationCount: 1,
 	schemaCount: 0,

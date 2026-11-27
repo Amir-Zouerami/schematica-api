@@ -33,6 +33,7 @@ import { GetProjectWorkspaceSummaryUseCase } from '@/modules/workspace/applicati
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
+import { rolesFromMemberships } from '../fixtures/project-roles.fixture';
 
 const projectId = createEntityId();
 const actorUserId = createEntityId();
@@ -68,6 +69,9 @@ describe('GetProjectWorkspaceSummaryUseCase', () => {
 		});
 		const useCase = new GetProjectWorkspaceSummaryUseCase(
 			new StaticProjectRepository(project(projectId)),
+			rolesFromMemberships(
+				new StaticMembershipRepository([membership(projectId, actorUserId, 'editor')]),
+			),
 			new StaticMembershipRepository([
 				membership(projectId, actorUserId, 'editor'),
 				membership(projectId, otherUserId, 'viewer'),
@@ -384,6 +388,7 @@ function project(selectedProjectId: EntityId): Project {
 		name: 'Schematica',
 		description: 'API docs',
 		validation: { lintPolicy: 'warn' },
+		links: [],
 		createdAt: new Date('2026-06-01T00:00:00.000Z'),
 		updatedAt: new Date('2026-06-26T00:00:00.000Z'),
 	});

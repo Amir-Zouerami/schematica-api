@@ -8,9 +8,7 @@ import type { ApplyImportCommand } from '@/modules/imports/application/types/app
 import type { ImportJobRepository } from '@/modules/imports/application/types/import-job-repository.interface';
 import type { ParseOpenApiDocumentUseCase } from '@/modules/openapi-core/application/use-cases/parse-openapi-document.use-case';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
-import type { ApplicationError } from '@/shared/application/application-error';
 import type { Clock } from '@/shared/application/types/clock.interface';
-import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { ApplyImportUseCase } from '@/modules/imports/application/use-cases/apply-import.use-case';
@@ -21,6 +19,7 @@ import { Project } from '@/modules/projects/domain/project.entity';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
+import { passthroughTransactions } from '../fixtures/passthrough-transaction-manager.fixture';
 
 /** Import apply is a destructive document write, so it must obey the same revision guard as editors. */
 describe('ApplyImportUseCase revision preconditions', () => {
@@ -29,7 +28,7 @@ describe('ApplyImportUseCase revision preconditions', () => {
 
 		await expect(
 			harness.useCase.execute(harness.command({ expectedRevision: 3 })),
-		).rejects.toMatchObject<ApplicationError>({
+		).rejects.toMatchObject({
 			code: 'PRECONDITION_FAILED',
 			message: 'Active API document revision does not match If-Match.',
 		});
@@ -42,7 +41,7 @@ describe('ApplyImportUseCase revision preconditions', () => {
 
 		await expect(
 			harness.useCase.execute(harness.command({ expectedRevision: 1 })),
-		).rejects.toMatchObject<ApplicationError>({
+		).rejects.toMatchObject({
 			code: 'PRECONDITION_FAILED',
 			message:
 				'Active API document is absent; use revision 0 when applying the first import.',
@@ -134,11 +133,7 @@ function createHarness(options: { readonly currentRevision: number | null }) {
 		},
 	};
 	const clock: Clock = { now: () => new Date('2026-01-03T00:00:00.000Z') };
-	const transactions: TransactionManager = {
-		async withTransaction<TResult>(operation: () => Promise<TResult>): Promise<TResult> {
-			return operation();
-		},
-	};
+	const transactions = passthroughTransactions;
 	const authorize = {
 		async execute(): Promise<void> {},
 	} as unknown as AuthorizeProjectActionUseCase;

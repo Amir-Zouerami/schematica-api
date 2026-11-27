@@ -11,6 +11,7 @@ export function toProjectReadModel(project: Project): ProjectReadModel {
 		name: project.name,
 		description: project.description,
 		validation: project.validation,
+		links: project.links,
 		createdAt: project.createdAt.toISOString(),
 		updatedAt: project.updatedAt.toISOString(),
 	};

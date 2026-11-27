@@ -95,7 +95,7 @@ function createPersianDocsFixture(): OpenApiDocumentState {
 	return {
 		title: 'API فارسی',
 		version: '1.0.0',
-		openapiVersion: '3.1.0',
+		openapiVersion: '3.1',
 		pathCount: 1,
 		operationCount: 1,
 		schemaCount: 1,

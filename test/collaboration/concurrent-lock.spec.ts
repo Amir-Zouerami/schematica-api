@@ -41,6 +41,7 @@ describe.each(databaseEngines)('concurrent lock acquisition on $name', (engine) 
 				name: 'Payments',
 				description: null,
 				validation: { lintPolicy: 'warn' },
+				links: [],
 				createdAt: clock.now(),
 				updatedAt: clock.now(),
 			}),
@@ -59,7 +60,12 @@ describe.each(databaseEngines)('concurrent lock acquisition on $name', (engine) 
 				'execute'
 			> as AuthorizeProjectActionUseCase,
 			collaboration,
-			{ lockTtlSeconds: 60, presenceTtlSeconds: 45 },
+			{
+				lockTtlSeconds: 60,
+				presenceTtlSeconds: 45,
+				websocketEnabled: false,
+				websocketPath: '/socket.io',
+			},
 			clock,
 			new RecordAuditEventUseCase(new SqlAuditEventRepository(database), clock),
 			createTransactionManager(database),

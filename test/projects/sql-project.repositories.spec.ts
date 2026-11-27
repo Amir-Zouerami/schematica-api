@@ -16,6 +16,7 @@ function project(createdAt: string, overrides: { readonly name?: string } = {}):
 		name: overrides.name ?? 'Payments API',
 		description: null,
 		validation: { lintPolicy: 'warn' },
+		links: [],
 		createdAt: new Date(createdAt),
 		updatedAt: new Date(createdAt),
 	});
@@ -58,6 +59,7 @@ describe.each(databaseEngines)('project repositories on $name', (engine) => {
 				name: 'Ledger',
 				description: 'Core ledger',
 				validation: { lintPolicy: 'strict' },
+				links: [],
 				createdAt: new Date('2026-06-01T10:00:00.000Z'),
 				updatedAt: new Date('2026-06-02T10:00:00.000Z'),
 			});

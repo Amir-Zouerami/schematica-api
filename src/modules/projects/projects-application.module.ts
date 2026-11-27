@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AuditLogRecorderModule } from '@/modules/audit-log/audit-log-recorder.module';
 import { PROJECT_CREATOR } from '@/modules/projects/application/tokens/projects.tokens';
 import { ClockModule } from '@/platform/clock/clock.module';
 
@@ -9,7 +10,7 @@ import { ProjectsPersistenceModule } from './projects-persistence.module';
 
 /** Project use cases that other features run as well, without pulling in the project routes. */
 @Module({
-	imports: [ClockModule, AccessControlModule, ProjectsPersistenceModule],
+	imports: [AuditLogRecorderModule, ClockModule, AccessControlModule, ProjectsPersistenceModule],
 	providers: [
 		{ provide: PROJECT_CREATOR, useExisting: CreateProjectUseCase },
 		CreateProjectUseCase,

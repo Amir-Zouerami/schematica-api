@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { AdminAccessModule } from '@/modules/admin/admin-access.module';
+import { AuditLogRecorderModule } from '@/modules/audit-log/audit-log-recorder.module';
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
 
@@ -23,6 +25,8 @@ import { ProjectsPersistenceModule } from './projects-persistence.module';
  */
 @Module({
 	imports: [
+		AdminAccessModule,
+		AuditLogRecorderModule,
 		ClockModule,
 		IdentityModule,
 		AccessControlModule,

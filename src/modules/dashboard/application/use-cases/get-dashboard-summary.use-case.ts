@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
+import type { ProjectRoleResolver } from '@/modules/access-control/application/types/project-role-resolver.interface';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { ProjectNotificationRepository } from '@/modules/notifications/application/types/project-notification-repository.interface';
 import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
@@ -8,7 +8,7 @@ import type { ProjectRepository } from '@/modules/projects/application/types/pro
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
-import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { PROJECT_ROLE_RESOLVER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { PROJECT_NOTIFICATION_REPOSITORY } from '@/modules/notifications/application/tokens/notifications.tokens';
 import { collectOpenApiDocumentMetrics } from '@/modules/openapi-core/domain/openapi-document-metrics';
@@ -35,8 +35,8 @@ export class GetDashboardSummaryUseCase implements UseCase<
 	DashboardSummaryReadModel
 > {
 	constructor(
-		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
-		private readonly memberships: ProjectMembershipRepository,
+		@Inject(PROJECT_ROLE_RESOLVER)
+		private readonly roles: ProjectRoleResolver,
 		@Inject(PROJECT_REPOSITORY)
 		private readonly projects: ProjectRepository,
 		@Inject(API_DOCUMENT_REPOSITORY)
@@ -50,15 +50,13 @@ export class GetDashboardSummaryUseCase implements UseCase<
 	) {}
 
 	async execute(query: GetDashboardSummaryQuery): Promise<DashboardSummaryReadModel> {
-		const projectIds = await this.memberships.listProjectIdsByUser(query.actor.userId);
+		const projectIds = await this.roles.listProjectIds(query.actor.userId);
 		const projects = await this.projects.listByIds(projectIds, {
 			page: 1,
 			pageSize: Math.max(projectIds.length, 1),
 		});
-		const membershipRows = await Promise.all(
-			projects.items.map((project) =>
-				this.memberships.findByProjectAndUser(project.id, query.actor.userId),
-			),
+		const projectRolesByIndex = await Promise.all(
+			projects.items.map((project) => this.roles.resolve(project.id, query.actor.userId)),
 		);
 		const unreadCounts = await Promise.all(
 			projects.items.map((project) =>
@@ -75,18 +73,18 @@ export class GetDashboardSummaryUseCase implements UseCase<
 
 		const recentProjects = projects.items
 			.map((project, index): DashboardProjectReadModel | null => {
-				const membership = membershipRows[index] ?? null;
+				const role = projectRolesByIndex[index] ?? null;
 				const document = documents[index] ?? null;
 				const documentMetrics =
 					document === null
 						? null
 						: collectOpenApiDocumentMetrics(document.document.document);
-				if (membership === null) return null;
+				if (role === null) return null;
 				return {
 					id: project.id,
 					name: project.name,
 					description: project.description,
-					role: membership.role,
+					role,
 					unreadNotificationCount: unreadCounts[index] ?? 0,
 					document:
 						document === null || documentMetrics === null

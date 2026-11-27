@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
+import type { ProjectRoleResolver } from '@/modules/access-control/application/types/project-role-resolver.interface';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { ApiEnvironmentRepository } from '@/modules/api-environments/application/types/api-environment-repository.interface';
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
@@ -12,6 +13,7 @@ import type { ProjectRepository } from '@/modules/projects/application/types/pro
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
+import { PROJECT_ROLE_RESOLVER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { getProjectPermissionsForRole } from '@/modules/access-control/domain/project-permissions';
 import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
@@ -44,6 +46,8 @@ export class GetProjectWorkspaceSummaryUseCase implements UseCase<
 	constructor(
 		@Inject(PROJECT_REPOSITORY)
 		private readonly projects: ProjectRepository,
+		@Inject(PROJECT_ROLE_RESOLVER)
+		private readonly roles: ProjectRoleResolver,
 		@Inject(PROJECT_MEMBERSHIP_REPOSITORY)
 		private readonly memberships: ProjectMembershipRepository,
 		@Inject(API_DOCUMENT_REPOSITORY)
@@ -72,11 +76,8 @@ export class GetProjectWorkspaceSummaryUseCase implements UseCase<
 			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
 		}
 
-		const membership = await this.memberships.findByProjectAndUser(
-			query.projectId,
-			query.actor.userId,
-		);
-		if (membership === null) {
+		const role = await this.roles.resolve(query.projectId, query.actor.userId);
+		if (role === null) {
 			throw new ApplicationError('FORBIDDEN', 'You are not a member of this project.');
 		}
 
@@ -112,8 +113,8 @@ export class GetProjectWorkspaceSummaryUseCase implements UseCase<
 		return {
 			project: toProjectReadModel(project),
 			actor: {
-				role: membership.role,
-				permissions: getProjectPermissionsForRole(membership.role),
+				role: role,
+				permissions: getProjectPermissionsForRole(role),
 			},
 			document:
 				document === null || documentMetrics === null

@@ -13,6 +13,7 @@ import type { ProjectRepository } from '@/modules/projects/application/types/pro
 import type { PlatformDiagnosticsService } from '@/platform/diagnostics/platform-diagnostics.service';
 
 import { AdminDiagnosticsService } from '@/modules/admin/application/admin-diagnostics.service';
+import { toExportJobSummary } from '@/modules/exports/application/support/export-job-summary.mapper';
 import { ExportJob } from '@/modules/exports/domain/export-job.entity';
 import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
@@ -25,6 +26,7 @@ describe('AdminDiagnosticsService', () => {
 			id: parseEntityId('11111111-1111-4111-8111-111111111111'),
 			name: 'Alpha',
 			validation: { lintPolicy: 'strict' },
+			links: [],
 			createdAt: new Date('2026-01-01T00:00:00.000Z'),
 		});
 		const beta = Project.create({
@@ -39,6 +41,7 @@ describe('AdminDiagnosticsService', () => {
 			warnings: [
 				{
 					severity: 'warning',
+					category: 'spec',
 					code: 'UNICODE_QUERY_PRESERVED',
 					message: 'Persian query parameter preserved.',
 					path: '/paths/~1users/get/parameters/0',
@@ -132,11 +135,15 @@ function createDocumentRepository(
 				? [
 						{
 							projectId: document.projectId,
+							sourceImportJobId: document.sourceImportJobId,
 							revision: 1,
 							title: document.document.title,
 							version: document.document.version,
+							openapiVersion: document.document.openapiVersion,
+							pathCount: document.document.pathCount,
 							operationCount: document.document.operationCount,
-							updatedAt: document.updatedAt,
+							schemaCount: document.document.schemaCount,
+							createdAt: document.updatedAt,
 						},
 					]
 				: [],
@@ -165,6 +172,8 @@ function createExportRepository(
 		findById: async (jobId) => jobs.find((candidate) => candidate.id === jobId) ?? null,
 		listByProjectId: async (candidateProjectId) =>
 			candidateProjectId === projectId ? jobs : [],
+		listSummariesByProjectId: async (candidateProjectId) =>
+			candidateProjectId === projectId ? jobs.map(toExportJobSummary) : [],
 		deleteByProject: async () => undefined,
 	};
 }
@@ -255,6 +264,7 @@ function createPlatformDiagnostics(): PlatformDiagnosticsService {
 				notes: [],
 			},
 			validation: { policy: 'warn' },
+			links: [],
 			logging: {
 				level: 'info',
 				pretty: true,

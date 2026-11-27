@@ -86,6 +86,13 @@ export class ExportProjectApiDocumentUseCase implements UseCase<
 			actorUserId: command.actor.userId,
 			permission: 'export.create',
 		});
+		if (command.environmentId !== undefined) {
+			await this.authorizeProjectAction.execute({
+				projectId: command.projectId,
+				actorUserId: command.actor.userId,
+				permission: 'environment.read',
+			});
+		}
 
 		const document = await this.documents.findCurrentByProjectId(command.projectId);
 
@@ -109,6 +116,7 @@ export class ExportProjectApiDocumentUseCase implements UseCase<
 				generatedAt: createdAt.toISOString(),
 				sourceDocumentRevision,
 				sourceDocumentEtag: formatApiDocumentEtag(sourceDocumentRevision),
+				...(command.environmentId === undefined ? {} : { containsEnvironment: true }),
 			},
 		};
 		const exportJob = ExportJob.create({

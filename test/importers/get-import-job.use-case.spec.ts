@@ -29,6 +29,7 @@ describe('GetImportJobUseCase', () => {
 			warnings: [
 				{
 					severity: 'warning',
+					category: 'spec',
 					code: 'PERSIAN_DESCRIPTION',
 					message: 'توضیح فارسی حفظ شد',
 					path: '$.info.description',

@@ -3,6 +3,7 @@ import {
 	Controller,
 	Delete,
 	Get,
+	Headers,
 	HttpCode,
 	HttpStatus,
 	Param,
@@ -20,6 +21,7 @@ import {
 } from '@nestjs/swagger';
 
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { ApplicationError } from '@/shared/application/application-error';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import { CreateProjectUseCase } from '../application/use-cases/create-project.use-case';
@@ -60,6 +62,7 @@ export class ProjectsController {
 			name: body.name,
 			...(body.description === undefined ? {} : { description: body.description }),
 			...(body.validation === undefined ? {} : { validation: body.validation }),
+			...(body.links === undefined ? {} : { links: body.links }),
 		});
 
 		return toProjectResponseDto(project);
@@ -71,7 +74,9 @@ export class ProjectsController {
 	async list(@Query() query: ListProjectsQueryDto): Promise<ProjectListResponseDto> {
 		const actor = this.currentActor.getRequiredActor();
 		const projects = await this.listProjects.execute({
+			actor,
 			actorUserId: actor.userId,
+			scope: query.scope,
 			page: query.page,
 			pageSize: query.pageSize,
 		});
@@ -100,11 +105,17 @@ export class ProjectsController {
 	async update(
 		@Param('projectId', new ParseUUIDPipe({ version: '4' })) projectId: string,
 		@Body() body: UpdateProjectDto,
+		@Headers('if-match') ifMatch: string | undefined,
 	): Promise<ProjectResponseDto> {
 		const actor = this.currentActor.getRequiredActor();
+		if (ifMatch === undefined) {
+			throw new ApplicationError('PRECONDITION_REQUIRED', 'If-Match is required.');
+		}
 		const project = await this.updateProject.execute({
 			projectId: parseEntityId(projectId),
-			actorUserId: actor.userId,
+			actor,
+			expectedEtag: ifMatch,
+			...(body.links === undefined ? {} : { links: body.links }),
 			...(body.name === undefined ? {} : { name: body.name }),
 			...(body.description === undefined ? {} : { description: body.description }),
 			...(body.validation === undefined ? {} : { validation: body.validation }),
@@ -123,7 +134,7 @@ export class ProjectsController {
 		const actor = this.currentActor.getRequiredActor();
 		await this.deleteProject.execute({
 			projectId: parseEntityId(projectId),
-			actorUserId: actor.userId,
+			actor,
 		});
 	}
 }

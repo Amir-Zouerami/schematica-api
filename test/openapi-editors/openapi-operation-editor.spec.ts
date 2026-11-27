@@ -12,9 +12,9 @@ import {
 describe('OpenApiOperationEditor', () => {
 	it('moves an operation without losing raw operation fields or target path-item parameters', () => {
 		const editor = new OpenApiOperationEditor();
-		const document = createOpenApiDocumentFixture();
-		document.paths = {
-			...readFixtureObject(document.paths),
+		const fixture = createOpenApiDocumentFixture();
+		const withTarget = {
+			...readFixtureObject(fixture.paths),
 			'/accounts/{id}': {
 				parameters: [
 					{
@@ -25,6 +25,7 @@ describe('OpenApiOperationEditor', () => {
 				],
 			},
 		};
+		const document = { ...fixture, paths: withTarget };
 
 		const moved = editor.move(document, '/users/{id}', 'get', '/accounts/{id}', 'patch');
 		const paths = readFixtureObject(moved.paths);
@@ -92,7 +93,7 @@ describe('OpenApiOperationEditor', () => {
 		const paths = readFixtureObject(document.paths);
 		const pathItem = readFixtureObject(paths['/users/{id}']);
 		const rawOperation = readFixtureObject(pathItem.get);
-		rawOperation['x-legacy-note'] = 'حفظ این مقدار مهم است';
+		Object.assign(rawOperation, { 'x-legacy-note': 'حفظ این مقدار مهم است' });
 
 		const updated = editor.update(document, '/users/{id}', 'get', {
 			tags: ['کاربران', 'Users'],

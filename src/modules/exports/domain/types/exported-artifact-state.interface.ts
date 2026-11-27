@@ -18,5 +18,7 @@ export interface ExportedArtifactState {
 		readonly generatedAt: string;
 		readonly sourceDocumentRevision: number;
 		readonly sourceDocumentEtag: string;
+		/** Set when environment variables went into the file, which not everyone may read. */
+		readonly containsEnvironment?: boolean;
 	};
 }

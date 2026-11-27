@@ -45,6 +45,14 @@ export class GetExportArtifactUseCase implements UseCase<
 		if (exportJob === null || exportJob.projectId !== query.projectId) {
 			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Export artifact was not found.');
 		}
+		// Downloading must not reveal what the person could not have exported themselves.
+		if (exportJob.artifact.metadata.containsEnvironment === true) {
+			await this.authorizeProjectAction.execute({
+				projectId: query.projectId,
+				actorUserId: query.actor.userId,
+				permission: 'environment.read',
+			});
+		}
 
 		return {
 			job: toExportJobSummary(exportJob),

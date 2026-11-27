@@ -13,6 +13,7 @@ import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { FixedClock } from '../fixtures/fixed-clock';
+import { rolesFromMemberships } from '../fixtures/project-roles.fixture';
 import { createTransactionManager } from '../fixtures/sql-transaction-manager.fixture';
 
 const clock = new FixedClock(new Date('2026-06-10T00:00:00.000Z'));
@@ -32,6 +33,7 @@ describe.each(databaseEngines)('concurrent ownership changes on $name', (engine)
 				name: 'Payments',
 				description: null,
 				validation: { lintPolicy: 'warn' },
+				links: [],
 				createdAt: clock.now(),
 				updatedAt: clock.now(),
 			}),
@@ -62,7 +64,7 @@ describe.each(databaseEngines)('concurrent ownership changes on $name', (engine)
 		const useCase = new UpsertProjectMembershipUseCase(
 			memberships,
 			clock,
-			new AuthorizeProjectActionUseCase(memberships),
+			new AuthorizeProjectActionUseCase(rolesFromMemberships(memberships)),
 			createTransactionManager(database),
 		);
 		const demote = (actorUserId: typeof first, targetUserId: typeof first) =>
@@ -76,7 +78,7 @@ describe.each(databaseEngines)('concurrent ownership changes on $name', (engine)
 	it('keeps an owner when two owners remove each other', async () => {
 		const useCase = new DeleteProjectMembershipUseCase(
 			memberships,
-			new AuthorizeProjectActionUseCase(memberships),
+			new AuthorizeProjectActionUseCase(rolesFromMemberships(memberships)),
 			createTransactionManager(database),
 		);
 		const remove = (actorUserId: typeof first, targetUserId: typeof first) =>

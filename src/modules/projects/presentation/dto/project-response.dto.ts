@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import { ProjectLinkDto } from './project-link.dto';
 import { ProjectValidationSettingsDto } from './project-validation-settings.dto';
 
 export class ProjectResponseDto {
@@ -20,4 +21,10 @@ export class ProjectResponseDto {
 
 	@ApiProperty({ format: 'date-time' })
 	readonly updatedAt!: string;
+
+	@ApiProperty({ type: [ProjectLinkDto] })
+	readonly links!: readonly ProjectLinkDto[];
+
+	@ApiProperty({ description: 'Sent back as If-Match when updating the project.' })
+	readonly etag!: string;
 }

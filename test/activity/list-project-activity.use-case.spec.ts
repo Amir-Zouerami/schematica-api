@@ -15,6 +15,8 @@ import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { createEntityId } from '@/shared/domain/entity-id';
 
+import { rolesFromMemberships } from '../fixtures/project-roles.fixture';
+
 const projectId = createEntityId();
 const actorUserId = createEntityId();
 const commentThreadId = createEntityId();
@@ -68,7 +70,9 @@ describe('ListProjectActivityUseCase', () => {
 			]),
 			new StaticCommentRepository([comment]),
 			new AuthorizeProjectActionUseCase(
-				new StaticMembershipRepository([membership(actorUserId, 'viewer')]),
+				rolesFromMemberships(
+					new StaticMembershipRepository([membership(actorUserId, 'viewer')]),
+				),
 			),
 		);
 
@@ -125,6 +129,13 @@ class StaticAuditRepository implements AuditEventRepository {
 	constructor(private readonly events: readonly AuditEvent[]) {}
 
 	async append(): Promise<void> {}
+
+	async listAll(): Promise<PaginatedResult<AuditEvent>> {
+		return {
+			items: [...this.events],
+			meta: { page: 1, pageSize: 50, totalItems: this.events.length, totalPages: 1 },
+		};
+	}
 
 	async listByProjectId(
 		selectedProjectId: EntityId,

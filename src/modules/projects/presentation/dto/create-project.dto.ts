@@ -1,7 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { ArrayMaxSize, IsArray } from 'class-validator';
 import { IsOptional, IsString, MaxLength, MinLength, ValidateNested } from 'class-validator';
 
+import { ProjectLinkDto } from './project-link.dto';
 import { ProjectValidationSettingsDto } from './project-validation-settings.dto';
 
 /**
@@ -26,4 +28,12 @@ export class CreateProjectDto {
 	@ValidateNested()
 	@Type(() => ProjectValidationSettingsDto)
 	readonly validation?: ProjectValidationSettingsDto;
+
+	@ApiPropertyOptional({ type: [ProjectLinkDto] })
+	@IsOptional()
+	@IsArray()
+	@ArrayMaxSize(20)
+	@ValidateNested({ each: true })
+	@Type(() => ProjectLinkDto)
+	readonly links?: ProjectLinkDto[];
 }

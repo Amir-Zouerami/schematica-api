@@ -1,12 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectOwnerGranter } from '@/modules/access-control/application/types/project-owner-granter.interface';
+import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { ProjectCreator } from '@/modules/projects/application/types/project-creator.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_OWNER_GRANTER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
@@ -34,6 +36,8 @@ export class CreateProjectUseCase
 		private readonly transactions: TransactionManager,
 		@Inject(PROJECT_OWNER_GRANTER)
 		private readonly grantProjectOwner: ProjectOwnerGranter,
+		@Inject(AUDIT_RECORDER)
+		private readonly audit: AuditRecorder,
 	) {}
 
 	async execute(command: CreateProjectCommand): Promise<ProjectReadModel> {
@@ -42,6 +46,7 @@ export class CreateProjectUseCase
 			name: command.name,
 			description: command.description ?? null,
 			...(command.validation === undefined ? {} : { validation: command.validation }),
+			...(command.links === undefined ? {} : { links: command.links }),
 			createdAt: this.clock.now(),
 		});
 
@@ -51,6 +56,17 @@ export class CreateProjectUseCase
 				await this.grantProjectOwner.execute({
 					projectId: project.id,
 					ownerUserId: command.actor.userId,
+				});
+				await this.audit.execute({
+					projectId: project.id,
+					action: 'project.created',
+					actor: {
+						type: 'user',
+						id: command.actor.userId,
+						displayName: command.actor.displayName,
+					},
+					subject: { type: 'project', id: project.id },
+					summary: `Created the project ${project.name}.`,
 				});
 			},
 			{ label: 'project.create' },

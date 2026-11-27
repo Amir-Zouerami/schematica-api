@@ -76,6 +76,7 @@ describe.each(databaseEngines)('concurrent whole-document writes on $name', (eng
 				name: 'Payments',
 				description: null,
 				validation: { lintPolicy: 'warn' },
+				links: [],
 				createdAt: clock.now(),
 				updatedAt: clock.now(),
 			}),
@@ -172,7 +173,11 @@ describe.each(databaseEngines)('concurrent whole-document writes on $name', (eng
 				projectId,
 				sourceFormat: 'openapi-json',
 				document,
-				warnings,
+				warnings: warnings.flatMap((warning) =>
+					warning.severity === 'error'
+						? []
+						: [{ ...warning, severity: warning.severity }],
+				),
 				createdAt: clock.now(),
 			}),
 		);

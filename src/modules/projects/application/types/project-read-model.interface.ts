@@ -1,3 +1,4 @@
+import type { ProjectLink } from '@/modules/projects/domain/types/project-link.interface';
 import type { ProjectValidationSettings } from '@/modules/projects/domain/types/project-validation-settings.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
@@ -10,6 +11,7 @@ export interface ProjectReadModel {
 	readonly name: string;
 	readonly description: string | null;
 	readonly validation: ProjectValidationSettings;
+	readonly links: readonly ProjectLink[];
 	readonly createdAt: string;
 	readonly updatedAt: string;
 }
