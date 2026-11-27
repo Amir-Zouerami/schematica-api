@@ -80,6 +80,16 @@ export class SqlProjectGrantRepository implements ProjectGrantRepository {
 		return rows.map((row) => new RowReader(row).entityId('project_id'));
 	}
 
+	async listTeamMemberIds(projectId: EntityId): Promise<readonly EntityId[]> {
+		const rows = await this.database.all(
+			`SELECT DISTINCT m.user_id FROM project_team_grants g
+			 JOIN team_members m ON m.team_id = g.team_id
+			 WHERE g.project_id = ?`,
+			[projectId],
+		);
+		return rows.map((row) => new RowReader(row).entityId('user_id'));
+	}
+
 	async isDenied(projectId: EntityId, userId: EntityId): Promise<boolean> {
 		const rows = await this.database.all(
 			'SELECT 1 AS found FROM project_denials WHERE project_id = ? AND user_id = ?',

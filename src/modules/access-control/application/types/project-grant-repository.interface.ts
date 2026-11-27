@@ -7,6 +7,8 @@ export interface ProjectGrantRepository {
 	replace(projectId: EntityId, grants: ProjectGrants): Promise<void>;
 	listTeamRoles(projectId: EntityId, userId: EntityId): Promise<readonly ProjectRole[]>;
 	listProjectIdsByTeamMember(userId: EntityId): Promise<readonly EntityId[]>;
+	/** Everyone in a team that was given access. */
+	listTeamMemberIds(projectId: EntityId): Promise<readonly EntityId[]>;
 	isDenied(projectId: EntityId, userId: EntityId): Promise<boolean>;
 	listDeniedProjectIds(userId: EntityId): Promise<readonly EntityId[]>;
 }

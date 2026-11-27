@@ -7,29 +7,59 @@ import type { Clock } from '@/shared/application/types/clock.interface';
 import type { PaginatedResult } from '@/shared/application/types/pagination.type';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
+import { ProjectAudienceService } from '@/modules/access-control/application/project-audience.service';
 import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
 import { CreateProjectNotificationsUseCase } from '@/modules/notifications/application/use-cases/create-project-notifications.use-case';
 import { createEntityId } from '@/shared/domain/entity-id';
+
+import { noGrants } from '../fixtures/project-roles.fixture';
 
 const projectId = createEntityId();
 const actorUserId = createEntityId();
 const editorUserId = createEntityId();
 const viewerUserId = createEntityId();
 
+function createUseCase(
+	notifications: ProjectNotificationRepository,
+	memberships: readonly ProjectMembership[],
+	names: ReadonlyMap<string, string> = new Map(),
+): CreateProjectNotificationsUseCase {
+	return new CreateProjectNotificationsUseCase(
+		new ProjectAudienceService(new StaticMembershipRepository(memberships), noGrants),
+		{
+			listUsers: async () => [],
+			getUser: async () => {
+				throw new Error('not used');
+			},
+			findUser: async (userId) => {
+				const displayName = names.get(userId);
+				return displayName === undefined
+					? null
+					: {
+							id: userId as EntityId,
+							displayName,
+							email: 'x@example.com',
+							status: 'active',
+							systemRole: 'member',
+							hasPicture: false,
+						};
+			},
+		},
+		notifications,
+		new StaticClock(new Date('2026-06-26T10:00:00.000Z')),
+	);
+}
+
 /** Notification fan-out must never notify the actor or duplicate recipients. */
 describe('CreateProjectNotificationsUseCase', () => {
 	it('creates unread notifications for other project members only', async () => {
 		const notifications = new RecordingNotificationRepository();
-		const useCase = new CreateProjectNotificationsUseCase(
-			new StaticMembershipRepository([
-				membership(actorUserId, 'owner'),
-				membership(editorUserId, 'editor'),
-				membership(editorUserId, 'editor'),
-				membership(viewerUserId, 'viewer'),
-			]),
-			notifications,
-			new StaticClock(new Date('2026-06-26T10:00:00.000Z')),
-		);
+		const useCase = createUseCase(notifications, [
+			membership(actorUserId, 'owner'),
+			membership(editorUserId, 'editor'),
+			membership(editorUserId, 'editor'),
+			membership(viewerUserId, 'viewer'),
+		]);
 
 		await useCase.execute({
 			projectId,
@@ -66,6 +96,59 @@ describe('CreateProjectNotificationsUseCase', () => {
 		);
 		expect(states.every((state) => state.readAt === null)).toBe(true);
 		expect(states[0]?.subject.resource.label).toBe('GET /users توضیح');
+	});
+
+	it('tells a mentioned person they were mentioned, and on edits only newly named people', async () => {
+		const notifications = new RecordingNotificationRepository();
+		const useCase = createUseCase(
+			notifications,
+			[membership(editorUserId, 'editor'), membership(viewerUserId, 'viewer')],
+			new Map([
+				[editorUserId, 'رضا محمدی'],
+				[viewerUserId, 'Sara Karimi'],
+			]),
+		);
+		const command = {
+			projectId,
+			actor: {
+				userId: actorUserId,
+				displayName: 'Ava',
+				email: null,
+				systemRole: 'member' as const,
+				source: 'development-header' as const,
+			},
+			kind: 'comment.thread_created' as const,
+			title: 'New note',
+			body: 'body',
+			subject: {
+				type: 'comment_thread' as const,
+				id: createEntityId(),
+				resource: {
+					kind: 'api_operation' as const,
+					key: 'k',
+					label: null,
+					entityId: null,
+					path: '/users',
+					method: 'GET',
+					statusCode: null,
+					mediaType: null,
+					name: null,
+				},
+			},
+		};
+
+		const first = await useCase.execute({ ...command, mentions: { text: 'ببین @رضامحمدی.' } });
+		expect(first.map((n) => [n.recipientUserId, n.toState().kind])).toEqual([
+			[editorUserId, 'comment.mention'],
+			[viewerUserId, 'comment.thread_created'],
+		]);
+
+		const edited = await useCase.execute({
+			...command,
+			mentions: { text: '@رضامحمدی and @SaraKarimi', previousText: '@رضامحمدی' },
+			mentionsOnly: true,
+		});
+		expect(edited.map((n) => n.recipientUserId)).toEqual([viewerUserId]);
 	});
 });
 
@@ -136,6 +219,18 @@ class RecordingNotificationRepository implements ProjectNotificationRepository {
 	}
 
 	async markAllRead(): Promise<number> {
+		return 0;
+	}
+
+	async listInbox(): Promise<PaginatedResult<ProjectNotification>> {
+		return { items: [], meta: { page: 1, pageSize: 20, totalItems: 0, totalPages: 1 } };
+	}
+
+	async countUnreadInbox(): Promise<number> {
+		return 0;
+	}
+
+	async markInboxRead(): Promise<number> {
 		return 0;
 	}
 

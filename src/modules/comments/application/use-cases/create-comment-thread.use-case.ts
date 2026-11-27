@@ -86,6 +86,7 @@ export class CreateCommentThreadUseCase implements UseCase<
 					projectId: command.projectId,
 					actor: command.actor,
 					kind: 'comment.thread_created',
+					mentions: { text: threadState.body },
 					subject: toCommentThreadNotificationSubject(threadState),
 					title: notification.title,
 					body: notification.body,

@@ -6,7 +6,9 @@ import { AuditLogRecorderModule } from '@/modules/audit-log/audit-log-recorder.m
 import { ClockModule } from '@/platform/clock/clock.module';
 import { IdentityModule } from '@/platform/identity/identity.module';
 
+import { ProjectAudienceService } from './application/project-audience.service';
 import { ProjectRoleService } from './application/project-role.service';
+import { PROJECT_AUDIENCE } from './application/tokens/access-control.tokens';
 import {
 	PROJECT_GRANT_REPOSITORY,
 	PROJECT_ROLE_RESOLVER,
@@ -37,6 +39,8 @@ import { ProjectMembershipsController } from './presentation/project-memberships
 	controllers: [ProjectMembershipsController, ProjectAccessController],
 	providers: [
 		ProjectRoleService,
+		ProjectAudienceService,
+		{ provide: PROJECT_AUDIENCE, useExisting: ProjectAudienceService },
 		GetProjectAccessUseCase,
 		ReplaceProjectAccessUseCase,
 		{ provide: PROJECT_ROLE_RESOLVER, useExisting: ProjectRoleService },
@@ -60,6 +64,7 @@ import { ProjectMembershipsController } from './presentation/project-memberships
 		PROJECT_MEMBERSHIP_REPOSITORY,
 		PROJECT_GRANT_REPOSITORY,
 		PROJECT_ROLE_RESOLVER,
+		PROJECT_AUDIENCE,
 	],
 })
 export class AccessControlModule {}

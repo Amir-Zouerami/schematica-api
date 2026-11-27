@@ -223,6 +223,18 @@ class StaticNotificationRepository implements ProjectNotificationRepository {
 		return 0;
 	}
 
+	async listInbox(): Promise<PaginatedResult<ProjectNotification>> {
+		return { items: [], meta: { page: 1, pageSize: 20, totalItems: 0, totalPages: 1 } };
+	}
+
+	async countUnreadInbox(): Promise<number> {
+		return 0;
+	}
+
+	async markInboxRead(): Promise<number> {
+		return 0;
+	}
+
 	async deleteByProject(): Promise<void> {}
 }
 

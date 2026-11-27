@@ -4,13 +4,14 @@ import type { AccountDirectory } from '@/shared/application/types/account-direct
 
 import { ProjectRoleService } from '@/modules/access-control/application/project-role.service';
 
-const noGrants: ProjectGrantRepository = {
+export const noGrants: ProjectGrantRepository = {
 	get: async () => ({ teams: [], deniedUserIds: [] }),
 	replace: async () => undefined,
 	listTeamRoles: async () => [],
 	listProjectIdsByTeamMember: async () => [],
 	isDenied: async () => false,
 	listDeniedProjectIds: async () => [],
+	listTeamMemberIds: async () => [],
 };
 
 const noAccounts: Pick<AccountDirectory, 'findUser'> = { findUser: async () => null };

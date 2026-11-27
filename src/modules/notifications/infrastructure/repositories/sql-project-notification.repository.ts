@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import type { InboxInput } from '@/modules/notifications/application/types/project-notification-repository.interface';
 import type {
 	ListProjectNotificationsInput,
 	ProjectNotificationRepository,
@@ -15,6 +16,7 @@ import {
 } from '@/modules/comments/infrastructure/repositories/comment-resource.columns';
 import { ProjectNotification } from '@/modules/notifications/domain/project-notification.entity';
 import { projectNotificationKinds } from '@/modules/notifications/domain/types/notification-kind.type';
+import { placeholders } from '@/platform/database/sql/pagination';
 import { queryPage } from '@/platform/database/sql/pagination';
 import {
 	readCount,
@@ -81,6 +83,49 @@ export class SqlProjectNotificationRepository implements ProjectNotificationRepo
 		);
 	}
 
+	async listInbox(input: InboxInput): Promise<PaginatedResult<ProjectNotification>> {
+		if (input.projectIds.length === 0) {
+			return {
+				items: [],
+				meta: { page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 1 },
+			};
+		}
+		const { rows, meta } = await queryPage(this.database, {
+			select: '*',
+			from: 'project_notifications',
+			where: `${inProjects(input.projectIds)}${input.unreadOnly ? ' AND read_at IS NULL' : ''}`,
+			params: [input.recipientUserId, ...input.projectIds],
+			orderBy: 'created_at DESC, id',
+			page: input,
+		});
+		return { items: readRows(rows, toNotification), meta };
+	}
+
+	async countUnreadInbox(
+		recipientUserId: EntityId,
+		projectIds: readonly EntityId[],
+	): Promise<number> {
+		if (projectIds.length === 0) return 0;
+		const rows = await this.database.all(
+			`SELECT COUNT(*) AS total FROM project_notifications WHERE ${inProjects(projectIds)} AND read_at IS NULL`,
+			[recipientUserId, ...projectIds],
+		);
+		return readCount(rows);
+	}
+
+	async markInboxRead(
+		recipientUserId: EntityId,
+		projectIds: readonly EntityId[],
+		readAt: Date,
+	): Promise<number> {
+		if (projectIds.length === 0) return 0;
+		const instant = toIsoText(readAt);
+		return this.database.run(
+			`UPDATE project_notifications SET read_at = ?, updated_at = ? WHERE ${inProjects(projectIds)} AND read_at IS NULL`,
+			[instant, instant, recipientUserId, ...projectIds],
+		);
+	}
+
 	async deleteByProject(projectId: EntityId): Promise<void> {
 		await this.database.run('DELETE FROM project_notifications WHERE project_id = ?', [
 			projectId,
@@ -112,6 +157,9 @@ export class SqlProjectNotificationRepository implements ProjectNotificationRepo
 		);
 	}
 }
+
+const inProjects = (projectIds: readonly EntityId[]) =>
+	`recipient_user_id = ? AND project_id IN (${placeholders(projectIds.length)})`;
 
 function toNotification(row: RowReader): ProjectNotification {
 	return ProjectNotification.rehydrate({
