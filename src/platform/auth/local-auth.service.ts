@@ -161,6 +161,7 @@ export class LocalAuthService {
 		readonly userId: EntityId;
 		readonly status?: LocalAuthUserStatus;
 		readonly systemRole?: LocalAuthSystemRole;
+		readonly displayName?: string;
 	}): Promise<PublicAuthUser> {
 		return this.transactions.withTransaction(
 			async () => {
@@ -178,6 +179,9 @@ export class LocalAuthService {
 					...target,
 					status: nextStatus,
 					systemRole: nextSystemRole,
+					...(input.displayName === undefined
+						? {}
+						: { displayName: normalizeDisplayName(input.displayName) }),
 					updatedAt: now,
 				};
 				await this.users.save(updated);
@@ -192,6 +196,74 @@ export class LocalAuthService {
 				return toPublicUser(updated);
 			},
 			{ label: 'auth.administer_user' },
+		);
+	}
+
+	/** An account made for someone by an administrator, who tells them the password. */
+	async createUser(input: {
+		readonly email: string;
+		readonly displayName: string;
+		readonly password: string;
+		readonly systemRole: LocalAuthSystemRole;
+	}): Promise<PublicAuthUser> {
+		const email = normalizeEmail(input.email);
+		this.assertPasswordPolicy(input.password);
+		const password = await this.passwordHasher.hashPassword(input.password);
+
+		return this.transactions.withTransaction(
+			async () => {
+				if ((await this.users.findByEmail(email)) !== null) {
+					throw new ApplicationError(
+						'RESOURCE_CONFLICT',
+						'A user with this email already exists.',
+					);
+				}
+				const now = this.timestamp();
+				const user: LocalAuthUserState = {
+					id: createEntityId(),
+					email,
+					displayName: normalizeDisplayName(input.displayName),
+					passwordHash: password.hash,
+					passwordSalt: password.salt,
+					status: 'active',
+					systemRole: input.systemRole,
+					createdAt: now,
+					updatedAt: now,
+					lastLoginAt: null,
+				};
+				await this.users.save(user);
+				return toPublicUser(user);
+			},
+			{ label: 'auth.create_user' },
+		);
+	}
+
+	/** Replaces a forgotten password and signs the person out everywhere. */
+	async resetPassword(userId: EntityId, newPassword: string): Promise<PublicAuthUser> {
+		this.assertPasswordPolicy(newPassword);
+		const password = await this.passwordHasher.hashPassword(newPassword);
+
+		return this.transactions.withTransaction(
+			async () => {
+				const user = await this.users.findById(userId);
+				if (user === null) {
+					throw new ApplicationError('RESOURCE_NOT_FOUND', 'User was not found.');
+				}
+				const now = this.timestamp();
+				const updated: LocalAuthUserState = {
+					...user,
+					passwordHash: password.hash,
+					passwordSalt: password.salt,
+					updatedAt: now,
+				};
+				await this.users.save(updated);
+				await Promise.all([
+					this.sessions.revokeByUserId(userId, now),
+					this.apiTokens.revokeByUserId(userId, now),
+				]);
+				return toPublicUser(updated);
+			},
+			{ label: 'auth.reset_password' },
 		);
 	}
 
@@ -227,6 +299,7 @@ export class LocalAuthService {
 				createdAt: new Date(0).toISOString(),
 				updatedAt: new Date(0).toISOString(),
 				lastLoginAt: null,
+				hasPicture: false,
 			};
 		}
 		return toPublicUser(user);
@@ -536,6 +609,7 @@ function toPublicUser(user: LocalAuthUserState): PublicAuthUser {
 		createdAt: user.createdAt,
 		updatedAt: user.updatedAt,
 		lastLoginAt: user.lastLoginAt,
+		hasPicture: user.pictureKey !== undefined,
 	};
 }
 

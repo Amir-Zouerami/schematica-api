@@ -9,4 +9,5 @@ export interface Account {
 	readonly displayName: string;
 	readonly status: 'active' | 'disabled';
 	readonly systemRole: SystemRole;
+	readonly hasPicture: boolean;
 }

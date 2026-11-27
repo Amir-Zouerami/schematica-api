@@ -1,8 +1,10 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsString, MaxLength, MinLength } from 'class-validator';
 import { IsEnum, IsOptional } from 'class-validator';
 
+import { type SystemRole, systemRoles } from '@/shared/application/types/system-role.type';
+
 const userStatuses = ['active', 'disabled'] as const;
-const systemRoles = ['admin', 'member'] as const;
 
 /** Body DTO for admin-managed local user status and system role changes. */
 export class UpdateAdminUserDto {
@@ -14,5 +16,12 @@ export class UpdateAdminUserDto {
 	@ApiPropertyOptional({ enum: systemRoles })
 	@IsOptional()
 	@IsEnum(systemRoles)
-	readonly systemRole?: 'admin' | 'member';
+	readonly systemRole?: SystemRole;
+
+	@ApiPropertyOptional()
+	@IsOptional()
+	@IsString()
+	@MinLength(1)
+	@MaxLength(120)
+	readonly displayName?: string;
 }

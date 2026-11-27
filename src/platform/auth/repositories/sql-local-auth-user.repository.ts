@@ -66,6 +66,8 @@ export class SqlLocalAuthUserRepository implements LocalAuthUserRepository {
 					created_at: user.createdAt,
 					updated_at: user.updatedAt,
 					last_login_at: user.lastLoginAt,
+					picture_key: user.pictureKey ?? null,
+					picture_type: user.pictureType ?? null,
 				},
 			);
 		});
@@ -74,6 +76,8 @@ export class SqlLocalAuthUserRepository implements LocalAuthUserRepository {
 
 function toUserState(row: RowReader): LocalAuthUserState {
 	const systemRole = row.nullableOneOf('system_role', systemRoles);
+	const pictureKey = row.nullableText('picture_key');
+	const pictureType = row.nullableText('picture_type');
 	return {
 		id: row.entityId('id'),
 		email: row.text('email'),
@@ -85,6 +89,8 @@ function toUserState(row: RowReader): LocalAuthUserState {
 		createdAt: row.text('created_at'),
 		updatedAt: row.text('updated_at'),
 		lastLoginAt: row.nullableText('last_login_at'),
+		...(pictureKey === null ? {} : { pictureKey }),
+		...(pictureType === null ? {} : { pictureType }),
 	};
 }
 

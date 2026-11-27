@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import { type SystemRole, systemRoles } from '@/shared/application/types/system-role.type';
+
 /** User DTO exposed from instance admin endpoints. */
 export class AdminUserResponseDto {
 	@ApiProperty({ format: 'uuid' })
@@ -14,8 +16,8 @@ export class AdminUserResponseDto {
 	@ApiProperty({ enum: ['active', 'disabled'] })
 	readonly status!: 'active' | 'disabled';
 
-	@ApiProperty({ enum: ['admin', 'member'] })
-	readonly systemRole!: 'admin' | 'member';
+	@ApiProperty({ enum: systemRoles })
+	readonly systemRole!: SystemRole;
 
 	@ApiProperty({ format: 'date-time' })
 	readonly createdAt!: string;

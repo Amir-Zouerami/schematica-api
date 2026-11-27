@@ -1,4 +1,5 @@
 /** Repository token for local state backup and restore operations. */
+export const ACCOUNT_ADMINISTRATION = Symbol('ACCOUNT_ADMINISTRATION');
 export const PLATFORM_DIAGNOSTICS_PROVIDER = Symbol('PLATFORM_DIAGNOSTICS_PROVIDER');
 export const LOCAL_STATE_SNAPSHOT_REPOSITORY = Symbol('LOCAL_STATE_SNAPSHOT_REPOSITORY');
 

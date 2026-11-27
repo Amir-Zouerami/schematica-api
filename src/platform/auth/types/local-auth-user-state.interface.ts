@@ -15,4 +15,6 @@ export interface LocalAuthUserState {
 	readonly createdAt: string;
 	readonly updatedAt: string;
 	readonly lastLoginAt: string | null;
+	readonly pictureKey?: string;
+	readonly pictureType?: string;
 }

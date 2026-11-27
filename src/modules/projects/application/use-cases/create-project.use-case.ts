@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ProjectOwnerGranter } from '@/modules/access-control/application/types/project-owner-granter.interface';
 import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { ProjectCreator } from '@/modules/projects/application/types/project-creator.interface';
+import type { AccountDirectory } from '@/shared/application/types/account-directory.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
@@ -10,6 +11,8 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_OWNER_GRANTER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { Project } from '@/modules/projects/domain/project.entity';
+import { ApplicationError } from '@/shared/application/application-error';
+import { ACCOUNT_DIRECTORY } from '@/shared/application/tokens/account-directory.token';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import { createEntityId } from '@/shared/domain/entity-id';
@@ -38,9 +41,16 @@ export class CreateProjectUseCase
 		private readonly grantProjectOwner: ProjectOwnerGranter,
 		@Inject(AUDIT_RECORDER)
 		private readonly audit: AuditRecorder,
+		@Inject(ACCOUNT_DIRECTORY)
+		private readonly accounts: AccountDirectory,
 	) {}
 
 	async execute(command: CreateProjectCommand): Promise<ProjectReadModel> {
+		const account = await this.accounts.findUser(command.actor.userId);
+		if (account?.systemRole === 'guest') {
+			throw new ApplicationError('FORBIDDEN', 'Guests cannot create projects.');
+		}
+
 		const project = Project.create({
 			id: createEntityId(),
 			name: command.name,

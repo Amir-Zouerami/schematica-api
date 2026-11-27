@@ -1,0 +1,1 @@
+export const PROFILE_PICTURES = Symbol('PROFILE_PICTURES');

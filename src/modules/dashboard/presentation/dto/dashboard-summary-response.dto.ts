@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import { type SystemRole, systemRoles } from '@/shared/application/types/system-role.type';
+
 export class DashboardUserResponseDto {
 	@ApiProperty()
 	id!: string;
@@ -10,8 +12,8 @@ export class DashboardUserResponseDto {
 	@ApiProperty({ nullable: true, example: 'ava@example.com' })
 	email!: string | null;
 
-	@ApiProperty({ enum: ['admin', 'member'] })
-	systemRole!: 'admin' | 'member';
+	@ApiProperty({ enum: systemRoles })
+	systemRole!: SystemRole;
 }
 
 export class DashboardProjectDocumentResponseDto {
