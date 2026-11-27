@@ -1,0 +1,83 @@
+import { Module } from '@nestjs/common';
+
+import { ClockModule } from '@/platform/clock/clock.module';
+import { AccessControlModule } from '../access-control/access-control.module';
+import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
+import { AuditLogModule } from '../audit-log/audit-log.module';
+import { OpenApiCoreModule } from '../openapi-core/openapi-core.module';
+import { ProjectsPersistenceModule } from '../projects/projects-persistence.module';
+import { DefaultImporterRegistry } from './application/registries/default-importer-registry.service';
+import {
+	CURL_IMPORTER,
+	IMPORTER_REGISTRY,
+	INSOMNIA_COLLECTION_IMPORTER,
+	OPENAPI_JSON_IMPORTER,
+	OPENAPI_YAML_IMPORTER,
+	POSTMAN_COLLECTION_IMPORTER,
+	REGISTERED_IMPORTERS,
+} from './application/tokens/imports.tokens';
+import { ApplyImportUseCase } from './application/use-cases/apply-import.use-case';
+import { PreviewImportUseCase } from './application/use-cases/preview-import.use-case';
+import { OpenApiImportDiffService } from './domain/services/openapi-import-diff.service';
+import { OpenApiImportMergeService } from './domain/services/openapi-import-merge.service';
+import { CurlImporter } from './infrastructure/importers/curl.importer';
+import { InsomniaCollectionImporter } from './infrastructure/importers/insomnia-collection.importer';
+import { OpenApiJsonImporter } from './infrastructure/importers/openapi-json.importer';
+import { OpenApiYamlImporter } from './infrastructure/importers/openapi-yaml.importer';
+import { PostmanCollectionImporter } from './infrastructure/importers/postman-collection.importer';
+import { ImportsPersistenceModule } from './imports-persistence.module';
+
+/** The preview and apply pipeline with its importers, usable without the import routes. */
+@Module({
+	imports: [
+		AccessControlModule,
+		ApiDocumentsPersistenceModule,
+		AuditLogModule,
+		ClockModule,
+		OpenApiCoreModule,
+		ProjectsPersistenceModule,
+		ImportsPersistenceModule,
+	],
+	providers: [
+		PreviewImportUseCase,
+		ApplyImportUseCase,
+		OpenApiImportDiffService,
+		OpenApiImportMergeService,
+		{ provide: OPENAPI_JSON_IMPORTER, useClass: OpenApiJsonImporter },
+		{ provide: OPENAPI_YAML_IMPORTER, useClass: OpenApiYamlImporter },
+		{ provide: CURL_IMPORTER, useClass: CurlImporter },
+		{ provide: POSTMAN_COLLECTION_IMPORTER, useClass: PostmanCollectionImporter },
+		{ provide: INSOMNIA_COLLECTION_IMPORTER, useClass: InsomniaCollectionImporter },
+		{
+			provide: REGISTERED_IMPORTERS,
+			useFactory: (
+				openApiJsonImporter: OpenApiJsonImporter,
+				openApiYamlImporter: OpenApiYamlImporter,
+				curlImporter: CurlImporter,
+				postmanCollectionImporter: PostmanCollectionImporter,
+				insomniaCollectionImporter: InsomniaCollectionImporter,
+			) => [
+				openApiJsonImporter,
+				openApiYamlImporter,
+				curlImporter,
+				postmanCollectionImporter,
+				insomniaCollectionImporter,
+			],
+			inject: [
+				OPENAPI_JSON_IMPORTER,
+				OPENAPI_YAML_IMPORTER,
+				CURL_IMPORTER,
+				POSTMAN_COLLECTION_IMPORTER,
+				INSOMNIA_COLLECTION_IMPORTER,
+			],
+		},
+		{ provide: IMPORTER_REGISTRY, useClass: DefaultImporterRegistry },
+	],
+	exports: [
+		PreviewImportUseCase,
+		ApplyImportUseCase,
+		OpenApiImportDiffService,
+		IMPORTER_REGISTRY,
+	],
+})
+export class ImportsApplicationModule {}

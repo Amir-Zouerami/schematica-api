@@ -2,6 +2,7 @@ export type CliCommandName =
 	| 'serve'
 	| 'healthcheck'
 	| 'database-check'
+	| 'add-samples'
 	| 'production-check'
 	| 'init-config'
 	| 'help';
@@ -16,6 +17,7 @@ const knownCommands = new Set<CliCommandName>([
 	'serve',
 	'healthcheck',
 	'database-check',
+	'add-samples',
 	'production-check',
 	'init-config',
 	'help',

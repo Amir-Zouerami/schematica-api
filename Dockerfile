@@ -16,6 +16,7 @@ ENV RELEASE_ARTIFACT_KIND=docker
 ENV RELEASE_CHANNEL=docker
 ENV RELEASE_ROOT=/app
 COPY package.json ./package.json
+COPY LICENSE THIRD_PARTY_NOTICES.md ./
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/public ./public

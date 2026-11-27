@@ -4,6 +4,7 @@ Usage:
   schematica serve [--config .env] [--host 0.0.0.0] [--port 3000] [--data-dir ./data]
   schematica healthcheck [--config .env] [--url http://127.0.0.1:3000/api/v3/health]
   schematica database-check [--config .env] [--database-provider sqlite] [--database-url file:./data/schematica.sqlite]
+  schematica add-samples [--config .env]   Give sample projects to accounts that have none
   schematica production-check [--config .env] [--strict] [--json]
   schematica init-config [--config .env] [--force]
 

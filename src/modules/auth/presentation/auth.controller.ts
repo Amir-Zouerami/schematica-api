@@ -14,6 +14,9 @@ import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestj
 import { LocalAuthService } from '@/platform/auth/local-auth.service';
 import { PublicRoute } from '@/platform/auth/public-route.decorator';
 import { CurrentActorService } from '@/platform/identity/current-actor.service';
+import { AppLoggerService } from '@/platform/logger/app-logger.service';
+import { AddSampleProjectsUseCase } from '@/modules/samples/application/use-cases/add-sample-projects.use-case';
+import type { PublicAuthUser } from '@/platform/auth/types/public-auth-user.interface';
 import { parseEntityId } from '@/shared/domain/entity-id';
 import { AuthApiTokenCreatedResponseDto } from './dto/auth-api-token-created-response.dto';
 import { AuthApiTokenListResponseDto } from './dto/auth-api-token-list-response.dto';
@@ -46,6 +49,8 @@ export class AuthController {
 	constructor(
 		private readonly auth: LocalAuthService,
 		private readonly currentActor: CurrentActorService,
+		private readonly addSampleProjects: AddSampleProjectsUseCase,
+		private readonly logger: AppLoggerService,
 	) {}
 
 	@PublicRoute()
@@ -54,6 +59,7 @@ export class AuthController {
 	@ApiCreatedResponse({ type: AuthTokenResponseDto })
 	async register(@Body() body: RegisterRequestDto): Promise<AuthTokenResponseDto> {
 		const result = await this.auth.register(body);
+		await this.welcome(result.user);
 		return toAuthTokenResponseDto(result);
 	}
 
@@ -165,6 +171,24 @@ export class AuthController {
 			parseEntityId(sessionId),
 		);
 		return toAuthSessionResponseDto(session);
+	}
+
+	/** The account already exists here, so a failing sample must not fail the registration. */
+	private async welcome(user: PublicAuthUser): Promise<void> {
+		try {
+			await this.addSampleProjects.execute({
+				userId: user.id,
+				displayName: user.displayName,
+				email: user.email,
+				systemRole: user.systemRole,
+				source: 'local-session',
+			});
+		} catch (error) {
+			this.logger.error('Sample projects could not be added to a new account.', {
+				userId: user.id,
+				reason: error instanceof Error ? error.message : String(error),
+			});
+		}
 	}
 }
 

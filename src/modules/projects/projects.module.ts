@@ -8,12 +8,12 @@ import { CommentsPersistenceModule } from '../comments/comments-persistence.modu
 import { NotificationsPersistenceModule } from '../notifications/notifications-persistence.module';
 import { ExportsPersistenceModule } from '../exports/exports-persistence.module';
 import { ProjectInvitationsPersistenceModule } from '../project-invitations/project-invitations-persistence.module';
-import { CreateProjectUseCase } from './application/use-cases/create-project.use-case';
 import { DeleteProjectUseCase } from './application/use-cases/delete-project.use-case';
 import { GetProjectUseCase } from './application/use-cases/get-project.use-case';
 import { ListProjectsUseCase } from './application/use-cases/list-projects.use-case';
 import { UpdateProjectUseCase } from './application/use-cases/update-project.use-case';
 import { ProjectsController } from './presentation/projects.controller';
+import { ProjectsApplicationModule } from './projects-application.module';
 import { ProjectsPersistenceModule } from './projects-persistence.module';
 
 /**
@@ -27,19 +27,14 @@ import { ProjectsPersistenceModule } from './projects-persistence.module';
 		AccessControlModule,
 		ApiEnvironmentsPersistenceModule,
 		ProjectsPersistenceModule,
+		ProjectsApplicationModule,
 		CommentsPersistenceModule,
 		NotificationsPersistenceModule,
 		ProjectInvitationsPersistenceModule,
 		ExportsPersistenceModule,
 	],
 	controllers: [ProjectsController],
-	providers: [
-		CreateProjectUseCase,
-		ListProjectsUseCase,
-		GetProjectUseCase,
-		UpdateProjectUseCase,
-		DeleteProjectUseCase,
-	],
+	providers: [ListProjectsUseCase, GetProjectUseCase, UpdateProjectUseCase, DeleteProjectUseCase],
 	exports: [],
 })
 export class ProjectsModule {}

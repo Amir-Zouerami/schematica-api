@@ -74,6 +74,13 @@ installation.
 shortcut that treats requests without a token as an admin user. Both are off by default, and the
 production check rejects them.
 
+## Sample projects
+
+Every new account starts with its own copy of two sample projects, Scalar Galaxy and Swagger
+Petstore (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). They are ordinary projects that can
+be edited or deleted. To add them to existing accounts that have no project, run
+`node dist/main.js add-samples` while the server is stopped.
+
 ## OpenAPI validation
 
 Imports and edits are checked with the Spectral `oas` ruleset. Every finding has a category, so a document is never rejected for style:

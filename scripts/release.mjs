@@ -27,6 +27,7 @@ mkdirSync(artifactRoot, { recursive: true });
 
 copyIfExists(join(root, 'public'), join(artifactRoot, 'public'));
 copyIfExists(join(root, '.env.example'), join(artifactRoot, '.env.example'));
+copyIfExists(join(root, 'THIRD_PARTY_NOTICES.md'), join(artifactRoot, 'THIRD_PARTY_NOTICES.md'));
 
 if (artifact === 'binary') {
 	const binaryName = process.platform === 'win32' ? 'schematica-api.exe' : 'schematica-api';

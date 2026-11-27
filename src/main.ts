@@ -11,6 +11,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { EnvService } from './platform/config/env.service';
 import { loadRuntimeEnvironment } from './platform/config/runtime-env-loader';
+import { AddSamplesToEmptyAccountsUseCase } from './modules/samples/application/use-cases/add-samples-to-empty-accounts.use-case';
 import { buildProductionReadinessReport } from './platform/deployment/production-readiness-check';
 import { FrontendAssetsService } from './platform/frontend/frontend-assets.service';
 import { registerFrontendAssets } from './platform/frontend/register-frontend-assets';
@@ -48,6 +49,9 @@ export async function runMain(argv: readonly string[]): Promise<void> {
 				return;
 			case 'database-check':
 				await databaseCheck(parsed.flags);
+				return;
+			case 'add-samples':
+				await addSamples(parsed.flags);
 				return;
 			case 'production-check':
 				productionCheck(parsed.flags);
@@ -133,6 +137,17 @@ async function databaseCheck(flags: Readonly<Record<string, string>>): Promise<v
 		);
 	} finally {
 		await database.close();
+	}
+}
+
+async function addSamples(flags: Readonly<Record<string, string>>): Promise<void> {
+	loadRuntimeEnvironment({ flags });
+	const context = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
+	try {
+		const { accounts } = await context.get(AddSamplesToEmptyAccountsUseCase).execute();
+		process.stdout.write(`Added sample projects to ${String(accounts)} account(s).\n`);
+	} finally {
+		await context.close();
 	}
 }
 
