@@ -6,6 +6,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
@@ -14,7 +15,6 @@ import type { ApiEnvironmentRepository } from '../types/api-environment-reposito
 import type { DeleteApiEnvironmentResult } from '../types/api-environment.result';
 import type { DeleteApiEnvironmentCommand } from '../types/delete-api-environment.command';
 
-import { toAuditActor } from '../support/audit-actor.mapper';
 import { API_ENVIRONMENT_REPOSITORY } from '../tokens/api-environments.tokens';
 
 /** Deletes one project environment after checking both membership and ownership of the environment. */

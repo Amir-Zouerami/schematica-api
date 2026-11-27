@@ -6,6 +6,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
@@ -14,7 +15,6 @@ import type { CommentThreadRepository } from '../types/comment-thread-repository
 import type { DeleteCommentThreadResult } from '../types/comment-thread.result';
 import type { DeleteCommentThreadCommand } from '../types/delete-comment-thread.command';
 
-import { toAuditActor } from '../support/audit-actor.mapper';
 import { COMMENT_THREAD_REPOSITORY } from '../tokens/comments.tokens';
 
 /** Deletes a comment thread for moderation or cleanup while preserving an audit trail. */

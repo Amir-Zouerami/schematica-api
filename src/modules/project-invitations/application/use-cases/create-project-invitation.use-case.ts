@@ -9,6 +9,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import {
 	normalizeInvitationEmail,
@@ -24,10 +25,7 @@ import type { ProjectInvitationReadModel } from '../types/project-invitation-rea
 import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
 
 import { toProjectInvitationReadModel } from '../project-invitation.mapper';
-import {
-	toAuditActor,
-	toProjectInvitationInviter,
-} from '../support/project-invitation-actor.mapper';
+import { toProjectInvitationInviter } from '../support/project-invitation-actor.mapper';
 import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
 
 const invitationLifetimeDays = 14;

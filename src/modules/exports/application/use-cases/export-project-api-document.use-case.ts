@@ -19,6 +19,7 @@ import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/
 import { formatApiDocumentEtag } from '@/modules/api-documents/application/support/api-document-etag';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { API_ENVIRONMENT_REPOSITORY } from '@/modules/api-environments/application/tokens/api-environments.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_EVENT_REPOSITORY } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
 import { ExportJob } from '@/modules/exports/domain/export-job.entity';
@@ -37,7 +38,6 @@ import type { ExportProjectApiDocumentCommand } from '../types/export-project-ap
 import type { ExportProjectApiDocumentResult } from '../types/export-project-api-document.result';
 import type { ExporterRegistry } from '../types/exporter-registry.interface';
 
-import { toAuditActor } from '../support/audit-actor.mapper';
 import { buildSelectedOperationWarnings } from '../support/export-selected-operation-warnings';
 import { EXPORT_JOB_REPOSITORY, EXPORTER_REGISTRY } from '../tokens/exports.tokens';
 

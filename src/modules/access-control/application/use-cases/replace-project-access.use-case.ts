@@ -10,6 +10,7 @@ import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { projectAccessEtag } from '@/modules/access-control/domain/project-access-etag';
 import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -99,7 +100,7 @@ export class ReplaceProjectAccessUseCase implements UseCase<
 				await this.audit.execute({
 					projectId,
 					action: 'project.access_updated',
-					actor: { type: 'user', id: actor.userId, displayName: actor.displayName },
+					actor: toAuditActor(actor),
 					subject: { type: 'project', id: projectId },
 					summary: 'Changed who can access the project.',
 					metadata: {

@@ -5,13 +5,13 @@ import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 /**
  * Command used by application use-cases to append audit history without depending on HTTP, storage,
- * or authentication implementations. Actor is optional until the auth module exists.
+ * or authentication implementations.
  */
 export interface RecordAuditEventCommand {
 	/** Null for events about the instance itself, such as accounts and teams. */
 	readonly projectId: EntityId | null;
 	readonly action: AuditAction;
-	readonly actor?: AuditActorState;
+	readonly actor: AuditActorState;
 	readonly subject: AuditSubjectState;
 	readonly summary: string;
 	readonly metadata?: Readonly<Record<string, unknown>>;

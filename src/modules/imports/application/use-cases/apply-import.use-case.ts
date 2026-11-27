@@ -14,6 +14,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { assertCurrentRevision } from '@/modules/api-documents/application/support/assert-current-revision';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
 import { OpenApiImportMergeService } from '@/modules/imports/domain/services/openapi-import-merge.service';
@@ -184,6 +185,7 @@ export class ApplyImportUseCase
 				await this.recordAuditEvent.execute({
 					projectId: command.projectId,
 					action: 'project.import_applied',
+					actor: toAuditActor(command.actor),
 					subject: { type: 'import_job', id: importJob.id },
 					summary: `Applied ${importJob.sourceFormat} import to project with ${command.mode} mode.`,
 					metadata: {

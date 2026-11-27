@@ -12,6 +12,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { OpenApiRequestEditor } from '@/modules/api-requests/domain/openapi-request-editor.service';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { OPENAPI_DOCUMENT_PARSER } from '@/modules/openapi-core/application/tokens/openapi-core.tokens';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
@@ -21,8 +22,6 @@ import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-man
 
 import type { DeleteApiRequestBodyExampleCommand } from '../types/delete-api-request-body-example.command';
 import type { DeleteApiRequestBodyExampleResult } from '../types/delete-api-request-body-example.result';
-
-import { toAuditActor } from '../support/audit-actor.mapper';
 
 /** Deletes one named requestBody example while preserving sibling examples under the media type. */
 @Injectable()

@@ -7,6 +7,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { CollaborationLock } from '@/modules/collaboration/domain/collaboration-lock.entity';
 import { ApplicationError } from '@/shared/application/application-error';
@@ -19,7 +20,6 @@ import type { CollaborationPolicy } from '../types/collaboration-policy.interfac
 import type { CollaborationRepository } from '../types/collaboration-repository.interface';
 import type { CollaborationLockResult } from '../types/collaboration-results';
 
-import { toAuditActorState } from '../support/audit-actor.mapper';
 import { toCollaborationActorState } from '../support/collaboration-actor.mapper';
 import { COLLABORATION_POLICY, COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
 
@@ -101,7 +101,7 @@ export class AcquireCollaborationLockUseCase implements UseCase<
 					await this.audit.execute({
 						projectId: command.projectId,
 						action: 'collaboration.lock_acquired',
-						actor: toAuditActorState(command.actor),
+						actor: toAuditActor(command.actor),
 						subject: { type: 'collaboration_lock', id: lock.id },
 						summary: 'A collaboration edit lock was acquired.',
 						metadata: {

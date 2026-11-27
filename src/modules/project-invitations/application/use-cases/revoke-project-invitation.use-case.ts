@@ -7,6 +7,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -15,7 +16,6 @@ import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-man
 import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
 import type { RevokeProjectInvitationCommand } from '../types/revoke-project-invitation.command';
 
-import { toAuditActor } from '../support/project-invitation-actor.mapper';
 import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
 
 /** Revokes a pending project invitation without deleting its audit-visible state. */

@@ -12,6 +12,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { OpenApiComponentExampleEditor } from '@/modules/api-components/domain/openapi-component-example-editor.service';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { OPENAPI_DOCUMENT_PARSER } from '@/modules/openapi-core/application/tokens/openapi-core.tokens';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
@@ -21,8 +22,6 @@ import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-man
 
 import type { UpsertApiComponentExampleCommand } from '../types/upsert-api-component-example.command';
 import type { UpsertApiComponentExampleResult } from '../types/upsert-api-component-example.result';
-
-import { toAuditActor } from '../support/audit-actor.mapper';
 
 /** Creates or replaces one reusable component example. */
 @Injectable()

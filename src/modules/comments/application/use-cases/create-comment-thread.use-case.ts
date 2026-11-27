@@ -8,6 +8,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
 import { PROJECT_NOTIFIER } from '@/modules/notifications/application/tokens/notifications.tokens';
@@ -18,7 +19,6 @@ import type { CommentThreadRepository } from '../types/comment-thread-repository
 import type { CommentThreadResult } from '../types/comment-thread.result';
 import type { CreateCommentThreadCommand } from '../types/create-comment-thread.command';
 
-import { toAuditActor } from '../support/audit-actor.mapper';
 import { toCommentAuthor } from '../support/comment-author.mapper';
 import {
 	buildCommentCreatedNotification,

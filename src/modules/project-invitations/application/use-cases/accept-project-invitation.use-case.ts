@@ -8,6 +8,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_MEMBERSHIP_REPOSITORY } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { ProjectMembership } from '@/modules/access-control/domain/project-membership.entity';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { normalizeInvitationEmail } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { ApplicationError } from '@/shared/application/application-error';
@@ -19,7 +20,6 @@ import type { ProjectInvitationReadModel } from '../types/project-invitation-rea
 import type { ProjectInvitationRepository } from '../types/project-invitation-repository.interface';
 
 import { toProjectInvitationReadModel } from '../project-invitation.mapper';
-import { toAuditActor } from '../support/project-invitation-actor.mapper';
 import { strongestProjectRole } from '../support/project-role-rank';
 import { PROJECT_INVITATION_REPOSITORY } from '../tokens/project-invitations.tokens';
 

@@ -8,6 +8,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
 import { PROJECT_NOTIFIER } from '@/modules/notifications/application/tokens/notifications.tokens';
@@ -19,7 +20,6 @@ import type { CommentThreadRepository } from '../types/comment-thread-repository
 import type { CommentThreadResult } from '../types/comment-thread.result';
 import type { EditCommentThreadCommand } from '../types/edit-comment-thread.command';
 
-import { toAuditActor } from '../support/audit-actor.mapper';
 import { toCommentThreadNotificationSubject } from '../support/comment-notification.mapper';
 
 /** Rewrites a note. Only its author may, so nobody's words are changed under their name. */

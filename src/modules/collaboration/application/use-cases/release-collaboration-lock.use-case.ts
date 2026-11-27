@@ -6,6 +6,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
@@ -14,7 +15,6 @@ import type { ReleaseCollaborationLockCommand } from '../types/collaboration-com
 import type { CollaborationRepository } from '../types/collaboration-repository.interface';
 import type { ReleaseCollaborationLockResult } from '../types/collaboration-results';
 
-import { toAuditActorState } from '../support/audit-actor.mapper';
 import { COLLABORATION_REPOSITORY } from '../tokens/collaboration.tokens';
 
 /** Releases a lock owned by the current editor. */
@@ -62,7 +62,7 @@ export class ReleaseCollaborationLockUseCase implements UseCase<
 				await this.audit.execute({
 					projectId: command.projectId,
 					action: 'collaboration.lock_released',
-					actor: toAuditActorState(command.actor),
+					actor: toAuditActor(command.actor),
 					subject: { type: 'collaboration_lock', id: command.lockId },
 					summary: 'A collaboration edit lock was released.',
 					metadata: {

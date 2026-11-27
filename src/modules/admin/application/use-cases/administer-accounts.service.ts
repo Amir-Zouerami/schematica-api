@@ -8,6 +8,7 @@ import type { ProfilePictures } from '@/shared/application/types/profile-picture
 import type { SystemRole } from '@/shared/application/types/system-role.type';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { PROFILE_PICTURES } from '@/shared/application/tokens/profile-pictures.token';
 
@@ -76,7 +77,7 @@ export class AdministerAccountsService {
 		await this.audit.execute({
 			projectId: null,
 			action: 'user.picture_updated',
-			actor: { type: 'user', id: actor.userId, displayName: actor.displayName },
+			actor: toAuditActor(actor),
 			subject: { type: 'user', id: userId },
 			summary: 'Changed a profile picture.',
 		});
@@ -92,7 +93,7 @@ export class AdministerAccountsService {
 		await this.audit.execute({
 			projectId: null,
 			action,
-			actor: { type: 'user', id: actor.userId, displayName: actor.displayName },
+			actor: toAuditActor(actor),
 			subject: { type: 'user', id: account.id },
 			summary,
 			...(metadata === undefined ? {} : { metadata }),

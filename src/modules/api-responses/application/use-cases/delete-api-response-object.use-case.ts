@@ -14,6 +14,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { OpenApiResponseEditor } from '@/modules/api-responses/domain/openapi-response-editor.service';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { OPENAPI_DOCUMENT_PARSER } from '@/modules/openapi-core/application/tokens/openapi-core.tokens';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
@@ -25,8 +26,6 @@ import type {
 	DeleteApiResponseObjectCommand,
 	DeleteApiResponseObjectResult,
 } from '../types/api-response-object-command.types';
-
-import { toAuditActor } from '../support/audit-actor.mapper';
 
 /** Deletes one response header or link object while keeping sibling response data intact. */
 @Injectable()

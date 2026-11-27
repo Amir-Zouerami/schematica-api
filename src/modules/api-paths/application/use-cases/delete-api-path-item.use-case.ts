@@ -12,6 +12,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
 import { OpenApiPathItemEditor } from '@/modules/api-paths/domain/openapi-path-item-editor.service';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { OPENAPI_DOCUMENT_PARSER } from '@/modules/openapi-core/application/tokens/openapi-core.tokens';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
@@ -21,8 +22,6 @@ import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-man
 
 import type { DeleteApiPathItemCommand } from '../types/delete-api-path-item.command';
 import type { DeleteApiPathItemResult } from '../types/delete-api-path-item.result';
-
-import { toAuditActor } from '../support/audit-actor.mapper';
 
 /** Deletes empty path items, or whole path items when the caller explicitly confirms operation deletion. */
 @Injectable()
