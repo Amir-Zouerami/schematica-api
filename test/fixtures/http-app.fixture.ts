@@ -24,6 +24,7 @@ export interface HttpApp {
 		body?: unknown,
 		headers?: Record<string, string>,
 	): Promise<Reply>;
+	download(path: string, token: string): Promise<{ contentType: string; content: Buffer }>;
 	/** One of the application's providers, for checking what was stored. */
 	resolve<T>(token: symbol): T;
 	close(): Promise<void>;
@@ -59,6 +60,15 @@ export async function startHttpApp(): Promise<HttpApp> {
 
 	return {
 		resolve: (token) => app.get(token, { strict: false }),
+		async download(path, token) {
+			const response = await fetch(baseUrl + path, {
+				headers: { authorization: `Bearer ${token}` },
+			});
+			return {
+				contentType: response.headers.get('content-type') ?? '',
+				content: Buffer.from(await response.arrayBuffer()),
+			};
+		},
 		async call(method, path, token, body, headers = {}) {
 			const response = await fetch(baseUrl + path, {
 				method,

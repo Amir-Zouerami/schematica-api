@@ -47,16 +47,19 @@ interface ParsedSnapshot {
 export class SqlLocalStateSnapshotRepository implements LocalStateSnapshotRepository {
 	constructor(@Inject(SQL_DATABASE) private readonly database: SqlDatabase) {}
 
-	async exportSnapshot(): Promise<LocalStateSnapshot> {
-		const collections: LocalStateSnapshotCollection[] = [];
-		for (const table of stateTables) {
-			const records: StateRecord[] = [];
-			await forEachStateRecord(this.database, table, (record) => {
-				records.push(record);
-			});
-			collections.push({ name: table.name, records });
-		}
-		return { version: 1, exportedAt: new Date().toISOString(), collections };
+	/** Read in one transaction, so no write lands between two tables of the same backup. */
+	exportSnapshot(): Promise<LocalStateSnapshot> {
+		return this.database.transaction(async () => {
+			const collections: LocalStateSnapshotCollection[] = [];
+			for (const table of stateTables) {
+				const records: StateRecord[] = [];
+				await forEachStateRecord(this.database, table, (record) => {
+					records.push(record);
+				});
+				collections.push({ name: table.name, records });
+			}
+			return { version: 1, exportedAt: new Date().toISOString(), collections };
+		});
 	}
 
 	async validateSnapshot(snapshot: unknown): Promise<LocalStateSnapshotValidationResult> {

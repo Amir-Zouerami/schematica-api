@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 import { EnvService } from '@/platform/config/env.service';
@@ -37,7 +37,10 @@ export class LocalFileObjectStorageService
 	async putObject(input: WriteStorageObjectInput): Promise<StorageObjectMetadata> {
 		const absolutePath = this.resolveObjectPath(input.key);
 		await mkdir(dirname(absolutePath), { recursive: true });
-		await writeFile(absolutePath, input.content);
+		// Written aside and renamed into place, so nothing ever reads a half-written object.
+		const partial = `${absolutePath}.${randomUUID()}.partial`;
+		await writeFile(partial, input.content);
+		await rename(partial, absolutePath);
 		return this.buildMetadata(input.key, input.contentType);
 	}
 

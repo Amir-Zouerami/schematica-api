@@ -69,10 +69,13 @@ export class ProfilePictureService implements ProfilePictures {
 
 	async get(userId: EntityId): Promise<ProfilePicture | null> {
 		const user = await this.users.findById(userId);
-		if (user?.pictureKey === undefined || user.pictureType === undefined) return null;
-		return {
-			contentType: user.pictureType,
-			content: await this.storage.getObject(parseStorageObjectKey(user.pictureKey)),
-		};
+		if (user?.pictureKey === undefined) return null;
+		const key = parseStorageObjectKey(user.pictureKey);
+		// A database restored without its uploads names files that are not there.
+		if ((await this.storage.statObject(key)) === null) return null;
+		const content = await this.storage.getObject(key);
+		// Read from the bytes, so two uploads at once cannot leave one image typed as the other.
+		const contentType = detectImageType(content);
+		return contentType === null ? null : { contentType, content };
 	}
 }

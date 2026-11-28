@@ -19,6 +19,7 @@ import {
 	postgresEngine,
 	sqliteEngine,
 } from '../database/engines';
+import { deferred } from '../fixtures/deferred';
 
 async function seedProject(database: SqlDatabase, name: string): Promise<EntityId> {
 	const project = Project.rehydrate({
@@ -57,6 +58,58 @@ async function countRows(database: SqlDatabase, table: string): Promise<number> 
 	const rows = await database.all(`SELECT COUNT(*) AS total FROM ${table}`);
 	return new RowReader(rows[0] ?? {}).integer('total');
 }
+
+describe.each(databaseEngines)('snapshot of a database in use on $name', (engine) => {
+	let database: SqlDatabase;
+
+	beforeEach(async () => {
+		database = await createMigratedDatabase(engine);
+		await seedProject(database, 'Payments');
+	});
+
+	afterEach(async () => {
+		await database.close();
+	});
+
+	it('never holds a member of a project it does not hold', async () => {
+		const projectsRead = deferred();
+		const written = deferred();
+		/** The same database, pausing once the projects have been read. */
+		const watched: SqlDatabase = {
+			dialect: database.dialect,
+			location: database.location,
+			run: (sql, params) => database.run(sql, params),
+			exec: (script) => database.exec(script),
+			transaction: (work) => database.transaction(work),
+			close: () => database.close(),
+			all: async (sql, params) => {
+				const rows = await database.all(sql, params);
+				if (/FROM projects ORDER BY/u.test(sql)) {
+					projectsRead.resolve();
+					// Long enough for a write that is allowed to run to finish.
+					await Promise.race([
+						written.promise,
+						new Promise((resolve) => setTimeout(resolve, 100)),
+					]);
+				}
+				return rows;
+			},
+		};
+
+		const exporting = new SqlLocalStateSnapshotRepository(watched).exportSnapshot();
+		await projectsRead.promise;
+		const writing = seedProject(database, 'Late').then(() => written.resolve());
+		const snapshot = await exporting;
+		await writing;
+
+		const records = (name: string) =>
+			snapshot.collections.find((collection) => collection.name === name)?.records ?? [];
+		const projects = new Set(records('projects').map((project) => project['id']));
+		expect(
+			records('project_memberships').filter((m) => !projects.has(m['project_id'])),
+		).toEqual([]);
+	});
+});
 
 describe.each(databaseEngines)('local state maintenance on $name', (engine) => {
 	let database: SqlDatabase;
