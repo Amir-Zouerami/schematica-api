@@ -1,0 +1,12 @@
+# Local configuration, data and secrets never belong in a build context.
+.env
+.env.*
+!.env.example
+data
+node_modules
+dist
+release
+coverage
+.git
+*.log
+*-source-dump.md

@@ -10,7 +10,24 @@ bun run build
 node dist/main.js serve
 ```
 
-The `Dockerfile` does the same. Put a built frontend in `public/`, or point `PUBLIC_ASSETS_DIR` at it.
+Put a built frontend in `public/`, or point `PUBLIC_ASSETS_DIR` at it.
+
+## Docker
+
+```bash
+docker build -t schematica .
+docker run -d --name schematica -p 127.0.0.1:3000:3000 \
+  -e APP_PUBLIC_URL=https://schematica.example.com \
+  -e CORS_ORIGIN=https://schematica.example.com \
+  -v schematica-data:/app/data \
+  schematica
+```
+
+The image runs in production mode, so it exits at startup unless `APP_PUBLIC_URL` and `CORS_ORIGIN`
+are set to real values. It runs as the `bun` user and keeps the database, uploads, backups and the
+generated secrets key in `/app/data`; a host directory mounted there must be writable by uid 1000.
+
+A built frontend copied into `public/` before `docker build` is included in the image.
 
 ## Before exposing it
 
