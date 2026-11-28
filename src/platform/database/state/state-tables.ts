@@ -360,6 +360,11 @@ export const stateTables: readonly StateTable[] = [
 			text('expires_at'),
 		],
 	},
+	{
+		name: 'auth_attempts',
+		primaryKey: ['bucket'],
+		columns: [text('bucket'), integer('attempts'), text('expires_at')],
+	},
 ];
 
 const tablesByName = new Map(stateTables.map((table) => [table.name, table]));

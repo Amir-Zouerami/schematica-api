@@ -49,6 +49,8 @@ export const envSchema = z.object({
 	API_DOCS_JSON_PATH: z.string().min(1).default('docs-json'),
 
 	CORS_ORIGIN: z.string().min(1).default('*'),
+	/** How many reverse proxies in front are trusted to say where a request came from. */
+	TRUST_PROXY: z.coerce.number().int().nonnegative().default(0),
 
 	AUTH_MODE: z.enum(authModeValues).default('local'),
 	AUTH_ALLOW_DEVELOPMENT_HEADERS: booleanFromEnv.default(false),

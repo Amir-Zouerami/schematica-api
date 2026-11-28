@@ -72,8 +72,11 @@ curl http://localhost:3000/api/v3/diagnostics
 The API accepts a bearer token only: a session from `POST /api/v3/auth/login` or `register`, or an API
 token. The first account to register becomes the administrator, so register it before exposing a new
 installation. After that, registration is closed and administrators create accounts for others. An
-administrator can open it under Admin → Sign-up (`PATCH /api/v3/admin/sign-up-settings`). The server
-does not rate-limit sign-in attempts; do that at the reverse proxy.
+administrator can open it under Admin → Sign-up (`PATCH /api/v3/admin/sign-up-settings`).
+
+Password attempts are limited: five wrong ones for an account from one address in a quarter of an
+hour, with wider limits per address and per account, and ten registrations from an address in an
+hour. Behind a reverse proxy set `TRUST_PROXY`, so that addresses are told apart.
 
 `AUTH_MODE=development` together with `AUTH_ALLOW_DEVELOPMENT_HEADERS=true` is a local scripting
 shortcut that treats requests without a token as an admin user. Both are off by default, and the

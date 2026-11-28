@@ -17,6 +17,7 @@ import type { SelfServiceAccounts } from '@/platform/auth/types/self-service-acc
 import type { ApplicationLogger } from '@/platform/logger/types/application-logger.interface';
 import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
 
+import { SignInThrottle } from '@/modules/auth/application/sign-in-throttle.service';
 import { AddSampleProjectsUseCase } from '@/modules/samples/application/use-cases/add-sample-projects.use-case';
 import { PublicRoute } from '@/platform/auth/public-route.decorator';
 import { SELF_SERVICE_ACCOUNTS } from '@/platform/auth/tokens';
@@ -59,6 +60,7 @@ export class AuthController {
 		@Inject(CURRENT_ACTOR_PROVIDER)
 		private readonly currentActor: CurrentActorProvider,
 		private readonly addSampleProjects: AddSampleProjectsUseCase,
+		private readonly throttle: SignInThrottle,
 		@Inject(APPLICATION_LOGGER)
 		private readonly logger: ApplicationLogger,
 	) {}
@@ -76,7 +78,7 @@ export class AuthController {
 	@ApiOperation({ summary: 'Register a local user and create a bearer session' })
 	@ApiCreatedResponse({ type: AuthTokenResponseDto })
 	async register(@Body() body: RegisterRequestDto): Promise<AuthTokenResponseDto> {
-		const result = await this.auth.register(body);
+		const result = await this.throttle.register(() => this.auth.register(body));
 		await this.welcome(result.user);
 		return toAuthTokenResponseDto(result);
 	}
@@ -86,7 +88,7 @@ export class AuthController {
 	@ApiOperation({ summary: 'Create a bearer session for a local user' })
 	@ApiOkResponse({ type: AuthTokenResponseDto })
 	async login(@Body() body: LoginRequestDto): Promise<AuthTokenResponseDto> {
-		const result = await this.auth.login(body);
+		const result = await this.throttle.signIn(body.email, () => this.auth.login(body));
 		return toAuthTokenResponseDto(result);
 	}
 
@@ -125,9 +127,9 @@ export class AuthController {
 	async changePassword(
 		@Body() body: ChangePasswordRequestDto,
 	): Promise<ChangePasswordResponseDto> {
-		const result = await this.auth.changeCurrentPassword(
-			this.currentActor.getRequiredActor(),
-			body,
+		const actor = this.currentActor.getRequiredActor();
+		const result = await this.throttle.changePassword(actor.userId, () =>
+			this.auth.changeCurrentPassword(actor, body),
 		);
 		return {
 			changed: true,

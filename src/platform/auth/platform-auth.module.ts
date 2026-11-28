@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 
 import { StorageModule } from '@/platform/storage/storage.module';
 import { ACCOUNT_DIRECTORY } from '@/shared/application/tokens/account-directory.token';
+import { ATTEMPT_LIMITER } from '@/shared/application/tokens/attempt-limiter.token';
 import { PROFILE_PICTURES } from '@/shared/application/tokens/profile-pictures.token';
 
 import { ClockModule } from '../clock/clock.module';
@@ -19,6 +20,7 @@ import { SqlLocalAuthApiTokenRepository } from './repositories/sql-local-auth-ap
 import { SqlLocalAuthSessionRepository } from './repositories/sql-local-auth-session.repository';
 import { SqlLocalAuthUserRepository } from './repositories/sql-local-auth-user.repository';
 import { RequestAuthenticatorService } from './request-authenticator.service';
+import { SqlAttemptLimiter } from './sql-attempt-limiter';
 import {
 	AUTH_DIAGNOSTICS_PROVIDER,
 	BEARER_TOKEN_RESOLVER,
@@ -35,6 +37,7 @@ import {
 	imports: [ClockModule, EnvModule, StorageModule],
 	providers: [
 		{ provide: ACCOUNT_DIRECTORY, useExisting: LocalAuthService },
+		{ provide: ATTEMPT_LIMITER, useClass: SqlAttemptLimiter },
 		{ provide: SELF_SERVICE_ACCOUNTS, useExisting: LocalAuthService },
 		{ provide: BEARER_TOKEN_RESOLVER, useExisting: LocalAuthService },
 		{ provide: EXTERNAL_ACCOUNT_SESSIONS, useExisting: LocalAuthService },
@@ -62,6 +65,7 @@ import {
 		},
 	],
 	exports: [
+		ATTEMPT_LIMITER,
 		EXTERNAL_IDENTITY_PROVIDER,
 		ExternalSignInService,
 		PROFILE_PICTURES,

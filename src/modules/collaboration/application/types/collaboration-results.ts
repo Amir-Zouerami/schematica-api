@@ -21,7 +21,7 @@ export interface ReleaseCollaborationLockResult {
 export interface CollaborationDiagnostics {
 	readonly websocketEnabled: boolean;
 	readonly websocketPath: string;
-	readonly provider: 'in-memory';
+	readonly provider: 'database';
 	readonly presenceTtlSeconds: number;
 	readonly lockTtlSeconds: number;
 	readonly activePresences: number;

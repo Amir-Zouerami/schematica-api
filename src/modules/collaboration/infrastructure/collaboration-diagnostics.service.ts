@@ -30,7 +30,7 @@ export class CollaborationDiagnosticsService {
 		return {
 			websocketEnabled: this.policy.websocketEnabled,
 			websocketPath: this.policy.websocketPath,
-			provider: 'in-memory',
+			provider: 'database',
 			presenceTtlSeconds: this.policy.presenceTtlSeconds,
 			lockTtlSeconds: this.policy.lockTtlSeconds,
 			activePresences: active.presences,

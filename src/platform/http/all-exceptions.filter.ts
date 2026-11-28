@@ -8,6 +8,7 @@ import type { ApplicationLogger } from '../logger/types/application-logger.inter
 import type { HttpErrorResponseBody } from './types/http-error-response.type';
 
 import { APPLICATION_LOGGER } from '../logger/application-logger.token';
+import { retryAfterHeader } from './api-contract.constants';
 import { mapExceptionToHttpError } from './http-error.mapper';
 import { RequestContextService } from './request-context.service';
 
@@ -61,6 +62,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
 			...(mapped.details === undefined ? {} : { details: mapped.details }),
 		};
 
+		const retryAfter = readRetryAfterSeconds(mapped.details);
+		if (retryAfter !== null) response.setHeader(retryAfterHeader, String(retryAfter));
 		response.status(mapped.statusCode).json(body);
 	}
+}
+
+function readRetryAfterSeconds(details: unknown): number | null {
+	if (typeof details !== 'object' || details === null || !('retryAfterSeconds' in details)) {
+		return null;
+	}
+	const { retryAfterSeconds } = details;
+	return typeof retryAfterSeconds === 'number' ? retryAfterSeconds : null;
 }

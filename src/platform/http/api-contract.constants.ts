@@ -16,9 +16,12 @@ export const corsAllowedRequestHeaders = [
 	'x-schematica-user-email',
 ] as const;
 
+export const retryAfterHeader = 'retry-after';
+
 export const corsExposedResponseHeaders = [
 	requestIdHeader,
 	apiContractHeader,
 	appVersionHeader,
 	etagHeader,
+	retryAfterHeader,
 ] as const;

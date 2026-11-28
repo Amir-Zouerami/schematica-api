@@ -8,7 +8,8 @@ import type { ExternalIdentityProvider } from '@/platform/auth/external/external
 
 import { AppModule } from '@/app.module';
 import { EXTERNAL_IDENTITY_PROVIDER } from '@/platform/auth/external/external-identity-provider';
-import { acceptLargeBodies } from '@/platform/http/request-body-limit';
+import { EnvService } from '@/platform/config/env.service';
+import { configureHttpApplication } from '@/platform/http/configure-http-application';
 
 export interface Reply {
 	readonly status: number;
@@ -46,7 +47,10 @@ const gitlab: ExternalIdentityProvider = {
 };
 
 /** The whole application listening on a free port, over the isolated test database. */
-export async function startHttpApp(): Promise<HttpApp> {
+export async function startHttpApp(
+	environment: Readonly<Record<string, string>> = {},
+): Promise<HttpApp> {
+	for (const [name, value] of Object.entries(environment)) vi.stubEnv(name, value);
 	vi.stubEnv('AUTH_MODE', 'local');
 	vi.stubEnv('AUTH_ALLOW_DEVELOPMENT_HEADERS', 'false');
 	vi.stubEnv('LOG_LEVEL', 'silent');
@@ -55,7 +59,7 @@ export async function startHttpApp(): Promise<HttpApp> {
 		.useValue(gitlab)
 		.compile();
 	const app = moduleRef.createNestApplication<NestExpressApplication>();
-	acceptLargeBodies(app);
+	configureHttpApplication(app, app.get(EnvService));
 	await app.listen(0, '127.0.0.1');
 	const baseUrl = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
 

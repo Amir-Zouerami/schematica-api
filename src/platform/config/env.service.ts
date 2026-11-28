@@ -108,6 +108,10 @@ export class EnvService {
 		return this.values.AUTH_SESSION_TTL_SECONDS;
 	}
 
+	get trustedProxyCount(): number {
+		return this.values.TRUST_PROXY;
+	}
+
 	get corsOrigins(): true | string[] {
 		if (this.values.CORS_ORIGIN === '*') {
 			return true;

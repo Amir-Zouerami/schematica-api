@@ -21,7 +21,7 @@ import {
 	corsAllowedRequestHeaders,
 	corsExposedResponseHeaders,
 } from './platform/http/api-contract.constants';
-import { acceptLargeBodies } from './platform/http/request-body-limit';
+import { configureHttpApplication } from './platform/http/configure-http-application';
 import { AppLoggerService } from './platform/logger/app-logger.service';
 import { setupSwagger } from './platform/openapi/swagger.setup';
 import { ReleaseInfoService } from './platform/release/release-info.service';
@@ -177,7 +177,7 @@ async function serve(flags: Readonly<Record<string, string>>): Promise<void> {
 	assertProductionServeConfiguration(env);
 
 	app.useLogger(appLogger);
-	acceptLargeBodies(app);
+	configureHttpApplication(app, env);
 	app.enableCors({
 		origin: env.corsOrigins,
 		credentials: env.corsOrigins !== true,

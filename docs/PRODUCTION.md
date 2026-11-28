@@ -40,8 +40,9 @@ deployment's configuration, not for a development `.env`.
 
 Register the first account (the administrator) before the server is reachable: until it exists,
 anyone can claim it. Afterwards registration is closed unless an administrator opens it. If GitLab
-sign-in points at gitlab.com, decide whether new GitLab accounts are accepted. Sign-in attempts are
-not rate-limited, so do that at the reverse proxy and terminate TLS there too.
+sign-in points at gitlab.com, decide whether new GitLab accounts are accepted. Terminate TLS at the
+reverse proxy and set `TRUST_PROXY=1` (or the number of proxies), or the sign-in limits treat every
+visitor as one.
 
 ## Data
 

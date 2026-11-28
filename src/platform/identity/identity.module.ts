@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 
+import { CLIENT_ADDRESS_PROVIDER } from '@/shared/application/tokens/client-address-provider.token';
 import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 
 import { HttpModule } from '../http/http.module';
+import { RequestContextService } from '../http/request-context.service';
 import { CurrentActorService } from './current-actor.service';
 
 /**
@@ -14,7 +16,8 @@ import { CurrentActorService } from './current-actor.service';
 	providers: [
 		{ provide: CURRENT_ACTOR_PROVIDER, useExisting: CurrentActorService },
 		CurrentActorService,
+		{ provide: CLIENT_ADDRESS_PROVIDER, useExisting: RequestContextService },
 	],
-	exports: [CURRENT_ACTOR_PROVIDER, CurrentActorService],
+	exports: [CLIENT_ADDRESS_PROVIDER, CURRENT_ACTOR_PROVIDER, CurrentActorService],
 })
 export class IdentityModule {}
