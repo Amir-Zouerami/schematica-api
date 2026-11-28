@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
+import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
+import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 
@@ -29,12 +32,14 @@ export class DeleteProjectMembershipUseCase implements UseCase<
 		private readonly authorizeProjectAction: ProjectAuthorizer,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
+		@Inject(AUDIT_RECORDER)
+		private readonly audit: AuditRecorder,
 	) {}
 
 	async execute(command: DeleteProjectMembershipCommand): Promise<void> {
 		await this.authorizeProjectAction.execute({
 			projectId: command.projectId,
-			actorUserId: command.actorUserId,
+			actorUserId: command.actor.userId,
 			permission: 'project.members.manage',
 		});
 
@@ -72,6 +77,14 @@ export class DeleteProjectMembershipUseCase implements UseCase<
 					command.projectId,
 					command.targetUserId,
 				);
+				await this.audit.execute({
+					projectId: command.projectId,
+					action: 'project.access_updated',
+					actor: toAuditActor(command.actor),
+					subject: { type: 'project', id: command.projectId },
+					summary: 'Removed a member.',
+					metadata: { userId: command.targetUserId },
+				});
 			},
 			{ label: 'project_membership.delete' },
 		);

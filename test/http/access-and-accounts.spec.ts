@@ -204,6 +204,18 @@ describe('access, accounts and notifications over HTTP', () => {
 		}
 	});
 
+	it('records who added or removed one member', async () => {
+		const path = `/projects/${projectId}/memberships/${mate.id}`;
+		expect((await call('PUT', path, owner.token, { role: 'viewer' })).status).toBe(200);
+		expect((await call('DELETE', path, owner.token)).status).toBe(200);
+
+		const trail = await call('GET', '/admin/audit-events?pageSize=100', admin);
+		const events = trail.body['items'] as unknown as { summary: string }[];
+		expect(events.map((event) => event.summary)).toEqual(
+			expect.arrayContaining(['Gave a member the viewer role.', 'Removed a member.']),
+		);
+	});
+
 	it('accepts real images as pictures and nothing else', async () => {
 		const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
 		const upload = (data: Buffer) =>

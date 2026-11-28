@@ -1,6 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
+import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { AuthorizeProjectActionUseCase } from '@/modules/access-control/application/use-cases/authorize-project-action.use-case';
 import { DeleteProjectMembershipUseCase } from '@/modules/access-control/application/use-cases/delete-project-membership.use-case';
@@ -17,6 +20,16 @@ import { rolesFromMemberships } from '../fixtures/project-roles.fixture';
 import { createTransactionManager } from '../fixtures/sql-transaction-manager.fixture';
 
 const clock = new FixedClock(new Date('2026-06-10T00:00:00.000Z'));
+
+const unrecorded: AuditRecorder = { execute: vi.fn<AuditRecorder['execute']>() };
+
+const actorOf = (userId: EntityId): AuthenticatedActor => ({
+	userId,
+	displayName: 'Owner',
+	email: null,
+	systemRole: 'member',
+	source: 'local-session',
+});
 
 describe.each(databaseEngines)('concurrent ownership changes on $name', (engine) => {
 	const projectId = createEntityId();
@@ -66,9 +79,15 @@ describe.each(databaseEngines)('concurrent ownership changes on $name', (engine)
 			clock,
 			new AuthorizeProjectActionUseCase(rolesFromMemberships(memberships)),
 			createTransactionManager(database),
+			unrecorded,
 		);
 		const demote = (actorUserId: typeof first, targetUserId: typeof first) =>
-			useCase.execute({ projectId, actorUserId, targetUserId, role: 'viewer' });
+			useCase.execute({
+				projectId,
+				actor: actorOf(actorUserId),
+				targetUserId,
+				role: 'viewer',
+			});
 
 		await Promise.allSettled([demote(first, second), demote(second, first)]);
 
@@ -80,9 +99,10 @@ describe.each(databaseEngines)('concurrent ownership changes on $name', (engine)
 			memberships,
 			new AuthorizeProjectActionUseCase(rolesFromMemberships(memberships)),
 			createTransactionManager(database),
+			unrecorded,
 		);
 		const remove = (actorUserId: typeof first, targetUserId: typeof first) =>
-			useCase.execute({ projectId, actorUserId, targetUserId });
+			useCase.execute({ projectId, actor: actorOf(actorUserId), targetUserId });
 
 		await Promise.allSettled([remove(first, second), remove(second, first)]);
 

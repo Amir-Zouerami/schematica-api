@@ -50,7 +50,8 @@ describe('changes to one note at the same time', () => {
 		return () => other;
 	}
 
-	const listed = async () => JSON.stringify((await app.call('GET', `${notes}?includeResolved=true`, token)).body);
+	const listed = async () =>
+		JSON.stringify((await app.call('GET', `${notes}?includeResolved=true`, token)).body);
 
 	it('does not bring a deleted note back by resolving it', async () => {
 		const note = await write();

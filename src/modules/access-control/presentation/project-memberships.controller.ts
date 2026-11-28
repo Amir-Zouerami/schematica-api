@@ -56,7 +56,7 @@ export class ProjectMembershipsController {
 		const actor = this.currentActor.getRequiredActor();
 		const membership = await this.upsertProjectMembership.execute({
 			projectId: parseEntityId(projectId),
-			actorUserId: actor.userId,
+			actor,
 			targetUserId: parseEntityId(userId),
 			role: body.role,
 		});
@@ -74,7 +74,7 @@ export class ProjectMembershipsController {
 		const actor = this.currentActor.getRequiredActor();
 		await this.deleteProjectMembership.execute({
 			projectId: parseEntityId(projectId),
-			actorUserId: actor.userId,
+			actor,
 			targetUserId: parseEntityId(userId),
 		});
 
