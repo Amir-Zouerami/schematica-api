@@ -9,6 +9,9 @@ export class TeamResponseDto {
 
 	@ApiProperty({ type: [String] })
 	readonly memberIds!: readonly string[];
+
+	@ApiProperty({ description: 'Send as `If-Match` when changing the team.' })
+	readonly etag!: string;
 }
 
 export class TeamListResponseDto {

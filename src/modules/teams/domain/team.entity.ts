@@ -45,7 +45,8 @@ export class Team {
 			...this.state,
 			...(input.name === undefined ? {} : { name: normalizeName(input.name) }),
 			...(input.memberIds === undefined ? {} : { memberIds: [...new Set(input.memberIds)] }),
-			updatedAt: now,
+			// Always later than before, so every saved state has its own `If-Match` value.
+			updatedAt: new Date(Math.max(now.getTime(), this.state.updatedAt.getTime() + 1)),
 		});
 	}
 

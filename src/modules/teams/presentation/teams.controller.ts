@@ -1,7 +1,8 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
-import { HttpCode, Inject } from '@nestjs/common';
+import { Headers, HttpCode, Inject } from '@nestjs/common';
 import {
 	ApiCreatedResponse,
+	ApiHeader,
 	ApiNoContentResponse,
 	ApiOkResponse,
 	ApiOperation,
@@ -11,6 +12,8 @@ import {
 import type { TeamState } from '@/modules/teams/domain/types/team-state.interface';
 import type { CurrentActorProvider } from '@/shared/application/types/current-actor-provider.interface';
 
+import { teamEtag } from '@/modules/teams/domain/team-etag';
+import { ApplicationError } from '@/shared/application/application-error';
 import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
@@ -20,7 +23,12 @@ import { SaveTeamUseCase } from '../application/use-cases/save-team.use-case';
 import { TeamListResponseDto, TeamResponseDto } from './dto/team-response.dto';
 import { WriteTeamDto } from './dto/write-team.dto';
 
-const toDto = ({ id, name, memberIds }: TeamState): TeamResponseDto => ({ id, name, memberIds });
+const toDto = ({ id, name, memberIds, updatedAt }: TeamState): TeamResponseDto => ({
+	id,
+	name,
+	memberIds,
+	etag: teamEtag(updatedAt),
+});
 
 @ApiTags('Teams')
 @Controller()
@@ -50,13 +58,22 @@ export class TeamsController {
 
 	@Patch('admin/teams/:teamId')
 	@ApiOperation({ summary: 'Rename a team or change its members' })
+	@ApiHeader({ name: 'If-Match', required: true, description: 'The `etag` of the team.' })
 	@ApiOkResponse({ type: TeamResponseDto })
 	async update(
 		@Param('teamId', new ParseUUIDPipe({ version: '4' })) teamId: string,
+		@Headers('if-match') ifMatch: string | undefined,
 		@Body() body: WriteTeamDto,
 	): Promise<TeamResponseDto> {
+		if (ifMatch === undefined) {
+			throw new ApplicationError('PRECONDITION_REQUIRED', 'If-Match is required.');
+		}
 		return toDto(
-			await this.saveTeam.execute({ ...this.command(body), teamId: parseEntityId(teamId) }),
+			await this.saveTeam.execute({
+				...this.command(body),
+				teamId: parseEntityId(teamId),
+				expectedEtag: ifMatch,
+			}),
 		);
 	}
 

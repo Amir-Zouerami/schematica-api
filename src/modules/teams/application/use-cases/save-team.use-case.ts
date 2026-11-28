@@ -10,6 +10,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
+import { teamEtag } from '@/modules/teams/domain/team-etag';
 import { Team } from '@/modules/teams/domain/team.entity';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -24,6 +25,8 @@ export interface SaveTeamCommand {
 	readonly actor: AuthenticatedActor;
 	/** Absent to create a team. */
 	readonly teamId?: EntityId;
+	/** The version being edited. Required with `teamId`. */
+	readonly expectedEtag?: string;
 	readonly name?: string;
 	readonly memberIds?: readonly EntityId[];
 }
@@ -88,6 +91,12 @@ export class SaveTeamUseCase implements UseCase<SaveTeamCommand, TeamState> {
 		const current = await this.teams.findById(command.teamId);
 		if (current === null) {
 			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Team was not found.');
+		}
+		if (teamEtag(current.toState().updatedAt) !== command.expectedEtag) {
+			throw new ApplicationError(
+				'PRECONDITION_FAILED',
+				'The team changed since it was loaded.',
+			);
 		}
 		return current.change(
 			{
