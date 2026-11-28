@@ -10,6 +10,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
+import { describeCommentResource } from '@/modules/comments/domain/describe-comment-resource';
 import { PROJECT_NOTIFIER } from '@/modules/notifications/application/tokens/notifications.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -81,9 +82,7 @@ export class ResolveCommentThreadUseCase implements UseCase<
 					action: command.resolved ? 'comment.resolved' : 'comment.reopened',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'comment_thread', id: nextThread.id },
-					summary: command.resolved
-						? 'Resolved comment thread.'
-						: 'Reopened comment thread.',
+					summary: `${command.resolved ? 'Resolved' : 'Reopened'} a note on ${describeCommentResource(nextThreadState.resource)}.`,
 					metadata: { resourceKey: nextThread.resourceKey },
 				});
 				await this.createNotifications.execute({

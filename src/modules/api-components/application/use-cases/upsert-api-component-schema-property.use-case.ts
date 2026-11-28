@@ -106,7 +106,7 @@ export class UpsertApiComponentSchemaPropertyUseCase implements UseCase<
 					action: 'api_component_schema_property.upserted',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'api_component_schema' },
-					summary: `Upserted property ${command.propertyName} on component schema ${command.schemaName}.`,
+					summary: `Saved property ${command.propertyName} on component schema ${command.schemaName}.`,
 					metadata: {
 						schemaName: command.schemaName,
 						propertyName: command.propertyName,

@@ -4,7 +4,9 @@ import type { ProjectAuthorizer } from '@/modules/access-control/application/typ
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
 import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { ImportApplier } from '@/modules/imports/application/types/import-applier.interface';
+import type { ImportApplyMode } from '@/modules/imports/domain/types/import-apply-mode.type';
 import type { ImportApplySelection } from '@/modules/imports/domain/types/import-apply-selection.interface';
+import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
 import type { OpenApiDocumentParser } from '@/modules/openapi-core/application/types/openapi-document-parser.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
@@ -187,7 +189,11 @@ export class ApplyImportUseCase
 					action: 'project.import_applied',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'import_job', id: importJob.id },
-					summary: `Applied ${importJob.sourceFormat} import to project with ${command.mode} mode.`,
+					summary: describeImport(
+						importJob.sourceFormat,
+						command.mode,
+						currentDocument === null,
+					),
 					metadata: {
 						sourceFormat: importJob.sourceFormat,
 						mode: command.mode,
@@ -228,4 +234,21 @@ function summarizeSelection(
 		componentCount: selection?.components?.length ?? 0,
 		webhookCount: selection?.webhooks?.length ?? 0,
 	};
+}
+
+const importedThings: Record<ImportSourceFormat, string> = {
+	'openapi-json': 'an OpenAPI JSON file',
+	'openapi-yaml': 'an OpenAPI YAML file',
+	curl: 'a cURL command',
+	'postman-collection': 'a Postman collection',
+	'insomnia-collection': 'an Insomnia collection',
+};
+
+function describeImport(format: ImportSourceFormat, mode: ImportApplyMode, first: boolean): string {
+	const effect = first
+		? 'as the first document'
+		: mode === 'merge'
+			? 'and merged it into the document'
+			: 'in place of the document';
+	return `Imported ${importedThings[format]} ${effect}.`;
 }

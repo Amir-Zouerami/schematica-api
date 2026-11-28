@@ -106,7 +106,7 @@ export class UpsertApiRequestBodyUseCase implements UseCase<
 					action: 'api_request_body.upserted',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'api_operation' },
-					summary: `Upserted request body for ${command.method.toUpperCase()} ${command.path}.`,
+					summary: `Saved request body for ${command.method.toUpperCase()} ${command.path}.`,
 					metadata: {
 						path: command.path,
 						method: command.method,

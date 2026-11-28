@@ -11,6 +11,7 @@ import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/
 import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
+import { describeCommentResource } from '@/modules/comments/domain/describe-comment-resource';
 import { PROJECT_NOTIFIER } from '@/modules/notifications/application/tokens/notifications.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
@@ -81,7 +82,7 @@ export class EditCommentThreadUseCase implements UseCase<
 					action: 'comment.edited',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'comment_thread', id: next.id },
-					summary: 'Edited a comment.',
+					summary: `Edited a note on ${describeCommentResource(state.resource)}.`,
 					metadata: { resourceKey: next.resourceKey },
 				});
 

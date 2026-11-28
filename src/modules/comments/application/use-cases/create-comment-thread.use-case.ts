@@ -11,6 +11,7 @@ import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/
 import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
+import { describeCommentResource } from '@/modules/comments/domain/describe-comment-resource';
 import { PROJECT_NOTIFIER } from '@/modules/notifications/application/tokens/notifications.tokens';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
@@ -79,7 +80,7 @@ export class CreateCommentThreadUseCase implements UseCase<
 					action: 'comment.created',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'comment_thread', id: thread.id },
-					summary: `Created comment thread on ${thread.toState().resource.kind}.`,
+					summary: `Added a note on ${describeCommentResource(thread.toState().resource)}.`,
 					metadata: { resourceKey: thread.resourceKey },
 				});
 				await this.createNotifications.execute({

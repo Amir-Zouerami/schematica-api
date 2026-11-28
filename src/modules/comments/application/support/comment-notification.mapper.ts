@@ -1,6 +1,8 @@
 import type { CommentThreadState } from '@/modules/comments/domain/types/comment-thread-state.interface';
 import type { NotificationSubjectState } from '@/modules/notifications/domain/types/notification-subject-state.interface';
 
+import { describeCommentResource } from '@/modules/comments/domain/describe-comment-resource';
+
 export function toCommentThreadNotificationSubject(
 	thread: CommentThreadState,
 ): NotificationSubjectState {
@@ -16,8 +18,8 @@ export function buildCommentCreatedNotification(input: {
 	readonly thread: CommentThreadState;
 }): { readonly title: string; readonly body: string } {
 	return {
-		title: `New comment on ${input.thread.resource.label ?? input.thread.resource.kind}`,
-		body: `${input.actorName} commented: ${truncateForNotification(input.thread.body)}`,
+		title: `New note on ${describeCommentResource(input.thread.resource)}`,
+		body: `${input.actorName} wrote: ${truncateForNotification(input.thread.body)}`,
 	};
 }
 
@@ -27,8 +29,8 @@ export function buildCommentResolutionNotification(input: {
 	readonly resolved: boolean;
 }): { readonly title: string; readonly body: string } {
 	return {
-		title: input.resolved ? 'Comment thread resolved' : 'Comment thread reopened',
-		body: `${input.actorName} ${input.resolved ? 'resolved' : 'reopened'} a thread on ${input.thread.resource.label ?? input.thread.resource.kind}.`,
+		title: input.resolved ? 'Note resolved' : 'Note reopened',
+		body: `${input.actorName} ${input.resolved ? 'resolved' : 'reopened'} a note on ${describeCommentResource(input.thread.resource)}.`,
 	};
 }
 

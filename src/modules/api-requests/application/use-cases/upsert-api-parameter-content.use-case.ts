@@ -110,7 +110,7 @@ export class UpsertApiParameterContentUseCase implements UseCase<
 					action: 'api_parameter_content.upserted',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'api_operation' },
-					summary: `Upserted ${command.mediaType} content for ${command.location} parameter ${command.parameterName} on ${command.method.toUpperCase()} ${command.path}.`,
+					summary: `Saved ${command.mediaType} content for ${command.location} parameter ${command.parameterName} on ${command.method.toUpperCase()} ${command.path}.`,
 					metadata: {
 						path: command.path,
 						method: command.method,

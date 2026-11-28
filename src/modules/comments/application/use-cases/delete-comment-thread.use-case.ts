@@ -8,6 +8,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
+import { describeCommentResource } from '@/modules/comments/domain/describe-comment-resource';
 import { ApplicationError } from '@/shared/application/application-error';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 
@@ -65,7 +66,7 @@ export class DeleteCommentThreadUseCase implements UseCase<
 					action: 'comment.deleted',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'comment_thread', id: command.threadId },
-					summary: 'Deleted comment thread.',
+					summary: `Deleted a note on ${describeCommentResource(current.toState().resource)}.`,
 					metadata: { resourceKey: current.resourceKey },
 				});
 			},

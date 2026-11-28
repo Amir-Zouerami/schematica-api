@@ -110,7 +110,7 @@ export class UpsertApiRequestEncodingUseCase implements UseCase<
 					action: 'api_request_encoding.upserted',
 					actor: toAuditActor(command.actor),
 					subject: { type: 'api_operation' },
-					summary: `Upserted ${command.propertyName} encoding for ${command.method.toUpperCase()} ${command.path}.`,
+					summary: `Saved ${command.propertyName} encoding for ${command.method.toUpperCase()} ${command.path}.`,
 					metadata: {
 						path: command.path,
 						method: command.method,

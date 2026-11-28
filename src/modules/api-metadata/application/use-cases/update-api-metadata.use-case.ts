@@ -28,6 +28,21 @@ import type {
 } from '../types/update-api-metadata.command';
 import type { UpdateApiMetadataResult } from '../types/update-api-metadata.result';
 
+const mutationSummaries: Record<ApiMetadataMutation['kind'], string> = {
+	update_info: 'Updated the API information.',
+	replace_servers: 'Updated the servers.',
+	upsert_server: 'Saved a server.',
+	delete_server: 'Removed a server.',
+	replace_tags: 'Updated the tags.',
+	upsert_tag: 'Saved a tag.',
+	delete_tag: 'Removed a tag.',
+	upsert_security_scheme: 'Saved a security scheme.',
+	delete_security_scheme: 'Removed a security scheme.',
+	replace_global_security: 'Updated the global security requirements.',
+	upsert_global_security_requirement: 'Saved a global security requirement.',
+	delete_global_security_requirement: 'Removed a global security requirement.',
+};
+
 /** Applies document metadata mutations with authorization, ETag concurrency, validation, and audit. */
 @Injectable()
 export class UpdateApiMetadataUseCase implements UseCase<
@@ -110,7 +125,7 @@ export class UpdateApiMetadataUseCase implements UseCase<
 					action: this.auditActionFor(command.mutation),
 					actor: toAuditActor(command.actor),
 					subject: { type: 'api_document' },
-					summary: `Updated OpenAPI metadata: ${command.mutation.kind}.`,
+					summary: mutationSummaries[command.mutation.kind],
 					metadata: { mutationKind: command.mutation.kind, revision: nextRevision },
 				});
 

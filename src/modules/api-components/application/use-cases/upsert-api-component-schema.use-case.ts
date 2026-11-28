@@ -103,7 +103,7 @@ export class UpsertApiComponentSchemaUseCase implements UseCase<
 				action: 'api_component_schema.upserted',
 				actor: toAuditActor(command.actor),
 				subject: { type: 'api_component_schema' },
-				summary: `Upserted component schema ${command.name}.`,
+				summary: `Saved component schema ${command.name}.`,
 				metadata: { name: command.name, revision: nextRevision },
 			});
 
