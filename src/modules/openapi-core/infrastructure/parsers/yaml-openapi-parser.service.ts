@@ -9,6 +9,7 @@ import type {
 } from '@/modules/openapi-core/domain/types/openapi-json.type';
 
 import { failure, type Result, success } from '@/shared/domain/result';
+import { isWithinJsonNesting, jsonNestingRefusal } from '@/shared/utils/json-nesting';
 
 /**
  * YAML parser for OpenAPI documents. It converts parsed YAML into the same JSON-compatible shape as
@@ -20,6 +21,10 @@ export class YamlOpenApiParserService implements OpenApiParser {
 	parse(content: string): Result<OpenApiJsonObject, OpenApiParseFailure> {
 		try {
 			const parsed = parse(content) as unknown;
+			// Asked before anything recurses into it: anchors can make a value contain itself.
+			if (!isWithinJsonNesting(parsed)) {
+				return failure({ code: 'OPENAPI_PARSE_FAILED', message: jsonNestingRefusal });
+			}
 			const json = toOpenApiJsonValue(parsed, '$');
 
 			if (!json.ok) return failure(json.error);

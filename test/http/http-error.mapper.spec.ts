@@ -51,6 +51,19 @@ describe('mapExceptionToHttpError', () => {
 		});
 	});
 
+	it('keeps the status of a request body that could not be read', () => {
+		// The shape body-parser throws, for example when a body is over the limit.
+		const tooLarge = Object.assign(new Error('request entity too large'), {
+			status: 413,
+			expose: true,
+		});
+
+		expect(mapExceptionToHttpError(tooLarge)).toMatchObject({
+			statusCode: 413,
+			message: 'request entity too large',
+		});
+	});
+
 	it('normalizes Nest HTTP exceptions without hiding their status', () => {
 		const mapped = mapExceptionToHttpError(
 			new HttpException(

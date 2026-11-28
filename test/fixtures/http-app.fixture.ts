@@ -1,6 +1,6 @@
-import type { AddressInfo, Server } from 'node:net';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { AddressInfo } from 'node:net';
 
-import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 
@@ -8,6 +8,7 @@ import type { ExternalIdentityProvider } from '@/platform/auth/external/external
 
 import { AppModule } from '@/app.module';
 import { EXTERNAL_IDENTITY_PROVIDER } from '@/platform/auth/external/external-identity-provider';
+import { acceptLargeBodies } from '@/platform/http/request-body-limit';
 
 export interface Reply {
 	readonly status: number;
@@ -53,8 +54,8 @@ export async function startHttpApp(): Promise<HttpApp> {
 		.overrideProvider(EXTERNAL_IDENTITY_PROVIDER)
 		.useValue(gitlab)
 		.compile();
-	const app = moduleRef.createNestApplication<INestApplication<Server>>();
-	app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
+	const app = moduleRef.createNestApplication<NestExpressApplication>();
+	acceptLargeBodies(app);
 	await app.listen(0, '127.0.0.1');
 	const baseUrl = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
 

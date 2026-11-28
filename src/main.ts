@@ -2,7 +2,6 @@ import 'reflect-metadata';
 
 import type { NestExpressApplication } from '@nestjs/platform-express';
 
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -22,13 +21,12 @@ import {
 	corsAllowedRequestHeaders,
 	corsExposedResponseHeaders,
 } from './platform/http/api-contract.constants';
+import { acceptLargeBodies } from './platform/http/request-body-limit';
 import { AppLoggerService } from './platform/logger/app-logger.service';
 import { setupSwagger } from './platform/openapi/swagger.setup';
 import { ReleaseInfoService } from './platform/release/release-info.service';
 import { parseCliCommand, readBooleanFlag } from './platform/runtime/cli/cli-command';
 import { cliHelpText } from './platform/runtime/cli/help-text';
-
-const maximumRequestBody = '12mb';
 
 interface HealthcheckResult {
 	readonly ok: boolean;
@@ -179,21 +177,13 @@ async function serve(flags: Readonly<Record<string, string>>): Promise<void> {
 	assertProductionServeConfiguration(env);
 
 	app.useLogger(appLogger);
-	// Whole OpenAPI documents and profile pictures arrive as JSON, far above the 100 KB default.
-	app.useBodyParser('json', { limit: maximumRequestBody });
+	acceptLargeBodies(app);
 	app.enableCors({
 		origin: env.corsOrigins,
 		credentials: env.corsOrigins !== true,
 		allowedHeaders: [...corsAllowedRequestHeaders],
 		exposedHeaders: [...corsExposedResponseHeaders],
 	});
-	app.useGlobalPipes(
-		new ValidationPipe({
-			transform: true,
-			whitelist: true,
-			forbidNonWhitelisted: false,
-		}),
-	);
 	app.setGlobalPrefix(env.apiRoutePrefix);
 	setupSwagger(app, env);
 	app.enableShutdownHooks();

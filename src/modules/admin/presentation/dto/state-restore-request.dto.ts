@@ -1,11 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEnum, IsObject, IsOptional, IsString } from 'class-validator';
 
 const restoreModes = ['merge', 'replace'] as const;
 
 /** Body DTO for validating or restoring a persistence snapshot. */
 export class StateRestoreRequestDto {
 	@ApiProperty({ type: 'object', additionalProperties: true })
+	@IsObject()
 	readonly snapshot!: Readonly<Record<string, unknown>>;
 
 	@ApiPropertyOptional({ enum: restoreModes, default: 'merge' })

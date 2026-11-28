@@ -1,6 +1,6 @@
 import type { AddressInfo, Server } from 'node:net';
 
-import { type INestApplication, ValidationPipe } from '@nestjs/common';
+import { type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -32,7 +32,6 @@ describe('sample projects', () => {
 
 		const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
 		app = moduleRef.createNestApplication<INestApplication<Server>>();
-		app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
 		await app.listen(0, '127.0.0.1');
 		baseUrl = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
 	});

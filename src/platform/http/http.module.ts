@@ -1,5 +1,5 @@
 import { MiddlewareConsumer, Module, type NestModule, RequestMethod } from '@nestjs/common';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 
 import { PlatformAuthModule } from '../auth/platform-auth.module';
 import { EnvModule } from '../config/env.module';
@@ -9,6 +9,7 @@ import { ApiContractHeadersMiddleware } from './api-contract-headers.middleware'
 import { AuthenticationGuard } from './authentication.guard';
 import { RequestContextMiddleware } from './request-context.middleware';
 import { RequestContextService } from './request-context.service';
+import { RequestValidationPipe } from './request-validation.pipe';
 
 /**
  * Platform HTTP module. It owns request correlation, authentication and exception translation so
@@ -20,6 +21,10 @@ import { RequestContextService } from './request-context.service';
 		RequestContextService,
 		ApiContractHeadersMiddleware,
 		RequestContextMiddleware,
+		{
+			provide: APP_PIPE,
+			useClass: RequestValidationPipe,
+		},
 		{
 			provide: APP_FILTER,
 			useClass: AllExceptionsFilter,

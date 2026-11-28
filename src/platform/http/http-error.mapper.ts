@@ -70,11 +70,28 @@ export function mapExceptionToHttpError(exception: unknown): MappedHttpError {
 		};
 	}
 
+	if (isClientRequestError(exception)) {
+		return {
+			statusCode: exception.status,
+			errorCode: 'HTTP_EXCEPTION',
+			message: exception.message,
+		};
+	}
+
 	return {
 		statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
 		errorCode: 'INTERNAL_SERVER_ERROR',
 		message: 'An unexpected internal error occurred.',
 	};
+}
+
+/** Express's body parser rejects a request this way, saying that the message is safe to show. */
+function isClientRequestError(exception: unknown): exception is Error & { status: number } {
+	if (!(exception instanceof Error) || !('status' in exception) || !('expose' in exception)) {
+		return false;
+	}
+	const { status, expose } = exception;
+	return typeof status === 'number' && status >= 400 && status < 500 && expose === true;
 }
 
 function extractHttpExceptionMessage(response: string | object, fallback: string): string {

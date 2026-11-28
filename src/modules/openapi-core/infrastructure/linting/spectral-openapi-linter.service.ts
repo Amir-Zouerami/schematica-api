@@ -28,10 +28,24 @@ export class SpectralOpenApiLinterService implements OpenApiLinter {
 	private readonly spectral = createSpectral();
 
 	async lint(document: OpenApiJsonObject): Promise<readonly OpenApiValidationIssue[]> {
-		const diagnostics = await this.spectral.run(document);
-		return limitFindings(diagnostics.map(toIssue));
+		try {
+			const diagnostics = await this.spectral.run(document);
+			return limitFindings(diagnostics.map(toIssue));
+		} catch {
+			// The engine fails on some valid documents, such as one with a member named
+			// `hasOwnProperty`. That must not stop the document being saved.
+			return [lintUnavailable];
+		}
 	}
 }
+
+const lintUnavailable: OpenApiValidationIssue = {
+	severity: 'warning',
+	category: 'style',
+	code: 'OPENAPI_LINT_UNAVAILABLE',
+	message: 'The style and rule checks could not run on this document.',
+	path: '$',
+};
 
 /** Keeps spec violations ahead of style advice so truncation can never hide something that blocks. */
 function limitFindings(

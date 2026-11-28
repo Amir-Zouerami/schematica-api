@@ -5,6 +5,7 @@ import type { OpenApiParser } from '@/modules/openapi-core/application/types/ope
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 
 import { failure, type Result, success } from '@/shared/domain/result';
+import { isWithinJsonNesting, jsonNestingRefusal } from '@/shared/utils/json-nesting';
 
 /**
  * JSON parser for the first import path. YAML is intentionally not hidden here; it should be added as
@@ -21,6 +22,10 @@ export class JsonOpenApiParserService implements OpenApiParser {
 					code: 'OPENAPI_PARSE_FAILED',
 					message: 'The OpenAPI document root must be a JSON object.',
 				});
+			}
+
+			if (!isWithinJsonNesting(parsed)) {
+				return failure({ code: 'OPENAPI_PARSE_FAILED', message: jsonNestingRefusal });
 			}
 
 			return success(parsed);
