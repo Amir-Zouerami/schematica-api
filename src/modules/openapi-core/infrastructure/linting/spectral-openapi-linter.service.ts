@@ -29,14 +29,33 @@ export class SpectralOpenApiLinterService implements OpenApiLinter {
 
 	async lint(document: OpenApiJsonObject): Promise<readonly OpenApiValidationIssue[]> {
 		try {
-			const diagnostics = await this.spectral.run(document);
-			return limitFindings(diagnostics.map(toIssue));
+			const diagnostics = await this.spectral.run(withStandIns(document));
+			return limitFindings(diagnostics.map((diagnostic) => realNames(toIssue(diagnostic))));
 		} catch {
-			// The engine fails on some valid documents, such as one with a member named
-			// `hasOwnProperty`. That must not stop the document being saved.
+			// Should the engine fail on some other valid document, saving it must still work.
 			return [lintUnavailable];
 		}
 	}
+}
+
+/**
+ * The engine calls `hasOwnProperty` on the objects it walks, so a member of that name (a perfectly
+ * good field name) breaks it. It checks a copy spelled with a look-alike, and findings are spelled
+ * back.
+ */
+const engineMemberName = 'hasOwnProperty';
+const standIn = 'has\u00D8wnProperty';
+
+function withStandIns(document: OpenApiJsonObject): OpenApiJsonObject {
+	const text = JSON.stringify(document);
+	return text.includes(engineMemberName)
+		? (JSON.parse(text.replaceAll(engineMemberName, standIn)) as OpenApiJsonObject)
+		: document;
+}
+
+function realNames(issue: OpenApiValidationIssue): OpenApiValidationIssue {
+	const restore = (text: string): string => text.replaceAll(standIn, engineMemberName);
+	return { ...issue, message: restore(issue.message), path: restore(issue.path) };
 }
 
 const lintUnavailable: OpenApiValidationIssue = {
