@@ -1,11 +1,32 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
+
+import compression from 'compression';
 
 import type { EnvService } from '../config/env.service';
 import type { ApplicationLogger } from '../logger/types/application-logger.interface';
 import type { FrontendAssetsService } from './frontend-assets.service';
 
 const HTML_ACCEPT_HEADER_FRAGMENT = 'text/html';
+
+/** Set on responses that are one of the web app's files, which are the same for everyone. */
+const fileMark = 'frontendFile';
+
+const markAsFile = (response: Response): void => {
+	response.locals[fileMark] = true;
+};
+
+/**
+ * Compresses the web app's files and nothing else: compressing answers that mix secrets with text a
+ * caller chose can leak the secrets through their size.
+ */
+function compressFiles(): RequestHandler {
+	return compression({
+		filter: (request, response) =>
+			(response as Response).locals[fileMark] === true &&
+			compression.filter(request, response),
+	});
+}
 
 /**
  * Registers static frontend serving after API routes are configured. The fallback only handles
@@ -25,9 +46,11 @@ export function registerFrontendAssets(
 		return;
 	}
 
+	app.use(compressFiles());
 	app.useStaticAssets(frontendAssets.assetsDirectory, {
 		index: false,
 		maxAge: env.isProduction ? frontendAssets.cacheSeconds * 1000 : 0,
+		setHeaders: markAsFile,
 	});
 
 	if (!frontendAssets.spaFallbackEnabled) {
@@ -50,6 +73,7 @@ export function registerFrontendAssets(
 			return;
 		}
 
+		markAsFile(response);
 		response.sendFile(frontendAssets.indexFile);
 	});
 

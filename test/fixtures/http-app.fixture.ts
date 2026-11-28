@@ -5,12 +5,16 @@ import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 
 import type { ExternalIdentityProvider } from '@/platform/auth/external/external-identity-provider';
+import type { ApplicationLogger } from '@/platform/logger/types/application-logger.interface';
 import type { MailSender } from '@/shared/application/types/mail-sender.interface';
 
 import { AppModule } from '@/app.module';
 import { EXTERNAL_IDENTITY_PROVIDER } from '@/platform/auth/external/external-identity-provider';
 import { EnvService } from '@/platform/config/env.service';
+import { FrontendAssetsService } from '@/platform/frontend/frontend-assets.service';
+import { registerFrontendAssets } from '@/platform/frontend/register-frontend-assets';
 import { configureHttpApplication } from '@/platform/http/configure-http-application';
+import { APPLICATION_LOGGER } from '@/platform/logger/application-logger.token';
 import { MAIL_SENDER } from '@/shared/application/tokens/mail-sender.token';
 
 export interface Reply {
@@ -64,6 +68,12 @@ export async function startHttpApp(
 	const moduleRef = await builder.compile();
 	const app = moduleRef.createNestApplication<NestExpressApplication>();
 	configureHttpApplication(app, app.get(EnvService));
+	registerFrontendAssets(
+		app,
+		app.get(EnvService),
+		app.get(FrontendAssetsService),
+		app.get<ApplicationLogger>(APPLICATION_LOGGER, { strict: false }),
+	);
 	await app.listen(0, '127.0.0.1');
 	const baseUrl = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
 
