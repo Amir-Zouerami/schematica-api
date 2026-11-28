@@ -54,24 +54,27 @@ export class ResolveCommentThreadUseCase implements UseCase<
 			permission: 'comment.manage',
 		});
 
-		const current = await this.threads.findById(command.threadId);
-		if (current === null || current.projectId !== command.projectId) {
-			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Comment thread was not found.');
-		}
-
-		const nextThread = command.resolved
-			? current.resolve(toCommentAuthor(command.actor), this.clock.now())
-			: current.reopen(this.clock.now());
-
-		const nextThreadState = nextThread.toState();
-		const notification = buildCommentResolutionNotification({
-			actorName: command.actor.displayName,
-			thread: nextThreadState,
-			resolved: command.resolved,
-		});
-
-		await this.transactions.withTransaction(
+		return this.transactions.withTransaction(
 			async () => {
+				const current = await this.threads.findById(command.threadId);
+				if (current === null || current.projectId !== command.projectId) {
+					throw new ApplicationError(
+						'RESOURCE_NOT_FOUND',
+						'Comment thread was not found.',
+					);
+				}
+
+				const nextThread = command.resolved
+					? current.resolve(toCommentAuthor(command.actor), this.clock.now())
+					: current.reopen(this.clock.now());
+
+				const nextThreadState = nextThread.toState();
+				const notification = buildCommentResolutionNotification({
+					actorName: command.actor.displayName,
+					thread: nextThreadState,
+					resolved: command.resolved,
+				});
+
 				await this.threads.save(nextThread);
 				await this.audit.execute({
 					projectId: command.projectId,
@@ -91,10 +94,10 @@ export class ResolveCommentThreadUseCase implements UseCase<
 					title: notification.title,
 					body: notification.body,
 				});
+
+				return { thread: nextThread.toState() };
 			},
 			{ label: 'comment_thread.resolve' },
 		);
-
-		return { thread: nextThread.toState() };
 	}
 }

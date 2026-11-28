@@ -41,21 +41,24 @@ export class DeleteCommentThreadUseCase implements UseCase<
 			permission: 'comment.create',
 		});
 
-		const current = await this.threads.findById(command.threadId);
-		if (current === null || current.projectId !== command.projectId) {
-			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Comment thread was not found.');
-		}
-		// Anyone may remove what they wrote; removing someone else's is moderation.
-		if (current.authorUserId !== command.actor.userId) {
-			await this.authorize.execute({
-				projectId: command.projectId,
-				actorUserId: command.actor.userId,
-				permission: 'comment.manage',
-			});
-		}
-
 		await this.transactions.withTransaction(
 			async () => {
+				const current = await this.threads.findById(command.threadId);
+				if (current === null || current.projectId !== command.projectId) {
+					throw new ApplicationError(
+						'RESOURCE_NOT_FOUND',
+						'Comment thread was not found.',
+					);
+				}
+				// Anyone may remove what they wrote; removing someone else's is moderation.
+				if (current.authorUserId !== command.actor.userId) {
+					await this.authorize.execute({
+						projectId: command.projectId,
+						actorUserId: command.actor.userId,
+						permission: 'comment.manage',
+					});
+				}
+
 				await this.threads.delete(command.threadId);
 				await this.audit.execute({
 					projectId: command.projectId,
