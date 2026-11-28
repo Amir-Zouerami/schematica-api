@@ -143,6 +143,20 @@ describe.each(databaseEngines)('concurrent account changes on $name', (engine) =
 		await expect(service.login({ email: 'second@example.com', password })).rejects.toThrow();
 	});
 
+	it('spends the same work on an unknown address as on a wrong password', async () => {
+		await register('first@example.com');
+		let checks = 0;
+		const attempt = async (email: string) => {
+			hasher.meanwhile = () => Promise.resolve((checks += 1));
+			await expect(service.login({ email, password: 'not-the-password' })).rejects.toThrow();
+		};
+
+		await attempt('first@example.com');
+		await attempt('nobody@example.com');
+
+		expect(checks).toBe(2);
+	});
+
 	it('does not revive a session that is signed out while it is being used', async () => {
 		const account = await register('first@example.com');
 

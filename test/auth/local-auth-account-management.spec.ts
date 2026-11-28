@@ -216,6 +216,10 @@ class MemoryUserRepository implements LocalAuthUserRepository {
 		return this.records;
 	}
 
+	async hasAny(): Promise<boolean> {
+		return this.records.length > 0;
+	}
+
 	async recordLogin(): Promise<void> {}
 
 	async save(user: LocalAuthUserState): Promise<void> {

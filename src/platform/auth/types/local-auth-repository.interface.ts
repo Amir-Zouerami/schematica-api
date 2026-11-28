@@ -8,6 +8,8 @@ export interface LocalAuthUserRepository {
 	findById(userId: EntityId): Promise<LocalAuthUserState | null>;
 	findByEmail(email: string): Promise<LocalAuthUserState | null>;
 	list(): Promise<readonly LocalAuthUserState[]>;
+	/** Whether any account exists at all. */
+	hasAny(): Promise<boolean>;
 	save(user: LocalAuthUserState): Promise<void>;
 	recordLogin(userId: EntityId, loggedInAt: string): Promise<void>;
 }

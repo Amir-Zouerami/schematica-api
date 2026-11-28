@@ -35,6 +35,10 @@ export class SqlLocalAuthUserRepository implements LocalAuthUserRepository {
 		return readRows(rows, toUserState);
 	}
 
+	async hasAny(): Promise<boolean> {
+		return (await this.database.all('SELECT 1 AS one FROM auth_users LIMIT 1')).length > 0;
+	}
+
 	async recordLogin(userId: EntityId, loggedInAt: string): Promise<void> {
 		await this.database.run(
 			'UPDATE auth_users SET last_login_at = ?, updated_at = ? WHERE id = ?',

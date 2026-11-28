@@ -49,6 +49,9 @@ import {
 	LOCAL_AUTH_USER_REPOSITORY,
 } from './tokens';
 
+/** Stands in for the stored password of an account that does not exist. Nothing matches it. */
+const absentAccount = { salt: '0'.repeat(32), hash: '0'.repeat(128) };
+
 /**
  * Local username/password authentication service for self-hosted alpha deployments. It deliberately
  * exposes actors and public user/session DTO data, not persistence records with password material.
@@ -80,7 +83,7 @@ export class LocalAuthService
 	) {}
 
 	async hasAccounts(): Promise<boolean> {
-		return (await this.users.list()).length > 0;
+		return this.users.hasAny();
 	}
 
 	/** The first account can always be made: it is how an instance gets its administrator. */
@@ -140,17 +143,15 @@ export class LocalAuthService
 		readonly email: string;
 		readonly password: string;
 	}): Promise<LocalAuthSessionResult> {
-		const user = await this.users.findByEmail(input.email);
-		if (user === null || user.status !== 'active') {
-			throw new ApplicationError('UNAUTHORIZED', 'Invalid email or password.');
-		}
-
+		const found = await this.users.findByEmail(input.email);
+		const user = found?.status === 'active' ? found : null;
+		// Checked even without an account, so the time taken does not tell which addresses exist.
 		const passwordMatches = await this.passwordHasher.verifyPassword(
 			input.password,
-			user.passwordSalt,
-			user.passwordHash,
+			user?.passwordSalt ?? absentAccount.salt,
+			user?.passwordHash ?? absentAccount.hash,
 		);
-		if (!passwordMatches) {
+		if (user === null || !passwordMatches) {
 			throw new ApplicationError('UNAUTHORIZED', 'Invalid email or password.');
 		}
 
