@@ -17,13 +17,16 @@ export async function migrateDatabase(
 	database: SqlDatabase,
 	migrations: readonly Migration[],
 ): Promise<MigrationResult> {
-	await database.exec(`
-		CREATE TABLE IF NOT EXISTS schema_migrations (
-			version INTEGER PRIMARY KEY,
-			name TEXT NOT NULL,
-			applied_at TEXT NOT NULL
-		)
-	`);
+	// In a transaction too: `IF NOT EXISTS` alone still fails when two servers create it at once.
+	await database.transaction(() =>
+		database.exec(`
+			CREATE TABLE IF NOT EXISTS schema_migrations (
+				version INTEGER PRIMARY KEY,
+				name TEXT NOT NULL,
+				applied_at TEXT NOT NULL
+			)
+		`),
+	);
 
 	const ordered = [...migrations].sort((left, right) => left.version - right.version);
 	const knownVersions = new Set(ordered.map((migration) => migration.version));

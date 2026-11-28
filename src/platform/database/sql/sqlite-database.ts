@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { SqlDatabase, SqlExecutor, SqlRow, SqlValue } from './sql-database.port';
 
 import { AsyncMutex } from './async-mutex';
+import { scopeToTransaction } from './transaction-scope';
 
 /**
  * SQLite through the runtime's built-in driver, so no native addon has to match the Node or Bun ABI.
@@ -44,13 +45,17 @@ export class SqliteDatabase implements SqlDatabase {
 
 		return this.mutex.run(async () => {
 			this.connection.exec('BEGIN IMMEDIATE');
+			const scope = scopeToTransaction(this.directExecutor());
 			try {
-				const result = await this.ambientTransaction.run(this.directExecutor(), work);
+				const result = await this.ambientTransaction.run(scope.executor, work);
 				this.connection.exec('COMMIT');
 				return result;
 			} catch (error) {
-				this.connection.exec('ROLLBACK');
+				// Some failures end the transaction themselves; rolling back again would hide them.
+				if (this.connection.isTransaction) this.connection.exec('ROLLBACK');
 				throw error;
+			} finally {
+				scope.end();
 			}
 		});
 	}

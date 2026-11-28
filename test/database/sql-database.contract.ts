@@ -7,6 +7,8 @@ import { schemaMigrations } from '@/platform/database/migrations';
 import { migrateDatabase } from '@/platform/database/migrations/migrate';
 import { RowReader } from '@/platform/database/sql/row-reader';
 
+import { deferred } from '../fixtures/deferred';
+
 /**
  * Behaviour every SQL adapter must share. Registered once per engine so SQLite and PostgreSQL are held
  * to the same contract.
@@ -63,6 +65,21 @@ export function describeSqlDatabaseContract(
 				}),
 			).rejects.toThrow('boom');
 
+			expect(await amounts()).toEqual([]);
+		});
+
+		it('refuses a statement that outlives its transaction', async () => {
+			let late: Promise<unknown> = Promise.resolve();
+			const ended = deferred();
+
+			await database.transaction(async () => {
+				late = ended.promise.then(() =>
+					database.run('INSERT INTO ledger (id, amount) VALUES (?, ?)', ['late', 1]),
+				);
+			});
+			ended.resolve();
+
+			await expect(late).rejects.toThrow('transaction has already ended');
 			expect(await amounts()).toEqual([]);
 		});
 

@@ -5,7 +5,9 @@ import { Pool } from 'pg';
 
 import type { SqlDatabase, SqlExecutor, SqlRow, SqlValue } from './sql-database.port';
 
+import { AsyncMutex } from './async-mutex';
 import { toNumberedPlaceholders } from './postgres-placeholders';
+import { scopeToTransaction } from './transaction-scope';
 
 export interface PostgresDatabaseOptions {
 	readonly connectionString: string;
@@ -35,6 +37,11 @@ export class PostgresDatabase implements SqlDatabase {
 
 	private readonly pool: Pool;
 	private readonly ambientTransaction = new AsyncLocalStorage<SqlExecutor>();
+	/**
+	 * Writers queue here before taking a connection. Waiting on the advisory lock while holding one
+	 * would let a burst of writes use up the pool and starve every read.
+	 */
+	private readonly writers = new AsyncMutex();
 
 	constructor(options: PostgresDatabaseOptions) {
 		this.location = options.location;
@@ -45,6 +52,9 @@ export class PostgresDatabase implements SqlDatabase {
 			idleTimeoutMillis: options.idleTimeoutMs,
 			ssl: options.ssl,
 		});
+		// Without a listener a dropped connection is an uncaught error that ends the process. The
+		// pool discards it and opens another when one is next needed.
+		this.pool.on('error', reportLostConnection);
 	}
 
 	all(sql: string, params: readonly SqlValue[] = []): Promise<readonly SqlRow[]> {
@@ -59,31 +69,47 @@ export class PostgresDatabase implements SqlDatabase {
 		return this.executor().exec(script);
 	}
 
-	async transaction<TResult>(work: () => Promise<TResult>): Promise<TResult> {
+	transaction<TResult>(work: () => Promise<TResult>): Promise<TResult> {
 		if (this.ambientTransaction.getStore() !== undefined) return work();
-
-		const client = await this.pool.connect();
-		try {
-			await client.query('BEGIN');
-			await client.query('SELECT pg_advisory_xact_lock($1)', [writeTransactionLockKey]);
-			const result = await this.ambientTransaction.run(clientExecutor(client), work);
-			await client.query('COMMIT');
-			return result;
-		} catch (error) {
-			await client.query('ROLLBACK').catch(() => undefined);
-			throw error;
-		} finally {
-			client.release();
-		}
+		return this.writers.run(() => this.runTransaction(work));
 	}
 
 	async close(): Promise<void> {
 		await this.pool.end();
 	}
 
+	private async runTransaction<TResult>(work: () => Promise<TResult>): Promise<TResult> {
+		const client = await this.pool.connect();
+		// The pool stops listening while a connection is lent out.
+		client.on('error', reportLostConnection);
+		const scope = scopeToTransaction(clientExecutor(client));
+		let broken = false;
+		try {
+			await client.query('BEGIN');
+			await client.query('SELECT pg_advisory_xact_lock($1)', [writeTransactionLockKey]);
+			const result = await this.ambientTransaction.run(scope.executor, work);
+			await client.query('COMMIT');
+			return result;
+		} catch (error) {
+			await client.query('ROLLBACK').catch(() => {
+				broken = true;
+			});
+			throw error;
+		} finally {
+			scope.end();
+			client.off('error', reportLostConnection);
+			// A connection that could not even roll back is closed instead of being reused.
+			client.release(broken);
+		}
+	}
+
 	private executor(): SqlExecutor {
 		return this.ambientTransaction.getStore() ?? clientExecutor(this.pool);
 	}
+}
+
+function reportLostConnection(error: Error): void {
+	process.stderr.write(`Lost a PostgreSQL connection: ${error.message}\n`);
 }
 
 function clientExecutor(target: Pool | PoolClient): SqlExecutor {
