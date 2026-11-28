@@ -1,3 +1,7 @@
+<p align="center">
+	<img src="docs/assets/logo.svg" width="96" height="96" alt="Schematica logo">
+</p>
+
 # Schematica API
 
 The backend for Schematica: import, validate, edit, document and export OpenAPI documents, with projects, members and teams, comments, notifications, environments, history and an admin area. NestJS with a layered architecture (domain, application, infrastructure, presentation).
