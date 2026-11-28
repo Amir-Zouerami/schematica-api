@@ -84,6 +84,7 @@ export const auditActions = [
 	'comment.deleted',
 	'collaboration.lock_acquired',
 	'collaboration.lock_released',
+	'instance.sign_up_updated',
 ] as const;
 
 /**

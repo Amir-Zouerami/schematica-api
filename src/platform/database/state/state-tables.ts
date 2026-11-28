@@ -80,6 +80,16 @@ export const stateTables: readonly StateTable[] = [
 		columns: [text('provider'), text('subject'), text('user_id'), text('created_at')],
 	},
 	{
+		name: 'instance_settings',
+		primaryKey: ['id'],
+		columns: [
+			text('id'),
+			integer('password_sign_up'),
+			integer('external_sign_up'),
+			text('updated_at'),
+		],
+	},
+	{
 		name: 'teams',
 		primaryKey: ['id'],
 		columns: [

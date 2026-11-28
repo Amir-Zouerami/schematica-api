@@ -21,6 +21,7 @@ import { createEntityId } from '@/shared/domain/entity-id';
 
 import { FixedClock } from '../fixtures/fixed-clock';
 import { passthroughTransactions } from '../fixtures/passthrough-transaction-manager.fixture';
+import { openSignUpPolicy } from '../fixtures/sign-up-policy.fixture';
 
 const userId = createEntityId();
 
@@ -128,6 +129,7 @@ function createService(
 		apiTokens,
 		new FixedClock(new Date('2026-06-26T12:00:00.000Z')),
 		passthroughTransactions,
+		openSignUpPolicy,
 	);
 }
 

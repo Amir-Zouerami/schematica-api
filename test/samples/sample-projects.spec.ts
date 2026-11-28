@@ -49,7 +49,21 @@ describe('sample projects', () => {
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ email, displayName: email, password: 'long-password-1' }),
 		});
-		return sessionSchema.parse(await response.json()).accessToken;
+		const token = sessionSchema.parse(await response.json()).accessToken;
+		administrator ??= await openRegistration(token);
+		return token;
+	}
+
+	let administrator: string | undefined;
+
+	/** Registration closes after the first account, and these tests need several. */
+	async function openRegistration(token: string): Promise<string> {
+		await fetch(`${baseUrl}/admin/sign-up-settings`, {
+			method: 'PATCH',
+			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+			body: JSON.stringify({ password: true }),
+		});
+		return token;
 	}
 
 	async function read(path: string, token: string): Promise<unknown> {

@@ -16,6 +16,7 @@ export const auditSubjectTypes = [
 	'api_environment',
 	'collaboration_lock',
 	'comment_thread',
+	'instance',
 ] as const;
 
 export type AuditSubjectType = (typeof auditSubjectTypes)[number];

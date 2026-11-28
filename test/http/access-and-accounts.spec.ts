@@ -1,83 +1,21 @@
-import type { AddressInfo, Server } from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { type INestApplication, ValidationPipe } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
-import type { ExternalIdentityProvider } from '@/platform/auth/external/external-identity-provider';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 
-import { AppModule } from '@/app.module';
-import { EXTERNAL_IDENTITY_PROVIDER } from '@/platform/auth/external/external-identity-provider';
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
 
-interface Reply {
-	readonly status: number;
-	readonly body: Record<string, never>;
-	readonly etag: string;
-	readonly headers: Headers;
-}
-
-const gitlab: ExternalIdentityProvider = {
-	name: 'gitlab',
-	enabled: true,
-	authorizationUrl: (state) => `https://gitlab.example/authorize?state=${state}`,
-	fetchProfile: async (code) => ({
-		subject: code,
-		email: `${code}@example.com`,
-		displayName: `GitLab ${code}`,
-	}),
-};
+import { type HttpApp, type Reply, startHttpApp } from '../fixtures/http-app.fixture';
 
 describe('access, accounts and notifications over HTTP', () => {
-	let app: INestApplication<Server>;
-	let baseUrl: string;
+	let app: HttpApp;
 
 	beforeAll(async () => {
-		vi.stubEnv('AUTH_MODE', 'local');
-		vi.stubEnv('AUTH_ALLOW_DEVELOPMENT_HEADERS', 'false');
-		vi.stubEnv('LOG_LEVEL', 'silent');
-		const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-			.overrideProvider(EXTERNAL_IDENTITY_PROVIDER)
-			.useValue(gitlab)
-			.compile();
-		app = moduleRef.createNestApplication<INestApplication<Server>>();
-		app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
-		await app.listen(0, '127.0.0.1');
-		baseUrl = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
+		app = await startHttpApp();
 	});
 
-	afterAll(async () => {
-		await app.close();
-		vi.unstubAllEnvs();
-	});
+	afterAll(() => app.close());
 
-	async function call(
-		method: string,
-		path: string,
-		token: string,
-		body?: unknown,
-		headers: Record<string, string> = {},
-	): Promise<Reply> {
-		const response = await fetch(baseUrl + path, {
-			method,
-			headers: {
-				'content-type': 'application/json',
-				...(token === '' ? {} : { authorization: `Bearer ${token}` }),
-				...headers,
-			},
-			redirect: 'manual',
-			...(body === undefined ? {} : { body: JSON.stringify(body) }),
-		});
-		const text = await response.text();
-		const json = response.headers.get('content-type')?.includes('json') === true;
-		return {
-			status: response.status,
-			body: (json ? JSON.parse(text) : {}) as Record<string, never>,
-			etag: response.headers.get('etag') ?? '',
-			headers: response.headers,
-		};
-	}
+	const call: HttpApp['call'] = (...request) => app.call(...request);
 
 	const field = (reply: Reply, name: string): string => String(reply.body[name]);
 	const names = (reply: Reply): string[] =>
@@ -231,7 +169,7 @@ describe('access, accounts and notifications over HTTP', () => {
 		expect((await reveal()).body['value']).toBe('hunter2-value');
 		expect((await call('GET', `${one}/variables/API_KEY`, mate.token)).status).toBe(403);
 
-		const database = app.get<SqlDatabase>(SQL_DATABASE, { strict: false });
+		const database = app.resolve<SqlDatabase>(SQL_DATABASE);
 		const stored = await database.all('SELECT value FROM api_environment_variables');
 		expect(JSON.stringify(stored)).not.toContain('hunter2-value');
 	});

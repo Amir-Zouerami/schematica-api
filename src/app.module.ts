@@ -26,6 +26,7 @@ import { DiagnosticsModule } from './modules/diagnostics/diagnostics.module';
 import { ExportsModule } from './modules/exports/exports.module';
 import { HealthModule } from './modules/health/health.module';
 import { ImportsModule } from './modules/imports/imports.module';
+import { InstanceSettingsModule } from './modules/instance-settings/instance-settings.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { OpenApiCoreModule } from './modules/openapi-core/openapi-core.module';
 import { ProjectInvitationsModule } from './modules/project-invitations/project-invitations.module';
@@ -84,6 +85,7 @@ import { StorageModule } from './platform/storage/storage.module';
 		OpenApiCoreModule,
 		ImportsModule,
 		ExportsModule,
+		InstanceSettingsModule,
 	],
 })
 export class AppModule {}

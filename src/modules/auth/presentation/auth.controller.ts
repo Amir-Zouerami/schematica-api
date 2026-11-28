@@ -37,6 +37,7 @@ import { CreateApiTokenRequestDto } from './dto/create-api-token-request.dto';
 import { LoginRequestDto } from './dto/login-request.dto';
 import { LogoutResponseDto } from './dto/logout-response.dto';
 import { RegisterRequestDto } from './dto/register-request.dto';
+import { SignUpOptionsResponseDto } from './dto/sign-up-options-response.dto';
 import { UpdateCurrentUserRequestDto } from './dto/update-current-user-request.dto';
 import {
 	toAuthApiTokenCreatedResponseDto,
@@ -61,6 +62,14 @@ export class AuthController {
 		@Inject(APPLICATION_LOGGER)
 		private readonly logger: ApplicationLogger,
 	) {}
+
+	@PublicRoute()
+	@Get('sign-up-options')
+	@ApiOperation({ summary: 'Read whether someone may register' })
+	@ApiOkResponse({ type: SignUpOptionsResponseDto })
+	signUpOptions(): Promise<SignUpOptionsResponseDto> {
+		return this.auth.signUpOptions();
+	}
 
 	@PublicRoute()
 	@Post('register')

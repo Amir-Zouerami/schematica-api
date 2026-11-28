@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { EnvService } from '@/platform/config/env.service';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
+import type { SignUpPolicy } from '@/shared/application/types/sign-up-policy.interface';
 
 import { PasswordHasherService } from '@/platform/auth/crypto/password-hasher.service';
 import { SessionTokenService } from '@/platform/auth/crypto/session-token.service';
@@ -21,12 +22,18 @@ describe.each(databaseEngines)('concurrent account changes on $name', (engine) =
 	let users: SqlLocalAuthUserRepository;
 	let sessions: SqlLocalAuthSessionRepository;
 	let service: LocalAuthService;
+	let policy: SignUpPolicy;
+	let passwordSignUp = true;
 
 	beforeEach(async () => {
 		database = await createMigratedDatabase(engine);
 		users = new SqlLocalAuthUserRepository(database);
 		sessions = new SqlLocalAuthSessionRepository(database);
 		const env: Pick<EnvService, 'authSessionTtlSeconds'> = { authSessionTtlSeconds: 3600 };
+		passwordSignUp = true;
+		policy = {
+			current: () => Promise.resolve({ password: passwordSignUp, external: true }),
+		};
 		service = new LocalAuthService(
 			env as EnvService,
 			new PasswordHasherService(),
@@ -36,6 +43,7 @@ describe.each(databaseEngines)('concurrent account changes on $name', (engine) =
 			new SqlLocalAuthApiTokenRepository(database),
 			new FixedClock(new Date('2026-06-26T12:00:00.000Z')),
 			createTransactionManager(database),
+			policy,
 		);
 	});
 
@@ -50,6 +58,18 @@ describe.each(databaseEngines)('concurrent account changes on $name', (engine) =
 
 		const roles = (await users.list()).map((user) => user.systemRole).sort();
 		expect(roles).toEqual(['admin', 'member']);
+	});
+
+	it('lets only one of two simultaneous first registrations in when closed', async () => {
+		passwordSignUp = false;
+
+		const results = await Promise.allSettled([
+			register('first@example.com'),
+			register('second@example.com'),
+		]);
+
+		expect(results.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
+		expect((await users.list()).map((user) => user.systemRole)).toEqual(['admin']);
 	});
 
 	it('keeps an administrator when two administrators demote each other', async () => {

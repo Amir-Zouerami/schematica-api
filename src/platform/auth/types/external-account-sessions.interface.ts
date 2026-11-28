@@ -6,6 +6,7 @@ import type { PublicAuthUser } from './public-auth-user.interface';
 
 /** Accounts for people another system identifies. */
 export interface ExternalAccountSessions {
+	hasAccounts(): Promise<boolean>;
 	createUser(input: {
 		readonly email: string;
 		readonly displayName: string;

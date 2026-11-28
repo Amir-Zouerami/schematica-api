@@ -38,9 +38,10 @@ bun run production:check:build
 It refuses development authentication, wildcard CORS and localhost public URLs. It is meant for a
 deployment's configuration, not for a development `.env`.
 
-Register the first account (the administrator) before the server is reachable. Registration stays
-open and sign-in attempts are not rate-limited, so limit both at the reverse proxy if the server is
-not on a trusted network. Terminate TLS there too.
+Register the first account (the administrator) before the server is reachable: until it exists,
+anyone can claim it. Afterwards registration is closed unless an administrator opens it. If GitLab
+sign-in points at gitlab.com, decide whether new GitLab accounts are accepted. Sign-in attempts are
+not rate-limited, so do that at the reverse proxy and terminate TLS there too.
 
 ## Data
 
@@ -69,8 +70,8 @@ GET /api/v3/docs-json      (when API docs are enabled)
 ```
 
 Responses carry `x-request-id`, `x-schematica-api-contract`, `x-schematica-version` and, where a
-resource can be edited, `etag`; CORS exposes them. Edits to the document, projects, access lists
-and environments require `If-Match`: without it they answer 428, with a stale one 412. Applying an
+resource can be edited, `etag`; CORS exposes them. Edits to the document, projects, access lists,
+environments and teams require `If-Match`: without it they answer 428, with a stale one 412. Applying an
 import takes the precondition from the preview's `diff.summary.applyPreconditionEtag`.
 
 ## Checks

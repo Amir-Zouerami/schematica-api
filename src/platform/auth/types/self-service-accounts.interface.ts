@@ -8,10 +8,12 @@ import type { LocalAuthSessionResult } from './local-auth-session-result.interfa
 import type { PublicAuthApiToken } from './public-auth-api-token.interface';
 import type { PublicAuthSession } from './public-auth-session.interface';
 import type { PublicAuthUser } from './public-auth-user.interface';
+import type { SignUpOptions } from './sign-up-options.interface';
 import type { UpdateCurrentAuthUserInput } from './update-current-auth-user.input';
 
 /** What people can do with their own account. */
 export interface SelfServiceAccounts {
+	signUpOptions(): Promise<SignUpOptions>;
 	register(input: {
 		readonly email: string;
 		readonly displayName: string;

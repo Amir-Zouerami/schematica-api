@@ -71,9 +71,9 @@ curl http://localhost:3000/api/v3/diagnostics
 
 The API accepts a bearer token only: a session from `POST /api/v3/auth/login` or `register`, or an API
 token. The first account to register becomes the administrator, so register it before exposing a new
-installation. Registration stays open afterwards, and anyone who can reach the server can create a
-member account, so keep it on a trusted network or block `/api/v3/auth/register` at the proxy. The
-server does not rate-limit sign-in attempts; do that at the proxy too.
+installation. After that, registration is closed and administrators create accounts for others. An
+administrator can open it under Admin → Sign-up (`PATCH /api/v3/admin/sign-up-settings`). The server
+does not rate-limit sign-in attempts; do that at the reverse proxy.
 
 `AUTH_MODE=development` together with `AUTH_ALLOW_DEVELOPMENT_HEADERS=true` is a local scripting
 shortcut that treats requests without a token as an admin user. Both are off by default, and the
@@ -84,14 +84,16 @@ production check rejects them.
 An account is an `admin`, a `member` or a `guest` (who cannot create projects). In a project a person
 is an `owner`, `editor` or `viewer`, given directly or through a team; the stronger of the two
 applies. A deny list beats both, and administrators have full access. Only owners see environments.
-Writes to the document, projects, access lists and environments require `If-Match`.
+Edits to the document, projects, access lists, environments and teams require `If-Match`.
 
 ## GitLab sign-in
 
 Set `GITLAB_CLIENT_ID` and `GITLAB_CLIENT_SECRET` (see `.env.example` for the callback and success
 URLs). A first sign-in creates a `guest`. An address that already has an account is refused rather
-than linked. On gitlab.com this lets any GitLab user become a guest; guests see no projects until
-they are given access, and not other people's email addresses.
+than linked, and the very first account of an installation cannot come from GitLab. On gitlab.com
+this lets any GitLab user become a guest, unless an administrator turns off new GitLab accounts under
+Admin → Sign-up. Guests see no projects until they are given access, and not other people's email
+addresses.
 
 ## Secrets
 

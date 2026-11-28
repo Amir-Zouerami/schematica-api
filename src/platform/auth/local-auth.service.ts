@@ -6,11 +6,13 @@ import type { ExternalAccountSessions } from '@/platform/auth/types/external-acc
 import type { SelfServiceAccounts } from '@/platform/auth/types/self-service-accounts.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { SignUpPolicy } from '@/shared/application/types/sign-up-policy.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { SIGN_UP_POLICY } from '@/shared/application/tokens/sign-up-policy.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 import { createEntityId } from '@/shared/domain/entity-id';
 
@@ -35,6 +37,7 @@ import type {
 import type { PublicAuthApiToken } from './types/public-auth-api-token.interface';
 import type { PublicAuthSession } from './types/public-auth-session.interface';
 import type { PublicAuthUser } from './types/public-auth-user.interface';
+import type { SignUpOptions } from './types/sign-up-options.interface';
 import type { UpdateCurrentAuthUserInput } from './types/update-current-auth-user.input';
 
 import { EnvService } from '../config/env.service';
@@ -72,7 +75,19 @@ export class LocalAuthService
 		private readonly clock: Clock,
 		@Inject(TRANSACTION_MANAGER)
 		private readonly transactions: TransactionManager,
+		@Inject(SIGN_UP_POLICY)
+		private readonly signUp: SignUpPolicy,
 	) {}
+
+	async hasAccounts(): Promise<boolean> {
+		return (await this.users.list()).length > 0;
+	}
+
+	/** The first account can always be made: it is how an instance gets its administrator. */
+	async signUpOptions(): Promise<SignUpOptions> {
+		const firstAccount = !(await this.hasAccounts());
+		return { password: firstAccount || (await this.signUp.current()).password, firstAccount };
+	}
 
 	async register(input: {
 		readonly email: string;
@@ -86,6 +101,14 @@ export class LocalAuthService
 
 		return this.transactions.withTransaction(
 			async () => {
+				// Asked inside the transaction, so two first registrations cannot both be the first.
+				const options = await this.signUpOptions();
+				if (!options.password) {
+					throw new ApplicationError(
+						'FORBIDDEN',
+						'Registration is closed. Ask an administrator for an account.',
+					);
+				}
 				if ((await this.users.findByEmail(email)) !== null) {
 					throw new ApplicationError(
 						'RESOURCE_CONFLICT',
@@ -94,7 +117,6 @@ export class LocalAuthService
 				}
 
 				const now = this.timestamp();
-				const existingUsers = await this.users.list();
 				const user: LocalAuthUserState = {
 					id: createEntityId(),
 					email,
@@ -102,7 +124,7 @@ export class LocalAuthService
 					passwordHash: password.hash,
 					passwordSalt: password.salt,
 					status: 'active',
-					systemRole: existingUsers.length === 0 ? 'admin' : 'member',
+					systemRole: options.firstAccount ? 'admin' : 'member',
 					createdAt: now,
 					updatedAt: now,
 					lastLoginAt: now,
