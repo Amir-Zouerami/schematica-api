@@ -5,4 +5,6 @@ export interface DeleteApiEnvironmentCommand {
 	readonly actor: AuthenticatedActor;
 	readonly projectId: EntityId;
 	readonly environmentId: EntityId;
+	/** The version of the environment the person decided to delete. */
+	readonly expectedEtag: string;
 }

@@ -6,6 +6,7 @@ import type { TransactionManager } from '@/shared/application/types/transaction-
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
+import { apiEnvironmentEtag } from '@/modules/api-environments/domain/api-environment-etag';
 import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { ApplicationError } from '@/shared/application/application-error';
@@ -44,6 +45,12 @@ export class DeleteApiEnvironmentUseCase implements UseCase<
 			const environment = await this.environments.findById(command.environmentId);
 			if (environment === null || environment.projectId !== command.projectId) {
 				throw new ApplicationError('RESOURCE_NOT_FOUND', 'API environment was not found.');
+			}
+			if (apiEnvironmentEtag(environment.toState().updatedAt) !== command.expectedEtag) {
+				throw new ApplicationError(
+					'PRECONDITION_FAILED',
+					'The environment changed since it was loaded.',
+				);
 			}
 			const deleted = await this.environments.delete(command.environmentId);
 			if (deleted) {

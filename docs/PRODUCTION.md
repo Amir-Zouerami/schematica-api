@@ -71,7 +71,7 @@ GET /api/v3/docs-json      (when API docs are enabled)
 
 Responses carry `x-request-id`, `x-schematica-api-contract`, `x-schematica-version` and, where a
 resource can be edited, `etag`; CORS exposes them. Edits to the document, projects, access lists,
-environments and teams require `If-Match`: without it they answer 428, with a stale one 412. Applying an
+environments and teams, and deleting a project or environment, require `If-Match`: without it they answer 428, with a stale one 412. Applying an
 import takes the precondition from the preview's `diff.summary.applyPreconditionEtag`.
 
 ## Checks

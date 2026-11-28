@@ -134,11 +134,16 @@ export class ProjectsController {
 	@ApiNoContentResponse()
 	async delete(
 		@Param('projectId', new ParseUUIDPipe({ version: '4' })) projectId: string,
+		@Headers('if-match') ifMatch: string | undefined,
 	): Promise<void> {
 		const actor = this.currentActor.getRequiredActor();
+		if (ifMatch === undefined) {
+			throw new ApplicationError('PRECONDITION_REQUIRED', 'If-Match is required.');
+		}
 		await this.deleteProject.execute({
 			projectId: parseEntityId(projectId),
 			actor,
+			expectedEtag: ifMatch,
 		});
 	}
 }

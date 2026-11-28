@@ -13,7 +13,7 @@ import { AddSamplesToEmptyAccountsUseCase } from '@/modules/samples/application/
 
 const sessionSchema = z.object({ accessToken: z.string() });
 const projectsSchema = z.object({
-	items: z.array(z.object({ id: z.string(), name: z.string() })),
+	items: z.array(z.object({ id: z.string(), etag: z.string(), name: z.string() })),
 });
 const docsSchema = z.object({ operationCount: z.number() });
 
@@ -105,7 +105,7 @@ describe('sample projects', () => {
 		for (const project of await projectsOf(token)) {
 			await fetch(`${baseUrl}/projects/${project.id}`, {
 				method: 'DELETE',
-				headers: { authorization: `Bearer ${token}` },
+				headers: { authorization: `Bearer ${token}`, 'if-match': project.etag },
 			});
 		}
 

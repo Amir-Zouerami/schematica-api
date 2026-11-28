@@ -143,8 +143,13 @@ export class ApiEnvironmentsController {
 	async delete(
 		@Param('projectId', new ParseUUIDPipe({ version: '4' })) projectId: string,
 		@Param('environmentId', new ParseUUIDPipe({ version: '4' })) environmentId: string,
+		@Headers('if-match') ifMatch: string | undefined,
 	): Promise<DeleteApiEnvironmentResponseDto> {
+		if (ifMatch === undefined) {
+			throw new ApplicationError('PRECONDITION_REQUIRED', 'If-Match is required.');
+		}
 		const result = await this.deleteApiEnvironment.execute({
+			expectedEtag: ifMatch,
 			actor: this.currentActor.getRequiredActor(),
 			projectId: parseEntityId(projectId),
 			environmentId: parseEntityId(environmentId),

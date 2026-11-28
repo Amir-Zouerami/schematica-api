@@ -84,7 +84,8 @@ production check rejects them.
 An account is an `admin`, a `member` or a `guest` (who cannot create projects). In a project a person
 is an `owner`, `editor` or `viewer`, given directly or through a team; the stronger of the two
 applies. A deny list beats both, and administrators have full access. Only owners see environments.
-Edits to the document, projects, access lists, environments and teams require `If-Match`.
+Edits to the document, projects, access lists, environments and teams require `If-Match`, and so
+does deleting a project or an environment.
 
 ## GitLab sign-in
 

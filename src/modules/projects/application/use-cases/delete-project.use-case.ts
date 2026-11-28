@@ -19,6 +19,7 @@ import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens
 import { EXPORT_JOB_REPOSITORY } from '@/modules/exports/application/tokens/exports.tokens';
 import { PROJECT_NOTIFICATION_REPOSITORY } from '@/modules/notifications/application/tokens/notifications.tokens';
 import { PROJECT_INVITATION_REPOSITORY } from '@/modules/project-invitations/application/tokens/project-invitations.tokens';
+import { projectEtag } from '@/modules/projects/domain/project-etag';
 import { ApplicationError } from '@/shared/application/application-error';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 
@@ -57,11 +58,6 @@ export class DeleteProjectUseCase implements UseCase<DeleteProjectCommand, void>
 	) {}
 
 	async execute(command: DeleteProjectCommand): Promise<void> {
-		const project = await this.projectRepository.findById(command.projectId);
-		if (project === null) {
-			throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
-		}
-
 		await this.authorizeProjectAction.execute({
 			projectId: command.projectId,
 			actorUserId: command.actor.userId,
@@ -70,6 +66,16 @@ export class DeleteProjectUseCase implements UseCase<DeleteProjectCommand, void>
 
 		await this.transactions.withTransaction(
 			async () => {
+				const project = await this.projectRepository.findById(command.projectId);
+				if (project === null) {
+					throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
+				}
+				if (projectEtag(project.updatedAt.toISOString()) !== command.expectedEtag) {
+					throw new ApplicationError(
+						'PRECONDITION_FAILED',
+						'The project changed since it was loaded.',
+					);
+				}
 				const deleted = await this.projectRepository.delete(command.projectId);
 				if (!deleted) {
 					throw new ApplicationError('RESOURCE_NOT_FOUND', 'Project was not found.');
