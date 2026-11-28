@@ -337,6 +337,29 @@ export const stateTables: readonly StateTable[] = [
 			text('occurred_at'),
 		],
 	},
+	{
+		name: 'collaboration_presences',
+		primaryKey: ['project_id', 'user_id'],
+		columns: [
+			text('project_id'),
+			text('user_id'),
+			json('state'),
+			text('last_seen_at'),
+			text('expires_at'),
+		],
+	},
+	{
+		name: 'collaboration_locks',
+		primaryKey: ['id'],
+		columns: [
+			text('id'),
+			text('project_id'),
+			text('resource_key'),
+			json('state'),
+			text('created_at'),
+			text('expires_at'),
+		],
+	},
 ];
 
 const tablesByName = new Map(stateTables.map((table) => [table.name, table]));

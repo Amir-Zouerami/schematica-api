@@ -4,9 +4,6 @@ import { join, relative, sep } from 'node:path';
 
 const projectRoot = process.cwd();
 const sourceRoots = ['src', 'test'];
-const allowedInMemoryRepositoryPaths = new Set([
-	'src/modules/collaboration/infrastructure/in-memory-collaboration.repository.ts',
-]);
 const allowedSqlDatabaseImportPatterns = [
 	/^src\/main\.ts$/u,
 	/^src\/platform\//u,
@@ -202,9 +199,8 @@ function checkSqlDatabaseImports(filePath, content) {
 function checkInMemoryRepositories(filePath) {
 	if (!filePath.includes('/infrastructure/')) return;
 	if (!filePath.includes('/in-memory-')) return;
-	if (allowedInMemoryRepositoryPaths.has(filePath)) return;
 	violations.push(
-		`${filePath}: stale in-memory repositories are not allowed outside collaboration state.`,
+		`${filePath}: in-memory repositories are not allowed; state belongs in the database.`,
 	);
 }
 

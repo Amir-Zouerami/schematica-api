@@ -4,6 +4,7 @@ import { initialSchemaMigration } from './0001-initial-schema';
 import { teamsAccessAndAccountsMigration } from './0002-teams-access-and-accounts';
 import { exportEnvironmentFlagMigration } from './0003-export-environment-flag';
 import { instanceSettingsMigration } from './0004-instance-settings';
+import { sharedCollaborationMigration } from './0005-shared-collaboration';
 
 /** Every schema change, oldest first. Append new migrations; never edit one that has shipped. */
 export const schemaMigrations: readonly Migration[] = [
@@ -11,6 +12,7 @@ export const schemaMigrations: readonly Migration[] = [
 	teamsAccessAndAccountsMigration,
 	exportEnvironmentFlagMigration,
 	instanceSettingsMigration,
+	sharedCollaborationMigration,
 ];
 
 export const latestSchemaVersion = Math.max(

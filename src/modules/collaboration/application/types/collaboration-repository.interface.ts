@@ -2,7 +2,7 @@ import type { CollaborationLock } from '@/modules/collaboration/domain/collabora
 import type { CollaborationPresence } from '@/modules/collaboration/domain/collaboration-presence.entity';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
 
-/** Repository for live collaboration state. Implementations may remain ephemeral. */
+/** Repository for live collaboration state: who is where, and which resources are locked. */
 export interface CollaborationRepository {
 	savePresence(presence: CollaborationPresence): Promise<void>;
 	removePresence(projectId: EntityId, userId: EntityId): Promise<void>;

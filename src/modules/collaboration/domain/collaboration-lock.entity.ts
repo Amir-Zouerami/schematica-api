@@ -4,7 +4,7 @@ import type { CollaborationActorState } from './types/collaboration-actor-state.
 import type { CollaborationLockState } from './types/collaboration-lock-state.interface';
 import type { CollaborationResourceState } from './types/collaboration-resource-state.interface';
 
-/** Ephemeral resource lock. It is intentionally short-lived and renewable by the owning actor. */
+/** A resource lock. It is intentionally short-lived and renewable by the owning actor. */
 export class CollaborationLock {
 	private constructor(private state: CollaborationLockState) {}
 

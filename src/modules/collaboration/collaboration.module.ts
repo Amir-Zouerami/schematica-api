@@ -19,7 +19,7 @@ import { ReleaseCollaborationLockUseCase } from './application/use-cases/release
 import { RenewCollaborationLockUseCase } from './application/use-cases/renew-collaboration-lock.use-case';
 import { CollaborationDiagnosticsService } from './infrastructure/collaboration-diagnostics.service';
 import { EnvCollaborationPolicyService } from './infrastructure/env-collaboration-policy.service';
-import { InMemoryCollaborationRepository } from './infrastructure/in-memory-collaboration.repository';
+import { SqlCollaborationRepository } from './infrastructure/repositories/sql-collaboration.repository';
 import { CollaborationController } from './presentation/collaboration.controller';
 
 /**
@@ -44,7 +44,7 @@ import { CollaborationController } from './presentation/collaboration.controller
 		},
 		{
 			provide: COLLABORATION_REPOSITORY,
-			useClass: InMemoryCollaborationRepository,
+			useClass: SqlCollaborationRepository,
 		},
 	],
 	exports: [

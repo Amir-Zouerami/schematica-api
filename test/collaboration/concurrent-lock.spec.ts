@@ -8,7 +8,7 @@ import { RecordAuditEventUseCase } from '@/modules/audit-log/application/use-cas
 import { SqlAuditEventRepository } from '@/modules/audit-log/infrastructure/repositories/sql-audit-event.repository';
 import { AcquireCollaborationLockUseCase } from '@/modules/collaboration/application/use-cases/acquire-collaboration-lock.use-case';
 import { CollaborationResource } from '@/modules/collaboration/domain/collaboration-resource';
-import { InMemoryCollaborationRepository } from '@/modules/collaboration/infrastructure/in-memory-collaboration.repository';
+import { SqlCollaborationRepository } from '@/modules/collaboration/infrastructure/repositories/sql-collaboration.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
 import { createEntityId } from '@/shared/domain/entity-id';
@@ -53,7 +53,7 @@ describe.each(databaseEngines)('concurrent lock acquisition on $name', (engine) 
 	});
 
 	it('gives the lock to only one of two editors', async () => {
-		const collaboration = new InMemoryCollaborationRepository();
+		const collaboration = new SqlCollaborationRepository(database);
 		const useCase = new AcquireCollaborationLockUseCase(
 			{ execute: () => Promise.resolve() } as Pick<
 				AuthorizeProjectActionUseCase,

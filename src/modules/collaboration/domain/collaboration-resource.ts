@@ -3,15 +3,7 @@ import { DomainError } from '@/shared/domain/domain-error';
 import type { CollaborationResourceKind } from './types/collaboration-resource-kind.type';
 import type { CollaborationResourceState } from './types/collaboration-resource-state.interface';
 
-const allowedKinds: readonly CollaborationResourceKind[] = [
-	'api_document',
-	'api_operation',
-	'api_response',
-	'api_component_schema',
-	'api_metadata',
-	'api_environment',
-	'project',
-];
+import { collaborationResourceKinds } from './types/collaboration-resource-kind.type';
 
 /**
  * Normalizes collaboration resource identity into a deterministic lock key. The key format is kept
@@ -29,7 +21,7 @@ export class CollaborationResource {
 		readonly mediaType?: string | null;
 		readonly name?: string | null;
 	}): CollaborationResource {
-		if (!allowedKinds.includes(input.kind)) {
+		if (!collaborationResourceKinds.includes(input.kind)) {
 			throw new DomainError('DOMAIN_RULE_VIOLATION', 'Unknown collaboration resource kind.');
 		}
 

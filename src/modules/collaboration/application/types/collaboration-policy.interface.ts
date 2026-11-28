@@ -1,4 +1,4 @@
-/** Runtime TTL policy for ephemeral collaboration state. */
+/** How long locks and presence last without being renewed. */
 export interface CollaborationPolicy {
 	readonly presenceTtlSeconds: number;
 	readonly lockTtlSeconds: number;
