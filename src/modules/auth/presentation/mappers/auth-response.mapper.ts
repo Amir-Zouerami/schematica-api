@@ -51,6 +51,7 @@ export function toAuthUserResponseDto(user: PublicAuthUser): AuthUserResponseDto
 		createdAt: user.createdAt,
 		updatedAt: user.updatedAt,
 		lastLoginAt: user.lastLoginAt,
+		emailVerified: user.emailVerified,
 	};
 }
 

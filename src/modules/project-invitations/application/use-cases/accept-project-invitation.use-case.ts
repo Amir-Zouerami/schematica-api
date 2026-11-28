@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ProjectMembershipRepository } from '@/modules/access-control/application/types/project-membership-repository.interface';
 import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { ProvenEmailAddresses } from '@/shared/application/types/proven-email-addresses.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
@@ -13,6 +14,7 @@ import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log
 import { normalizeInvitationEmail } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { PROVEN_EMAIL_ADDRESSES } from '@/shared/application/tokens/proven-email-addresses.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 
 import type { AcceptProjectInvitationCommand } from '../types/accept-project-invitation.command';
@@ -43,12 +45,18 @@ export class AcceptProjectInvitationUseCase implements UseCase<
 		private readonly transactions: TransactionManager,
 		@Inject(AUDIT_RECORDER)
 		private readonly audit: AuditRecorder,
+		@Inject(PROVEN_EMAIL_ADDRESSES)
+		private readonly addresses: ProvenEmailAddresses,
 	) {}
 
 	async execute(command: AcceptProjectInvitationCommand): Promise<ProjectInvitationReadModel> {
-		const actorEmail = command.actor.email;
+		// Only a confirmed address counts: otherwise registering it would be enough to take the place.
+		const actorEmail = await this.addresses.findProvenAddress(command.actor.userId);
 		if (actorEmail === null) {
-			throw new ApplicationError('VALIDATION_FAILED', 'Current user has no email address.');
+			throw new ApplicationError(
+				'FORBIDDEN',
+				'Confirm your email address before accepting invitations.',
+			);
 		}
 
 		return this.transactions.withTransaction(

@@ -39,6 +39,7 @@ export interface SystemInfoResponse {
 		readonly developmentHeadersEnabled: boolean;
 		readonly sessionTtlSeconds: number;
 		readonly gitlabEnabled: boolean;
+		readonly emailVerificationByMail: boolean;
 	};
 	readonly frontend: {
 		readonly assetsEnabled: boolean;

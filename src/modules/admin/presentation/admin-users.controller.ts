@@ -98,6 +98,7 @@ export class AdminUsersController {
 			...(body.status === undefined ? {} : { status: body.status }),
 			...(body.systemRole === undefined ? {} : { systemRole: body.systemRole }),
 			...(body.displayName === undefined ? {} : { displayName: body.displayName }),
+			...(body.emailVerified === undefined ? {} : { emailVerified: body.emailVerified }),
 		});
 
 		return toAdminUserResponseDto(user);

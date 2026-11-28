@@ -2,12 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { ProvenEmailAddresses } from '@/shared/application/types/proven-email-addresses.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { normalizeInvitationEmail } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
-import { ApplicationError } from '@/shared/application/application-error';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { PROVEN_EMAIL_ADDRESSES } from '@/shared/application/tokens/proven-email-addresses.token';
 
 import type { ListMyProjectInvitationsQuery } from '../types/list-my-project-invitations.query';
 import type { MyProjectInvitationReadModel } from '../types/my-project-invitation-read-model.interface';
@@ -29,17 +30,19 @@ export class ListMyProjectInvitationsUseCase implements UseCase<
 		private readonly clock: Clock,
 		@Inject(PROJECT_REPOSITORY)
 		private readonly projects: ProjectRepository,
+		@Inject(PROVEN_EMAIL_ADDRESSES)
+		private readonly addresses: ProvenEmailAddresses,
 	) {}
 
 	async execute(
 		query: ListMyProjectInvitationsQuery,
 	): Promise<readonly MyProjectInvitationReadModel[]> {
-		if (query.actor.email === null) {
-			throw new ApplicationError('VALIDATION_FAILED', 'Current user has no email address.');
-		}
+		// Nothing is shown for an address nobody has confirmed to be this person's.
+		const address = await this.addresses.findProvenAddress(query.actor.userId);
+		if (address === null) return [];
 
 		const invitations = await this.invitations.listPendingByEmail(
-			normalizeInvitationEmail(query.actor.email),
+			normalizeInvitationEmail(address),
 			this.clock.now(),
 		);
 		const named = await Promise.all(

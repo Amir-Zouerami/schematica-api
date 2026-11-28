@@ -44,6 +44,15 @@ export class SignInThrottle {
 		);
 	}
 
+	/** Each one is a message in somebody's inbox. */
+	async verificationMail<TResult>(
+		userId: EntityId,
+		send: () => Promise<TResult>,
+	): Promise<TResult> {
+		await this.limiter.take([{ key: `verification:${userId}`, limit: 3, windowSeconds: hour }]);
+		return send();
+	}
+
 	/** Every registration counts, successful or not: each one may leave an account behind. */
 	async register<TResult>(attempt: () => Promise<TResult>): Promise<TResult> {
 		await this.limiter.take([

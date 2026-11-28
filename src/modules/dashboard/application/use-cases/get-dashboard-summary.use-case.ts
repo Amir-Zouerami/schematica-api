@@ -6,6 +6,7 @@ import type { ProjectNotificationRepository } from '@/modules/notifications/appl
 import type { ProjectInvitationRepository } from '@/modules/project-invitations/application/types/project-invitation-repository.interface';
 import type { ProjectRepository } from '@/modules/projects/application/types/project-repository.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { ProvenEmailAddresses } from '@/shared/application/types/proven-email-addresses.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_ROLE_RESOLVER } from '@/modules/access-control/application/tokens/access-control.tokens';
@@ -15,6 +16,7 @@ import { collectOpenApiDocumentMetrics } from '@/modules/openapi-core/domain/ope
 import { PROJECT_INVITATION_REPOSITORY } from '@/modules/project-invitations/application/tokens/project-invitations.tokens';
 import { PROJECT_REPOSITORY } from '@/modules/projects/application/types/project-repository.token';
 import { CLOCK } from '@/shared/application/tokens/clock.token';
+import { PROVEN_EMAIL_ADDRESSES } from '@/shared/application/tokens/proven-email-addresses.token';
 
 import type {
 	DashboardProjectReadModel,
@@ -47,6 +49,8 @@ export class GetDashboardSummaryUseCase implements UseCase<
 		private readonly invitations: ProjectInvitationRepository,
 		@Inject(CLOCK)
 		private readonly clock: Clock,
+		@Inject(PROVEN_EMAIL_ADDRESSES)
+		private readonly addresses: ProvenEmailAddresses,
 	) {}
 
 	async execute(query: GetDashboardSummaryQuery): Promise<DashboardSummaryReadModel> {
@@ -66,10 +70,11 @@ export class GetDashboardSummaryUseCase implements UseCase<
 		const documents = await Promise.all(
 			projects.items.map((project) => this.apiDocuments.findCurrentByProjectId(project.id)),
 		);
+		const address = await this.addresses.findProvenAddress(query.actor.userId);
 		const pendingInvitations =
-			query.actor.email === null
+			address === null
 				? []
-				: await this.invitations.listPendingByEmail(query.actor.email, this.clock.now());
+				: await this.invitations.listPendingByEmail(address, this.clock.now());
 
 		const recentProjects = projects.items
 			.map((project, index): DashboardProjectReadModel | null => {

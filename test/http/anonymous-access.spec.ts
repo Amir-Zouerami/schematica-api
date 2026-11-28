@@ -21,6 +21,7 @@ const publicRoutes = [
 	'POST /auth/logout',
 	'POST /auth/register',
 	'GET /auth/sign-up-options',
+	'POST /auth/email-verification/confirm',
 ];
 
 const httpMethods = ['get', 'post', 'put', 'patch', 'delete'] as const;

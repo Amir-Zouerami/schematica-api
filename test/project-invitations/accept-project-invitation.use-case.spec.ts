@@ -14,6 +14,8 @@ import { AcceptProjectInvitationUseCase } from '@/modules/project-invitations/ap
 import { ProjectInvitation } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { createEntityId } from '@/shared/domain/entity-id';
 
+import { provenAddress } from '../fixtures/proven-address.fixture';
+
 const projectId = createEntityId();
 const invitedUserId = createEntityId();
 
@@ -29,6 +31,7 @@ describe('AcceptProjectInvitationUseCase', () => {
 			new StaticClock(new Date('2026-06-27T10:00:00.000Z')),
 			new InlineTransactionManager(),
 			new RecordingAuditUseCase() as unknown as RecordAuditEventUseCase,
+			provenAddress('MEMBER@example.com'),
 		);
 
 		const accepted = await useCase.execute({
@@ -58,6 +61,7 @@ describe('AcceptProjectInvitationUseCase', () => {
 			new StaticClock(new Date('2026-06-27T10:00:00.000Z')),
 			new InlineTransactionManager(),
 			new RecordingAuditUseCase() as unknown as RecordAuditEventUseCase,
+			provenAddress('owner@example.com'),
 		);
 
 		await useCase.execute({

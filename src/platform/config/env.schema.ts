@@ -86,6 +86,13 @@ export const envSchema = z.object({
 	GITLAB_CLIENT_SECRET: z.string().default(''),
 	GITLAB_CALLBACK_URL: z.string().default(''),
 	GITLAB_SUCCESS_URL: z.string().default('/auth/callback'),
+	SMTP_HOST: z.string().default(''),
+	SMTP_PORT: z.coerce.number().int().positive().default(587),
+	/** True for implicit TLS, usually port 465. Otherwise STARTTLS is used when offered. */
+	SMTP_SECURE: booleanFromEnv.default(false),
+	SMTP_USER: z.string().default(''),
+	SMTP_PASSWORD: z.string().default(''),
+	MAIL_FROM: z.string().default(''),
 	BACKUPS_DIR: z.string().min(1).default('./data/backups'),
 	LOG_LEVEL: z.enum(logLevelValues).default('info'),
 	LOG_PRETTY: booleanFromEnv.default(true),

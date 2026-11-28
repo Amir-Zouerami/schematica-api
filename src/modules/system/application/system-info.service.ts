@@ -88,6 +88,7 @@ export class SystemInfoService {
 				developmentHeadersEnabled: this.env.authAllowDevelopmentHeaders,
 				sessionTtlSeconds: this.env.authSessionTtlSeconds,
 				gitlabEnabled: this.env.gitlabClientId !== '' && this.env.gitlabClientSecret !== '',
+				emailVerificationByMail: this.env.smtpHost !== '' && this.env.mailFrom !== '',
 			},
 			frontend: {
 				assetsEnabled: this.env.frontendAssetsEnabled,

@@ -112,6 +112,30 @@ export class EnvService {
 		return this.values.TRUST_PROXY;
 	}
 
+	get smtpHost(): string {
+		return this.values.SMTP_HOST;
+	}
+
+	get smtpPort(): number {
+		return this.values.SMTP_PORT;
+	}
+
+	get smtpSecure(): boolean {
+		return this.values.SMTP_SECURE;
+	}
+
+	get smtpUser(): string {
+		return this.values.SMTP_USER;
+	}
+
+	get smtpPassword(): string {
+		return this.values.SMTP_PASSWORD;
+	}
+
+	get mailFrom(): string {
+		return this.values.MAIL_FROM;
+	}
+
 	get corsOrigins(): true | string[] {
 		if (this.values.CORS_ORIGIN === '*') {
 			return true;

@@ -11,6 +11,7 @@ import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
 import { FixedClock } from '../fixtures/fixed-clock';
+import { provenAddress } from '../fixtures/proven-address.fixture';
 
 const clock = new FixedClock(new Date('2026-06-10T00:00:00.000Z'));
 
@@ -55,7 +56,12 @@ describe.each(databaseEngines)('invitations for the signed-in user on $name', (e
 				expiresAt: new Date('2026-07-10T00:00:00.000Z'),
 			}),
 		);
-		const useCase = new ListMyProjectInvitationsUseCase(invitations, clock, projects);
+		const useCase = new ListMyProjectInvitationsUseCase(
+			invitations,
+			clock,
+			projects,
+			provenAddress('sara@example.com'),
+		);
 
 		const result = await useCase.execute({
 			actor: {

@@ -23,6 +23,7 @@ import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
 import { rolesFromMemberships } from '../fixtures/project-roles.fixture';
+import { provenAddress } from '../fixtures/proven-address.fixture';
 
 const userId = createEntityId();
 const firstProjectId = createEntityId();
@@ -81,6 +82,7 @@ describe('GetDashboardSummaryUseCase', () => {
 				invitationFor('other@example.com'),
 			]),
 			new StaticClock(new Date('2026-06-26T12:00:00.000Z')),
+			provenAddress('amir@example.com'),
 		);
 
 		const summary = await useCase.execute({

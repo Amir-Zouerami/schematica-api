@@ -72,6 +72,7 @@ export const stateTables: readonly StateTable[] = [
 			optionalText('last_login_at'),
 			optionalText('picture_key'),
 			optionalText('picture_type'),
+			optionalText('email_verified_at'),
 		],
 	},
 	{
@@ -364,6 +365,11 @@ export const stateTables: readonly StateTable[] = [
 		name: 'auth_attempts',
 		primaryKey: ['bucket'],
 		columns: [text('bucket'), integer('attempts'), text('expires_at')],
+	},
+	{
+		name: 'auth_email_verifications',
+		primaryKey: ['user_id'],
+		columns: [text('user_id'), text('token_hash'), text('expires_at')],
 	},
 ];
 

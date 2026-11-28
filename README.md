@@ -82,6 +82,13 @@ hour. Behind a reverse proxy set `TRUST_PROXY`, so that addresses are told apart
 shortcut that treats requests without a token as an admin user. Both are off by default, and the
 production check rejects them.
 
+## Email addresses
+
+A project invitation only reaches an address that is confirmed. The first account, accounts made by
+an administrator and GitLab accounts are confirmed already; someone who registers themselves is not.
+With `SMTP_HOST` and `MAIL_FROM` set (see `.env.example`) they are sent a link, valid for a day.
+Without a mail server an administrator confirms the address under Admin → Users.
+
 ## Roles
 
 An account is an `admin`, a `member` or a `guest` (who cannot create projects). In a project a person

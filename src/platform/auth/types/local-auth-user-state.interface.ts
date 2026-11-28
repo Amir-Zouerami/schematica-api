@@ -15,6 +15,8 @@ export interface LocalAuthUserState {
 	readonly createdAt: string;
 	readonly updatedAt: string;
 	readonly lastLoginAt: string | null;
+	/** Absent while nothing shows the address belongs to this account. */
+	readonly emailVerifiedAt?: string;
 	readonly pictureKey?: string;
 	readonly pictureType?: string;
 }

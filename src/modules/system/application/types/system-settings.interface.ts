@@ -16,6 +16,8 @@ export type SystemSettings = Pick<
 	| 'frontendAssetsEnabled'
 	| 'gitlabClientId'
 	| 'gitlabClientSecret'
+	| 'mailFrom'
+	| 'smtpHost'
 	| 'frontendSpaFallbackEnabled'
 	| 'nodeEnv'
 >;

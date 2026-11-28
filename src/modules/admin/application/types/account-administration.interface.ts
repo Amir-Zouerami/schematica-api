@@ -19,6 +19,7 @@ export interface AccountAdministration {
 		readonly status?: 'active' | 'disabled';
 		readonly systemRole?: SystemRole;
 		readonly displayName?: string;
+		readonly emailVerified?: true;
 	}): Promise<PublicAuthUser>;
 	resetPassword(userId: EntityId, newPassword: string): Promise<PublicAuthUser>;
 }

@@ -5,11 +5,13 @@ import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 
 import type { ExternalIdentityProvider } from '@/platform/auth/external/external-identity-provider';
+import type { MailSender } from '@/shared/application/types/mail-sender.interface';
 
 import { AppModule } from '@/app.module';
 import { EXTERNAL_IDENTITY_PROVIDER } from '@/platform/auth/external/external-identity-provider';
 import { EnvService } from '@/platform/config/env.service';
 import { configureHttpApplication } from '@/platform/http/configure-http-application';
+import { MAIL_SENDER } from '@/shared/application/tokens/mail-sender.token';
 
 export interface Reply {
 	readonly status: number;
@@ -49,15 +51,17 @@ const gitlab: ExternalIdentityProvider = {
 /** The whole application listening on a free port, over the isolated test database. */
 export async function startHttpApp(
 	environment: Readonly<Record<string, string>> = {},
+	mail?: MailSender,
 ): Promise<HttpApp> {
 	for (const [name, value] of Object.entries(environment)) vi.stubEnv(name, value);
 	vi.stubEnv('AUTH_MODE', 'local');
 	vi.stubEnv('AUTH_ALLOW_DEVELOPMENT_HEADERS', 'false');
 	vi.stubEnv('LOG_LEVEL', 'silent');
-	const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+	const builder = Test.createTestingModule({ imports: [AppModule] })
 		.overrideProvider(EXTERNAL_IDENTITY_PROVIDER)
-		.useValue(gitlab)
-		.compile();
+		.useValue(gitlab);
+	if (mail !== undefined) builder.overrideProvider(MAIL_SENDER).useValue(mail);
+	const moduleRef = await builder.compile();
 	const app = moduleRef.createNestApplication<NestExpressApplication>();
 	configureHttpApplication(app, app.get(EnvService));
 	await app.listen(0, '127.0.0.1');

@@ -4,14 +4,22 @@ import {
 	Delete,
 	Get,
 	Headers,
+	HttpCode,
 	Inject,
 	Param,
 	ParseUUIDPipe,
 	Patch,
 	Post,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+	ApiCreatedResponse,
+	ApiNoContentResponse,
+	ApiOkResponse,
+	ApiOperation,
+	ApiTags,
+} from '@nestjs/swagger';
 
+import type { EmailVerification } from '@/platform/auth/types/email-verification.interface';
 import type { PublicAuthUser } from '@/platform/auth/types/public-auth-user.interface';
 import type { SelfServiceAccounts } from '@/platform/auth/types/self-service-accounts.interface';
 import type { ApplicationLogger } from '@/platform/logger/types/application-logger.interface';
@@ -20,7 +28,7 @@ import type { CurrentActorProvider } from '@/shared/application/types/current-ac
 import { SignInThrottle } from '@/modules/auth/application/sign-in-throttle.service';
 import { AddSampleProjectsUseCase } from '@/modules/samples/application/use-cases/add-sample-projects.use-case';
 import { PublicRoute } from '@/platform/auth/public-route.decorator';
-import { SELF_SERVICE_ACCOUNTS } from '@/platform/auth/tokens';
+import { EMAIL_VERIFICATION, SELF_SERVICE_ACCOUNTS } from '@/platform/auth/tokens';
 import { APPLICATION_LOGGER } from '@/platform/logger/application-logger.token';
 import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-actor-provider.token';
 import { parseEntityId } from '@/shared/domain/entity-id';
@@ -34,6 +42,7 @@ import { AuthTokenResponseDto } from './dto/auth-token-response.dto';
 import { AuthUserResponseDto } from './dto/auth-user-response.dto';
 import { ChangePasswordRequestDto } from './dto/change-password-request.dto';
 import { ChangePasswordResponseDto } from './dto/change-password-response.dto';
+import { ConfirmEmailRequestDto } from './dto/confirm-email-request.dto';
 import { CreateApiTokenRequestDto } from './dto/create-api-token-request.dto';
 import { LoginRequestDto } from './dto/login-request.dto';
 import { LogoutResponseDto } from './dto/logout-response.dto';
@@ -61,6 +70,8 @@ export class AuthController {
 		private readonly currentActor: CurrentActorProvider,
 		private readonly addSampleProjects: AddSampleProjectsUseCase,
 		private readonly throttle: SignInThrottle,
+		@Inject(EMAIL_VERIFICATION)
+		private readonly verification: EmailVerification,
 		@Inject(APPLICATION_LOGGER)
 		private readonly logger: ApplicationLogger,
 	) {}
@@ -80,7 +91,26 @@ export class AuthController {
 	async register(@Body() body: RegisterRequestDto): Promise<AuthTokenResponseDto> {
 		const result = await this.throttle.register(() => this.auth.register(body));
 		await this.welcome(result.user);
+		await this.askToConfirm(result.user);
 		return toAuthTokenResponseDto(result);
+	}
+
+	@Post('email-verification')
+	@HttpCode(204)
+	@ApiOperation({ summary: 'Send a fresh link to confirm your address' })
+	@ApiNoContentResponse()
+	async sendVerificationLink(): Promise<void> {
+		const { userId } = this.currentActor.getRequiredActor();
+		await this.throttle.verificationMail(userId, () => this.verification.sendLink(userId));
+	}
+
+	@PublicRoute()
+	@Post('email-verification/confirm')
+	@HttpCode(204)
+	@ApiOperation({ summary: 'Confirm an address with the token from its link' })
+	@ApiNoContentResponse()
+	async confirmEmail(@Body() body: ConfirmEmailRequestDto): Promise<void> {
+		await this.verification.confirm(body.token);
 	}
 
 	@PublicRoute()
@@ -191,6 +221,19 @@ export class AuthController {
 			parseEntityId(sessionId),
 		);
 		return toAuthSessionResponseDto(session);
+	}
+
+	/** The account exists whether or not the mail goes out; a new link can be asked for. */
+	private async askToConfirm(user: PublicAuthUser): Promise<void> {
+		if (user.emailVerified || !this.verification.canSend) return;
+		try {
+			await this.verification.sendLink(user.id);
+		} catch (error) {
+			this.logger.error('A confirmation link could not be sent to a new account.', {
+				userId: user.id,
+				reason: error instanceof Error ? error.message : String(error),
+			});
+		}
 	}
 
 	/** The account already exists here, so a failing sample must not fail the registration. */

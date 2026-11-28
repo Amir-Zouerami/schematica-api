@@ -6,6 +6,7 @@ import type { ExternalAccountSessions } from '@/platform/auth/types/external-acc
 import type { SelfServiceAccounts } from '@/platform/auth/types/self-service-accounts.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
+import type { ProvenEmailAddresses } from '@/shared/application/types/proven-email-addresses.interface';
 import type { SignUpPolicy } from '@/shared/application/types/sign-up-policy.interface';
 import type { TransactionManager } from '@/shared/application/types/transaction-manager.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
@@ -62,7 +63,8 @@ export class LocalAuthService
 		SelfServiceAccounts,
 		BearerTokenResolver,
 		ExternalAccountSessions,
-		AuthDiagnosticsProvider
+		AuthDiagnosticsProvider,
+		ProvenEmailAddresses
 {
 	constructor(
 		private readonly env: EnvService,
@@ -131,6 +133,8 @@ export class LocalAuthService
 					createdAt: now,
 					updatedAt: now,
 					lastLoginAt: now,
+					// Whoever set the server up is taken at their word; anyone else has to show it.
+					...(options.firstAccount ? { emailVerifiedAt: now } : {}),
 				};
 				await this.users.save(user);
 				return this.createSession(user, now);
@@ -205,6 +209,8 @@ export class LocalAuthService
 		readonly status?: LocalAuthUserStatus;
 		readonly systemRole?: LocalAuthSystemRole;
 		readonly displayName?: string;
+		/** Confirms the address on the person's behalf. It cannot be unconfirmed. */
+		readonly emailVerified?: true;
 	}): Promise<PublicAuthUser> {
 		return this.transactions.withTransaction(
 			async () => {
@@ -225,6 +231,9 @@ export class LocalAuthService
 					...(input.displayName === undefined
 						? {}
 						: { displayName: normalizeDisplayName(input.displayName) }),
+					...(input.emailVerified === true
+						? { emailVerifiedAt: target.emailVerifiedAt ?? now }
+						: {}),
 					updatedAt: now,
 				};
 				await this.users.save(updated);
@@ -273,6 +282,8 @@ export class LocalAuthService
 					createdAt: now,
 					updatedAt: now,
 					lastLoginAt: null,
+					// An administrator, or the identity provider, vouches for the address.
+					emailVerifiedAt: now,
 				};
 				await this.users.save(user);
 				return toPublicUser(user);
@@ -325,6 +336,11 @@ export class LocalAuthService
 		return this.sessions.deleteInactive(this.timestamp());
 	}
 
+	async findProvenAddress(userId: EntityId): Promise<string | null> {
+		const user = await this.users.findById(userId);
+		return user?.emailVerifiedAt === undefined ? null : user.email;
+	}
+
 	async findUser(userId: string): Promise<PublicAuthUser | null> {
 		const user = await this.users.findById(userId as EntityId);
 		return user === null ? null : toPublicUser(user);
@@ -343,6 +359,7 @@ export class LocalAuthService
 				updatedAt: new Date(0).toISOString(),
 				lastLoginAt: null,
 				hasPicture: false,
+				emailVerified: false,
 			};
 		}
 		return toPublicUser(user);
@@ -679,6 +696,7 @@ function toPublicUser(user: LocalAuthUserState): PublicAuthUser {
 		updatedAt: user.updatedAt,
 		lastLoginAt: user.lastLoginAt,
 		hasPicture: user.pictureKey !== undefined,
+		emailVerified: user.emailVerifiedAt !== undefined,
 	};
 }
 

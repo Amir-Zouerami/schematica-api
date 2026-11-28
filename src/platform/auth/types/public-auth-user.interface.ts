@@ -13,4 +13,5 @@ export interface PublicAuthUser {
 	readonly updatedAt: string;
 	readonly lastLoginAt: string | null;
 	readonly hasPicture: boolean;
+	readonly emailVerified: boolean;
 }

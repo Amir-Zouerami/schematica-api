@@ -13,6 +13,7 @@ export function toAdminUserResponseDto(user: PublicAuthUser): AdminUserResponseD
 		createdAt: user.createdAt,
 		updatedAt: user.updatedAt,
 		lastLoginAt: user.lastLoginAt,
+		emailVerified: user.emailVerified,
 	};
 }
 

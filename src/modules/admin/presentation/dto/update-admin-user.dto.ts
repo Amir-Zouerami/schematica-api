@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsString, MaxLength, MinLength } from 'class-validator';
 import { IsEnum, IsOptional } from 'class-validator';
 
 import { type SystemRole, systemRoles } from '@/shared/application/types/system-role.type';
@@ -24,4 +24,9 @@ export class UpdateAdminUserDto {
 	@MinLength(1)
 	@MaxLength(120)
 	readonly displayName?: string;
+
+	@ApiPropertyOptional({ enum: [true], description: 'Confirm the address for them.' })
+	@IsOptional()
+	@Equals(true)
+	readonly emailVerified?: true;
 }

@@ -27,4 +27,7 @@ export class AuthUserResponseDto {
 
 	@ApiProperty({ format: 'date-time', nullable: true })
 	readonly lastLoginAt!: string | null;
+
+	@ApiProperty()
+	readonly emailVerified!: boolean;
 }

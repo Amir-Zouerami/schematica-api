@@ -49,6 +49,7 @@ export class AdministerAccountsService {
 			readonly status?: 'active' | 'disabled';
 			readonly systemRole?: SystemRole;
 			readonly displayName?: string;
+			readonly emailVerified?: true;
 		},
 	): Promise<PublicAuthUser> {
 		const account = await this.accounts.updateUserAdministration({ actor, userId, ...changes });
