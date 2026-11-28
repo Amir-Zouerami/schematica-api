@@ -17,6 +17,19 @@ import { createTransactionManager } from '../fixtures/sql-transaction-manager.fi
 
 const password = 'a-long-enough-password';
 
+/** Runs something else between a password being checked and the result being acted on. */
+class InterruptibleHasher extends PasswordHasherService {
+	meanwhile: (() => Promise<unknown>) | null = null;
+
+	override async verifyPassword(candidate: string, salt: string, hash: string): Promise<boolean> {
+		const matches = await super.verifyPassword(candidate, salt, hash);
+		const interrupt = this.meanwhile;
+		this.meanwhile = null;
+		await interrupt?.();
+		return matches;
+	}
+}
+
 describe.each(databaseEngines)('concurrent account changes on $name', (engine) => {
 	let database: SqlDatabase;
 	let users: SqlLocalAuthUserRepository;
@@ -24,6 +37,7 @@ describe.each(databaseEngines)('concurrent account changes on $name', (engine) =
 	let service: LocalAuthService;
 	let policy: SignUpPolicy;
 	let passwordSignUp = true;
+	let hasher: InterruptibleHasher;
 
 	beforeEach(async () => {
 		database = await createMigratedDatabase(engine);
@@ -36,7 +50,7 @@ describe.each(databaseEngines)('concurrent account changes on $name', (engine) =
 		};
 		service = new LocalAuthService(
 			env as EnvService,
-			new PasswordHasherService(),
+			(hasher = new InterruptibleHasher()),
 			new SessionTokenService(),
 			users,
 			sessions,
@@ -95,6 +109,38 @@ describe.each(databaseEngines)('concurrent account changes on $name', (engine) =
 
 		const admins = (await users.list()).filter((user) => user.systemRole === 'admin');
 		expect(admins).toHaveLength(1);
+	});
+
+	/** An administrator and a member, with the member's actor. */
+	const administratorAndMember = async () => {
+		const first = await register('first@example.com');
+		const second = await register('second@example.com');
+		const admin = await service.resolveBearerToken(first.accessToken);
+		const member = await service.resolveBearerToken(second.accessToken);
+		if (admin === null || member === null) throw new Error('Expected both to be signed in.');
+		return { admin, member, userId: second.user.id };
+	};
+
+	it('does not reactivate an account deactivated while its password is being changed', async () => {
+		const { admin, member, userId } = await administratorAndMember();
+		hasher.meanwhile = () =>
+			service.updateUserAdministration({ actor: admin, userId, status: 'disabled' });
+
+		await expect(
+			service.changeCurrentPassword(member, {
+				currentPassword: password,
+				newPassword: 'another-long-password',
+			}),
+		).rejects.toThrow();
+
+		expect((await users.findById(userId))?.status).toBe('disabled');
+	});
+
+	it('opens no session with a password that was reset while it was being checked', async () => {
+		const { userId } = await administratorAndMember();
+		hasher.meanwhile = () => service.resetPassword(userId, 'reset-by-an-administrator');
+
+		await expect(service.login({ email: 'second@example.com', password })).rejects.toThrow();
 	});
 
 	it('does not revive a session that is signed out while it is being used', async () => {

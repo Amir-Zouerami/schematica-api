@@ -156,9 +156,10 @@ export class LocalAuthService
 
 		return this.transactions.withTransaction(
 			async () => {
+				const current = await this.requireUnchanged(user, 'Invalid email or password.');
 				const now = this.timestamp();
-				await this.users.recordLogin(user.id, now);
-				return this.createSession({ ...user, lastLoginAt: now, updatedAt: now }, now);
+				await this.users.recordLogin(current.id, now);
+				return this.createSession({ ...current, lastLoginAt: now, updatedAt: now }, now);
 			},
 			{ label: 'auth.login' },
 		);
@@ -392,9 +393,10 @@ export class LocalAuthService
 		const password = await this.passwordHasher.hashPassword(input.newPassword);
 		return this.transactions.withTransaction(
 			async () => {
+				const current = await this.requireUnchanged(user, 'Authentication is required.');
 				const now = this.timestamp();
 				await this.users.save({
-					...user,
+					...current,
 					passwordHash: password.hash,
 					passwordSalt: password.salt,
 					updatedAt: now,
@@ -462,32 +464,38 @@ export class LocalAuthService
 		actor: AuthenticatedActor,
 		input: { readonly name: string; readonly expiresAt?: string | null },
 	): Promise<LocalAuthApiTokenResult> {
-		const user = await this.users.findById(actor.userId);
-		if (user === null || user.status !== 'active') {
-			throw new ApplicationError('UNAUTHORIZED', 'Authentication is required.');
-		}
+		// Inside one transaction, so an account being deactivated cannot be handed a new token.
+		return this.transactions.withTransaction(
+			async () => {
+				const user = await this.users.findById(actor.userId);
+				if (user === null || user.status !== 'active') {
+					throw new ApplicationError('UNAUTHORIZED', 'Authentication is required.');
+				}
 
-		const now = this.timestamp();
-		const name = normalizeApiTokenName(input.name);
-		const expiresAt = normalizeApiTokenExpiry(input.expiresAt ?? null, now);
-		const rawToken = `schematica_pat_${this.tokens.issue().token}`;
-		const apiToken: LocalAuthApiTokenState = {
-			id: createEntityId(),
-			userId: actor.userId,
-			name,
-			tokenHash: this.tokens.hash(rawToken),
-			createdAt: now,
-			expiresAt,
-			lastUsedAt: null,
-			revokedAt: null,
-		};
-		await this.apiTokens.save(apiToken);
+				const now = this.timestamp();
+				const name = normalizeApiTokenName(input.name);
+				const expiresAt = normalizeApiTokenExpiry(input.expiresAt ?? null, now);
+				const rawToken = `schematica_pat_${this.tokens.issue().token}`;
+				const apiToken: LocalAuthApiTokenState = {
+					id: createEntityId(),
+					userId: actor.userId,
+					name,
+					tokenHash: this.tokens.hash(rawToken),
+					createdAt: now,
+					expiresAt,
+					lastUsedAt: null,
+					revokedAt: null,
+				};
+				await this.apiTokens.save(apiToken);
 
-		return {
-			apiToken: toPublicApiToken(apiToken, now),
-			accessToken: rawToken,
-			tokenType: 'Bearer',
-		};
+				return {
+					apiToken: toPublicApiToken(apiToken, now),
+					accessToken: rawToken,
+					tokenType: 'Bearer',
+				};
+			},
+			{ label: 'auth.create_api_token' },
+		);
 	}
 
 	async listApiTokens(actor: AuthenticatedActor): Promise<readonly PublicAuthApiToken[]> {
@@ -541,6 +549,25 @@ export class LocalAuthService
 			activeApiTokenCount: activeApiTokens.length,
 			inactiveApiTokenCount,
 		};
+	}
+
+	/**
+	 * The account as it is now, refused if it was deactivated or its password replaced while the
+	 * old one was being checked. Checking is slow, so it cannot happen inside the transaction.
+	 */
+	private async requireUnchanged(
+		checked: LocalAuthUserState,
+		refusal: string,
+	): Promise<LocalAuthUserState> {
+		const current = await this.users.findById(checked.id);
+		if (
+			current === null ||
+			current.status !== 'active' ||
+			current.passwordHash !== checked.passwordHash
+		) {
+			throw new ApplicationError('UNAUTHORIZED', refusal);
+		}
+		return current;
 	}
 
 	private async createSession(
