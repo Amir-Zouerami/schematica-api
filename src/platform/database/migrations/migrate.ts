@@ -2,6 +2,7 @@ import type { SqlDatabase } from '../sql/sql-database.port';
 import type { Migration } from './migration';
 
 import { RowReader } from '../sql/row-reader';
+import { refuseVersionTwoDatabase } from './refuse-version-two';
 
 export interface MigrationResult {
 	readonly currentVersion: number;
@@ -17,6 +18,8 @@ export async function migrateDatabase(
 	database: SqlDatabase,
 	migrations: readonly Migration[],
 ): Promise<MigrationResult> {
+	await refuseVersionTwoDatabase(database);
+
 	// In a transaction too: `IF NOT EXISTS` alone still fails when two servers create it at once.
 	await database.transaction(() =>
 		database.exec(`

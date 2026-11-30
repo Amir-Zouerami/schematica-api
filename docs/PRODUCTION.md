@@ -62,7 +62,7 @@ Back up all of these together:
 - the secrets key: `SECRETS_ENCRYPTION_KEY`, or `LOCAL_STATE_DIR/secrets.key`.
 
 Take a copy of the database before upgrading. Migrations only go forwards.
-Nothing is migrated from v2: see [Upgrading from v2](../README.md#upgrading-from-v2).
+Nothing is migrated from v2, and a v2 database is refused: see [Upgrading from v2](../README.md#upgrading-from-v2).
 
 ## HTTP contract
 

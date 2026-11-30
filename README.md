@@ -26,9 +26,8 @@ After the first account, registration is closed unless an administrator opens it
 > [!WARNING]
 > **Back up your v2 database and uploads first. v3 does not migrate v2 data.**
 >
-> Started on a v2 database, v3 reports no error: it adds its own tables beside the old ones and
-> shows an empty installation, where the first account to register becomes the administrator. Give v3
-> a new database and data directory.
+> Give v3 a new database and data directory. Pointed at a v2 database it refuses to start, without
+> adding or changing any table.
 
 To move a project, open its OpenAPI editor in v2, copy the whole document into a `.json` file and
 import that file into v3. Accounts, teams, access lists, notes, environments and secrets are not part
