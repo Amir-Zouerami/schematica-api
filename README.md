@@ -6,6 +6,12 @@
 
 The backend for Schematica: import, validate, edit, document and export OpenAPI documents, with projects, members and teams, comments, notifications, environments, history and an admin area. NestJS with a layered architecture (domain, application, infrastructure, presentation).
 
+<p align="center">
+	<a href="docs/assets/request.png"><img src="docs/assets/request.png" width="70%" alt="A request opened beside the map in the web app"></a>
+</p>
+
+<p align="center"><sub>The web app, from <a href="https://github.com/Amir-Zouerami/schematica-frontend">schematica-frontend</a>.</sub></p>
+
 ## Stack
 
 - NestJS on the default Express platform.
