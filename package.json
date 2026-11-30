@@ -34,10 +34,10 @@
 		"production:check:build": "bun run build && node dist/main.js production-check"
 	},
 	"dependencies": {
-		"@nestjs/common": "11.1.27",
-		"@nestjs/core": "11.1.27",
-		"@nestjs/platform-express": "11.1.27",
-		"@nestjs/swagger": "11.4.4",
+		"@nestjs/common": "11.2.12",
+		"@nestjs/core": "11.2.12",
+		"@nestjs/platform-express": "11.2.12",
+		"@nestjs/swagger": "11.4.8",
 		"@stoplight/spectral-core": "^1.24.1",
 		"@stoplight/spectral-functions": "^1.11.1",
 		"@stoplight/spectral-ref-resolver": "^1.0.5",
@@ -53,13 +53,13 @@
 		"reflect-metadata": "0.2.2",
 		"rxjs": "7.8.2",
 		"yaml": "2.9.0",
-		"zod": "4.4.3"
+		"zod": "4.6.6"
 	},
 	"devDependencies": {
 		"@eslint/js": "10.0.1",
-		"@nestjs/cli": "11.0.23",
+		"@nestjs/cli": "11.0.24",
 		"@nestjs/schematics": "11.1.0",
-		"@nestjs/testing": "11.1.27",
+		"@nestjs/testing": "11.2.12",
 		"@types/compression": "^1.8.1",
 		"@types/express": "5.0.6",
 		"@types/node": "26.0.1",
@@ -72,6 +72,6 @@
 		"prettier": "3.8.4",
 		"typescript": "6.0.3",
 		"typescript-eslint": "8.62.0",
-		"vitest": "4.1.9"
+		"vitest": "4.1.12"
 	}
 }
