@@ -12,6 +12,19 @@ The backend for Schematica: import, validate, edit, document and export OpenAPI 
 
 <p align="center"><sub>The web app, from <a href="https://github.com/Amir-Zouerami/schematica-frontend">schematica-frontend</a>.</sub></p>
 
+## Upgrading from v2
+
+> [!WARNING]
+> **Back up your v2 database and uploads first. v3 does not migrate v2 data.**
+>
+> Started on a v2 database, v3 reports no error: it adds its own tables beside the old ones and
+> shows an empty installation, where the first account to register becomes the administrator. Give v3
+> a new database and data directory.
+
+To move a project, open its OpenAPI editor in v2, copy the whole document into a `.json` file and
+import that file into v3. Accounts, teams, access lists, notes, environments and secrets are not part
+of the document and have to be set up again.
+
 ## Stack
 
 - NestJS on the default Express platform.
