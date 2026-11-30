@@ -44,6 +44,7 @@ export class OAuthController {
 	async callback(
 		@Query('code') code: unknown,
 		@Query('state') state: unknown,
+		@Query('error') refusal: unknown,
 		@Headers('cookie') cookies: string | undefined,
 		@Res() response: Response,
 	): Promise<void> {
@@ -55,12 +56,23 @@ export class OAuthController {
 				`${this.env.gitlabSuccessUrl}#${new URLSearchParams(fragment).toString()}`,
 			);
 
-		if (
-			typeof code !== 'string' ||
-			typeof state !== 'string' ||
-			!matchesStateCookie(cookies, state)
-		) {
-			finish({ error: 'The sign-in attempt expired. Please try again.' });
+		const expired = { error: 'The sign-in attempt expired. Please try again.' };
+		if (typeof state !== 'string' || !matchesStateCookie(cookies, state)) {
+			finish(expired);
+			return;
+		}
+		// GitLab sends the person back with `error` instead of a code when it grants nothing.
+		if (refusal !== undefined) {
+			finish({
+				error:
+					refusal === 'access_denied'
+						? 'GitLab sign-in was cancelled.'
+						: 'GitLab did not complete the sign-in.',
+			});
+			return;
+		}
+		if (typeof code !== 'string') {
+			finish(expired);
 			return;
 		}
 		try {

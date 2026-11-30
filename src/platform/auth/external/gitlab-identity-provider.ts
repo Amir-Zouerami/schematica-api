@@ -6,6 +6,8 @@ import { ApplicationError } from '@/shared/application/application-error';
 import type { ExternalIdentityProvider, ExternalProfile } from './external-identity-provider';
 
 const timeoutMilliseconds = 10_000;
+/** The longest name an account here holds; GitLab allows longer ones. */
+const longestName = 120;
 
 /** GitLab, hosted or self-managed, as an OAuth identity provider. */
 @Injectable()
@@ -47,13 +49,23 @@ export class GitLabIdentityProvider implements ExternalIdentityProvider {
 		const user = await this.requestJson(new URL('api/v4/user', this.baseUrl), {
 			headers: { authorization: `Bearer ${accessToken}` },
 		});
-		const { id, email, name, username } = user;
+		const { id, email, name, username, confirmed_at: confirmedAt } = user;
 		if (typeof id !== 'number' || typeof email !== 'string' || email === '') throw refused();
+		// A self-managed GitLab can let people in before they confirm. The account here would count
+		// as confirmed, and so receive invitations meant for whoever really owns the address.
+		if (confirmedAt === null) {
+			throw new ApplicationError(
+				'UNAUTHORIZED',
+				'Confirm your email address in GitLab, then sign in again.',
+			);
+		}
 
 		return {
 			subject: String(id),
 			email,
-			displayName: typeof name === 'string' && name !== '' ? name : String(username),
+			displayName: shortened(
+				typeof name === 'string' && name.trim() !== '' ? name : String(username),
+			),
 		};
 	}
 
@@ -68,10 +80,19 @@ export class GitLabIdentityProvider implements ExternalIdentityProvider {
 			signal: AbortSignal.timeout(timeoutMilliseconds),
 		}).catch(() => null);
 		if (response === null || !response.ok) throw refused();
-		const body: unknown = await response.json();
+		// A maintenance page or a proxy's error can arrive with a successful status.
+		const body: unknown = await response.json().catch(() => null);
 		if (typeof body !== 'object' || body === null) throw refused();
 		return { ...body };
 	}
+}
+
+/** Cut to length without leaving half of a two-part character at the end. */
+function shortened(name: string): string {
+	return name
+		.trim()
+		.slice(0, longestName)
+		.replace(/[\uD800-\uDBFF]$/u, '');
 }
 
 function refused(): ApplicationError {
