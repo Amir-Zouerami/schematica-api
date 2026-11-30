@@ -185,7 +185,7 @@ bun run test
 The persistence tests always run on SQLite. To run them on PostgreSQL too, start a throwaway database and pass its URL:
 
 ```bash
-docker run -d --name schematica-test-pg -e POSTGRES_PASSWORD=secret -p 127.0.0.1:55432:5432 postgres:17-alpine
+docker run -d --name schematica-test-pg -e POSTGRES_PASSWORD=secret -p 127.0.0.1:55432:5432 postgres:19-alpine
 TEST_POSTGRES_URL=postgres://postgres:secret@127.0.0.1:55432/postgres bun run test
 ```
 

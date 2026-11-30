@@ -5,10 +5,7 @@ class StateRestoreIssueDto {
 		enum: ['INVALID_VERSION', 'INVALID_COLLECTION', 'INVALID_RECORD', 'DUPLICATE_COLLECTION'],
 	})
 	readonly code!:
-		| 'INVALID_VERSION'
-		| 'INVALID_COLLECTION'
-		| 'INVALID_RECORD'
-		| 'DUPLICATE_COLLECTION';
+		'INVALID_VERSION' | 'INVALID_COLLECTION' | 'INVALID_RECORD' | 'DUPLICATE_COLLECTION';
 
 	@ApiProperty()
 	readonly message!: string;

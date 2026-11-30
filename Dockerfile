@@ -11,7 +11,7 @@ COPY package.json bun.lock bunfig.toml ./
 RUN bun install --frozen-lockfile --production
 
 # Bun installs and builds; the server runs on Node, as it does everywhere else.
-FROM node:24-slim AS runtime
+FROM node:26-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV LOG_PRETTY=false

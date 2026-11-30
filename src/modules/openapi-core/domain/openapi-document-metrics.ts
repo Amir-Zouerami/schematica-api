@@ -27,12 +27,10 @@ export function collectOpenApiDocumentMetrics(document: OpenApiJsonObject): Open
 	const paths = readObject(document.paths);
 	const components = readObject(document.components);
 	const componentGroups = openApiComponentSectionNames
-		.map(
-			(kind): OpenApiComponentSectionMetric => ({
-				kind,
-				count: Object.keys(readObject(components[kind])).length,
-			}),
-		)
+		.map((kind): OpenApiComponentSectionMetric => ({
+			kind,
+			count: Object.keys(readObject(components[kind])).length,
+		}))
 		.filter((group) => group.count > 0);
 
 	return {

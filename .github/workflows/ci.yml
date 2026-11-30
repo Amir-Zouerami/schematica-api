@@ -11,7 +11,7 @@ jobs:
         runs-on: ubuntu-latest
         services:
             postgres:
-                image: postgres:17-alpine
+                image: postgres:19-alpine
                 env:
                     POSTGRES_PASSWORD: secret
                 ports:
@@ -25,10 +25,10 @@ jobs:
             # Runs every repository and transaction test on PostgreSQL as well as SQLite.
             TEST_POSTGRES_URL: postgres://postgres:secret@127.0.0.1:5432/postgres
         steps:
-            - uses: actions/checkout@v5
-            - uses: actions/setup-node@v5
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
               with:
-                  node-version: 24
+                  node-version: 26
             - uses: oven-sh/setup-bun@v2
               with:
                   bun-version: latest

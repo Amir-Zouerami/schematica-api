@@ -2,8 +2,7 @@
 
 ## Build and run
 
-Bun installs and builds; the compiled server is plain CommonJS and runs on Node 22.13 or later (24 is
-what CI and the Docker image use).
+Bun installs and builds; the compiled server is plain CommonJS and runs on Node 26 or later.
 
 ```bash
 bun install

@@ -24,9 +24,8 @@ import { upsertRow } from '@/platform/database/sql/upsert';
 const warningsSchema: z.ZodType<readonly ExportWarning[]> = z.array(
 	z
 		.object({ code: z.string(), message: z.string(), path: z.string().optional() })
-		.transform(
-			({ code, message, path }): ExportWarning =>
-				path === undefined ? { code, message } : { code, message, path },
+		.transform(({ code, message, path }): ExportWarning =>
+			path === undefined ? { code, message } : { code, message, path },
 		),
 );
 

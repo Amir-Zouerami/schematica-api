@@ -264,14 +264,12 @@ function buildInsomniaBody(
 
 	return {
 		mimeType: body.mimeType,
-		params: (body.fields ?? []).map(
-			(field): InsomniaBodyParameterState => ({
-				name: field.key,
-				type: field.kind,
-				...(field.kind === 'file' ? { fileName: '' } : { value: field.value }),
-				...(field.contentType === undefined ? {} : { contentType: field.contentType }),
-			}),
-		),
+		params: (body.fields ?? []).map((field): InsomniaBodyParameterState => ({
+			name: field.key,
+			type: field.kind,
+			...(field.kind === 'file' ? { fileName: '' } : { value: field.value }),
+			...(field.contentType === undefined ? {} : { contentType: field.contentType }),
+		})),
 	};
 }
 

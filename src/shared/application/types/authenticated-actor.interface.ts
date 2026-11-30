@@ -13,9 +13,5 @@ export interface AuthenticatedActor {
 	readonly email: string | null;
 	readonly systemRole: SystemRole;
 	readonly source:
-		| 'development-header'
-		| 'trusted-proxy'
-		| 'local-session'
-		| 'local-api-token'
-		| 'system';
+		'development-header' | 'trusted-proxy' | 'local-session' | 'local-api-token' | 'system';
 }

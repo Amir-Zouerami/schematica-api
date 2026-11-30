@@ -3,7 +3,4 @@
  * tests to branch on without parsing human-facing messages.
  */
 export type DomainErrorCode =
-	| 'DOMAIN_RULE_VIOLATION'
-	| 'ENTITY_NOT_FOUND'
-	| 'ENTITY_ALREADY_EXISTS'
-	| 'CONCURRENCY_CONFLICT';
+	'DOMAIN_RULE_VIOLATION' | 'ENTITY_NOT_FOUND' | 'ENTITY_ALREADY_EXISTS' | 'CONCURRENCY_CONFLICT';

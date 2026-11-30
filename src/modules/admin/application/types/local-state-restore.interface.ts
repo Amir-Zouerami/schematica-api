@@ -2,10 +2,7 @@ export type LocalStateRestoreMode = 'merge' | 'replace';
 
 export interface LocalStateSnapshotValidationIssue {
 	readonly code:
-		| 'INVALID_VERSION'
-		| 'INVALID_COLLECTION'
-		| 'INVALID_RECORD'
-		| 'DUPLICATE_COLLECTION';
+		'INVALID_VERSION' | 'INVALID_COLLECTION' | 'INVALID_RECORD' | 'DUPLICATE_COLLECTION';
 	readonly message: string;
 	readonly collectionName: string | null;
 	readonly recordIndex: number | null;

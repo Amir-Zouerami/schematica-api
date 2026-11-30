@@ -206,12 +206,10 @@ function summarizeDocuments(
 		schemaCount,
 		componentCount,
 		componentGroups: [...componentCounts.entries()]
-			.map(
-				([kind, count]): OpenApiComponentSectionMetric => ({
-					kind,
-					count,
-				}),
-			)
+			.map(([kind, count]): OpenApiComponentSectionMetric => ({
+				kind,
+				count,
+			}))
 			.sort((left, right) => left.kind.localeCompare(right.kind)),
 		webhookCount,
 		serverCount,

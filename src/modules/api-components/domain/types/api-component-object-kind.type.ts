@@ -12,13 +12,7 @@ export const apiComponentObjectKinds = [
 export type ApiComponentObjectKind = (typeof apiComponentObjectKinds)[number];
 
 export type ApiComponentObjectSectionKey =
-	| 'parameters'
-	| 'headers'
-	| 'requestBodies'
-	| 'responses'
-	| 'links'
-	| 'callbacks'
-	| 'pathItems';
+	'parameters' | 'headers' | 'requestBodies' | 'responses' | 'links' | 'callbacks' | 'pathItems';
 
 export interface ApiComponentObjectKindDefinition {
 	readonly kind: ApiComponentObjectKind;

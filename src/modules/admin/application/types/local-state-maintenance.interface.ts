@@ -1,10 +1,7 @@
 import type { DatabaseProvider } from '@/platform/config/env.schema';
 
 export type LocalStateIntegrityIssueCode =
-	| 'INVALID_JSON'
-	| 'INVALID_RECORD'
-	| 'DATABASE_INTEGRITY'
-	| 'FOREIGN_KEY_VIOLATION';
+	'INVALID_JSON' | 'INVALID_RECORD' | 'DATABASE_INTEGRITY' | 'FOREIGN_KEY_VIOLATION';
 
 export interface LocalStateIntegrityIssue {
 	readonly code: LocalStateIntegrityIssueCode;
