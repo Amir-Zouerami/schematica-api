@@ -12,6 +12,15 @@ The backend for Schematica: import, validate, edit, document and export OpenAPI 
 
 <p align="center"><sub>The web app, from <a href="https://github.com/Amir-Zouerami/schematica-frontend">schematica-frontend</a>.</sub></p>
 
+## Claim the administrator account first
+
+> [!CAUTION]
+> **The first account to register on a new installation becomes the administrator.** Register it
+> before anyone else can reach the server, for example while it still listens on `127.0.0.1` only.
+> Until that account exists, whoever finds the server can take it.
+
+After the first account, registration is closed unless an administrator opens it.
+
 ## Upgrading from v2
 
 > [!WARNING]
