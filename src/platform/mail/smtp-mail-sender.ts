@@ -24,9 +24,14 @@ export class SmtpMailSender implements MailSender {
 			host: this.env.smtpHost,
 			port: this.env.smtpPort,
 			secure: this.env.smtpSecure,
+			// With a password to protect, a server that offers no encryption is refused rather
+			// than believed: anyone on the way can remove the offer.
 			...(this.env.smtpUser === ''
 				? {}
-				: { auth: { user: this.env.smtpUser, pass: this.env.smtpPassword } }),
+				: {
+						auth: { user: this.env.smtpUser, pass: this.env.smtpPassword },
+						requireTLS: !this.env.smtpSecure,
+					}),
 			// A mail server that hangs must not hold a registration open for long.
 			connectionTimeout: 10_000,
 			greetingTimeout: 10_000,
