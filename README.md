@@ -132,11 +132,14 @@ does deleting a project or an environment.
 ## GitLab sign-in
 
 Set `GITLAB_CLIENT_ID` and `GITLAB_CLIENT_SECRET` (see `.env.example` for the callback and success
-URLs). A first sign-in creates a `guest`. An address that already has an account is refused rather
-than linked, and the very first account of an installation cannot come from GitLab. On gitlab.com
-this lets any GitLab user become a guest, unless an administrator turns off new GitLab accounts under
-Admin → Sign-up. Guests see no projects until they are given access, and not other people's email
-addresses.
+URLs). A first sign-in creates a `guest`. An address that GitLab has not confirmed is refused, as is
+one that already has an account (it is never linked), and the very first account of an installation
+cannot come from GitLab. On gitlab.com this lets any GitLab user become a guest, unless an
+administrator turns off new GitLab accounts under Admin → Sign-up. Guests see no projects until they
+are given access, and not other people's email addresses.
+
+A self-managed GitLab with a private certificate authority needs
+`NODE_EXTRA_CA_CERTS=/path/to/ca.pem` set in the server's environment.
 
 ## Secrets
 
