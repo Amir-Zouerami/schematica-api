@@ -4,6 +4,9 @@
 	"description": "Schematica v3 backend foundation for a self-hosted collaborative OpenAPI platform.",
 	"private": true,
 	"license": "MIT",
+	"engines": {
+		"node": ">=22.13"
+	},
 	"scripts": {
 		"dev": "bun --watch src/main.ts serve",
 		"build": "bun run clean && tsc -p tsconfig.build.json && node scripts/rewrite-dist-aliases.mjs",

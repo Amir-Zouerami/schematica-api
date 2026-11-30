@@ -2,7 +2,8 @@
 
 ## Build and run
 
-Bun installs and builds; the compiled server is plain CommonJS.
+Bun installs and builds; the compiled server is plain CommonJS and runs on Node 22.13 or later (24 is
+what CI and the Docker image use).
 
 ```bash
 bun install
@@ -24,7 +25,7 @@ docker run -d --name schematica -p 127.0.0.1:3000:3000 \
 ```
 
 The image runs in production mode, so it exits at startup unless `APP_PUBLIC_URL` and `CORS_ORIGIN`
-are set to real values. It runs as the `bun` user and keeps the database, uploads, backups and the
+are set to real values. It runs as the `node` user and keeps the database, uploads, backups and the
 generated secrets key in `/app/data`; a host directory mounted there must be writable by uid 1000.
 
 A built frontend copied into `public/` before `docker build` is included in the image.
