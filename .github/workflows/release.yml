@@ -1,0 +1,73 @@
+name: Release
+
+# Pushing a version tag publishes the release: the server with the web app of the same tag built
+# into it. Tag the web app first. The notes are docs/releases/<tag>.md.
+on:
+    push:
+        tags: ['v*']
+
+permissions:
+    contents: write
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  path: api
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/schematica-frontend
+                  ref: ${{ github.ref_name }}
+                  path: web
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: latest
+            - name: Check that the tag, the version and the notes agree
+              working-directory: api
+              run: |
+                  test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+                  test -f "docs/releases/$GITHUB_REF_NAME.md"
+            - name: Build the web app
+              working-directory: web
+              run: |
+                  bun install --frozen-lockfile
+                  bun run build
+            - name: Package the server with the web app
+              working-directory: api
+              run: |
+                  bun install --frozen-lockfile
+                  mkdir -p public
+                  cp -r ../web/dist/. public/
+                  bun run release:source
+                  name="schematica-${GITHUB_REF_NAME#v}"
+                  mv "release/schematica-api-${GITHUB_REF_NAME#v}-source" "release/$name"
+                  tar -czf "release/$name.tar.gz" --owner=0 --group=0 -C release "$name"
+                  (cd release && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+                  cp "docs/releases/$GITHUB_REF_NAME.md" release/notes.md
+                  printf '\nSHA-256 of the archive: %s\n' "$(cut -d' ' -f1 "release/$name.tar.gz.sha256")" >> release/notes.md
+            # The archive is installed and asked for a page before anyone else can download it.
+            - name: Try the archive
+              working-directory: api/release
+              run: |
+                  mkdir try
+                  tar -xzf schematica-*.tar.gz -C try
+                  cd try/schematica-*
+                  bun install --production --frozen-lockfile
+                  NODE_ENV=production APP_PUBLIC_URL=https://release.example.test \
+                      CORS_ORIGIN=https://release.example.test HOST=127.0.0.1 node dist/main.js serve &
+                  curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:3000/api/v3/health
+                  curl --fail --silent --header 'accept: text/html' http://127.0.0.1:3000/login | grep -q '<div id="root">'
+                  kill %1
+            - name: Publish
+              working-directory: api/release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release create "$GITHUB_REF_NAME" schematica-*.tar.gz schematica-*.sha256 \
+                      --repo "$GITHUB_REPOSITORY" --verify-tag \
+                      --title "Schematica ${GITHUB_REF_NAME#v}" --notes-file notes.md
