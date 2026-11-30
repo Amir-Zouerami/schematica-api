@@ -1,6 +1,6 @@
 {
 	"name": "schematica-api",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "Schematica v3 backend foundation for a self-hosted collaborative OpenAPI platform.",
 	"private": true,
 	"license": "MIT",

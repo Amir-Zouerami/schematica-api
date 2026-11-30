@@ -227,7 +227,7 @@ function createPlatformDiagnostics(): PlatformDiagnosticsService {
 		getDiagnostics: async () => ({
 			application: {
 				name: 'Schematica',
-				version: '3.0.0',
+				version: '3.0.1',
 				nodeEnv: 'test',
 				publicUrl: 'http://localhost:3000',
 			},
@@ -289,7 +289,7 @@ function createPlatformDiagnostics(): PlatformDiagnosticsService {
 			},
 			release: {
 				name: 'schematica-api',
-				version: '3.0.0',
+				version: '3.0.1',
 				artifactKind: 'source',
 				channel: 'local',
 				commitSha: 'abc123',

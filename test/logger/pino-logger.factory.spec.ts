@@ -15,7 +15,7 @@ const env: Pick<
 	| 'nodeEnv'
 > = {
 	appName: 'Schematica',
-	appVersion: '3.0.0',
+	appVersion: '3.0.1',
 	isDevelopment: true,
 	logLevel: 'silent',
 	logPretty: true,

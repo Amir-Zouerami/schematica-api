@@ -40,7 +40,7 @@ export const envSchema = z.object({
 	HOST: z.string().min(1).default('0.0.0.0'),
 
 	APP_NAME: z.string().min(1).default('Schematica'),
-	APP_VERSION: z.string().min(1).default('3.0.0'),
+	APP_VERSION: z.string().min(1).default('3.0.1'),
 	APP_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
 	APP_API_PREFIX: z.string().min(1).default('api'),
 	APP_API_VERSION: z.string().min(1).default('v3'),
