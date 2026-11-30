@@ -27,6 +27,11 @@ export class FrontendAssetsService {
 		return resolve(process.cwd(), this.env.publicAssetsDir);
 	}
 
+	/** The page itself, relative to the assets directory. */
+	get indexFileName(): string {
+		return this.env.frontendIndexFile;
+	}
+
 	get indexFile(): string {
 		return join(this.assetsDirectory, this.env.frontendIndexFile);
 	}

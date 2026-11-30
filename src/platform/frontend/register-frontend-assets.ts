@@ -74,7 +74,9 @@ export function registerFrontendAssets(
 		}
 
 		markAsFile(response);
-		response.sendFile(frontendAssets.indexFile);
+		// Relative to a root, so that only the page's own name is checked for a leading dot. Given
+		// a full path, an installation anywhere under a dot folder answers "not found".
+		response.sendFile(frontendAssets.indexFileName, { root: frontendAssets.assetsDirectory });
 	});
 
 	logger.info('Frontend static assets registered', {
