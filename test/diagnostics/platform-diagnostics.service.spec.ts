@@ -30,7 +30,7 @@ describe('PlatformDiagnosticsService', () => {
 
 		expect(diagnostics.application).toEqual({
 			name: 'Schematica',
-			version: '3.0.0-alpha.1',
+			version: '3.0.0',
 			nodeEnv: 'development',
 			publicUrl: 'http://localhost:3000',
 		});
@@ -54,7 +54,7 @@ describe('PlatformDiagnosticsService', () => {
 function createEnvFixture(): EnvService {
 	return {
 		appName: 'Schematica',
-		appVersion: '3.0.0-alpha.1',
+		appVersion: '3.0.0',
 		nodeEnv: 'development',
 		appPublicUrl: 'http://localhost:3000',
 		apiRoutePrefix: 'api/v3',
@@ -110,7 +110,7 @@ function createReleaseFixture(): ReleaseInfoService {
 	return {
 		getDiagnostics: () => ({
 			name: 'schematica-api',
-			version: '3.0.0-alpha.1',
+			version: '3.0.0',
 			artifactKind: 'source',
 			channel: 'local',
 			commitSha: 'abc123',

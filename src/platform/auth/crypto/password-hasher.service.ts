@@ -12,7 +12,7 @@ export interface PasswordHashResult {
 
 /**
  * Password hashing boundary based on Node's scrypt implementation. The hash format is intentionally
- * simple for the alpha local-auth adapter and can be migrated later without changing controllers.
+ * simple for the local-auth adapter and can be migrated later without changing controllers.
  */
 @Injectable()
 export class PasswordHasherService {

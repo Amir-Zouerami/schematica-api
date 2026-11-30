@@ -209,8 +209,8 @@ async function assertJsonEndpoint(url, assertPayload) {
 		throw new Error(`Expected x-request-id response header from ${url}.`);
 	}
 	const contractVersion = response.headers.get('x-schematica-api-contract');
-	if (contractVersion !== 'backend-alpha-v1') {
-		throw new Error(`Expected x-schematica-api-contract=backend-alpha-v1 from ${url}.`);
+	if (contractVersion !== 'backend-v1') {
+		throw new Error(`Expected x-schematica-api-contract=backend-v1 from ${url}.`);
 	}
 	const payload = await response.json();
 	assertPayload(payload);

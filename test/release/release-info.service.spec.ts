@@ -24,7 +24,7 @@ interface ReleaseInfoEnvFixture {
 
 const defaultEnvFixture: ReleaseInfoEnvFixture = {
 	appName: 'Schematica',
-	appVersion: '3.0.0-alpha.1',
+	appVersion: '3.0.0',
 	releaseArtifactKind: 'source',
 	releaseChannel: 'local',
 	releaseCommitSha: '',
@@ -55,7 +55,7 @@ describe('ReleaseInfoService', () => {
 			join(releaseRoot, 'release-manifest.json'),
 			`${JSON.stringify({
 				name: 'schematica-api',
-				version: '3.0.0-alpha.1',
+				version: '3.0.0',
 				artifactKind: 'binary',
 				buildTime: '2026-06-26T12:00:00.000Z',
 				commitSha: 'abcdef123456',

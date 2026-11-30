@@ -56,7 +56,7 @@ export default tseslint.config(
 				{ allowNumber: true, allowBoolean: true },
 			],
 
-			// Useful cleanup signals, but not stable enough to block this backend alpha yet.
+			// Useful cleanup signals, but not stable enough to block the build.
 			'@typescript-eslint/consistent-type-imports': ['warn', { prefer: 'type-imports' }],
 			'@typescript-eslint/no-unused-vars': [
 				'warn',

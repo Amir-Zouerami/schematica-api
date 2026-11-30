@@ -1,4 +1,4 @@
-export const apiContractVersion = 'backend-alpha-v1';
+export const apiContractVersion = 'backend-v1';
 export const requestIdHeader = 'x-request-id';
 export const apiContractHeader = 'x-schematica-api-contract';
 export const appVersionHeader = 'x-schematica-version';

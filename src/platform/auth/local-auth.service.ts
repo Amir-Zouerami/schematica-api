@@ -54,7 +54,7 @@ import {
 const absentAccount = { salt: '0'.repeat(32), hash: '0'.repeat(128) };
 
 /**
- * Local username/password authentication service for self-hosted alpha deployments. It deliberately
+ * Local username/password authentication service for self-hosted deployments. It deliberately
  * exposes actors and public user/session DTO data, not persistence records with password material.
  */
 @Injectable()

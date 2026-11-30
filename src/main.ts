@@ -279,7 +279,7 @@ function readDefaultConfigTemplate(): string {
 		'PORT=3000',
 		'HOST=0.0.0.0',
 		'APP_NAME=Schematica',
-		'APP_VERSION=3.0.0-alpha.1',
+		'APP_VERSION=3.0.0',
 		'APP_PUBLIC_URL=http://localhost:3000',
 		'APP_API_PREFIX=api',
 		'APP_API_VERSION=v3',
