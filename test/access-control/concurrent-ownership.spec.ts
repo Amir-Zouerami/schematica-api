@@ -12,6 +12,7 @@ import { ProjectMembership } from '@/modules/access-control/domain/project-membe
 import { SqlProjectMembershipRepository } from '@/modules/access-control/infrastructure/repositories/sql-project-membership.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
@@ -43,6 +44,7 @@ describe.each(databaseEngines)('concurrent ownership changes on $name', (engine)
 		await new SqlProjectRepository(database).save(
 			Project.rehydrate({
 				id: projectId,
+				namespaceId: defaultNamespaceId,
 				name: 'Payments',
 				description: null,
 				validation: { lintPolicy: 'warn' },

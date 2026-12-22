@@ -4,7 +4,9 @@ import { PlatformAuthModule } from '@/platform/auth/platform-auth.module';
 
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ImportsApplicationModule } from '../imports/imports-application.module';
+import { NamespacesApplicationModule } from '../namespaces/namespaces-application.module';
 import { ProjectsApplicationModule } from '../projects/projects-application.module';
+import { ProjectsPersistenceModule } from '../projects/projects-persistence.module';
 import { SAMPLE_PROJECT_CATALOG } from './application/tokens/samples.tokens';
 import { AddSampleProjectsUseCase } from './application/use-cases/add-sample-projects.use-case';
 import { AddSamplesToEmptyAccountsUseCase } from './application/use-cases/add-samples-to-empty-accounts.use-case';
@@ -15,7 +17,9 @@ import { BundledSampleProjectCatalog } from './infrastructure/bundled-sample-pro
 	imports: [
 		PlatformAuthModule,
 		AccessControlModule,
+		NamespacesApplicationModule,
 		ProjectsApplicationModule,
+		ProjectsPersistenceModule,
 		ImportsApplicationModule,
 	],
 	providers: [

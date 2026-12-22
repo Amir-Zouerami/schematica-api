@@ -11,6 +11,7 @@ import { CollaborationResource } from '@/modules/collaboration/domain/collaborat
 import { SqlCollaborationRepository } from '@/modules/collaboration/infrastructure/repositories/sql-collaboration.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
@@ -38,6 +39,7 @@ describe.each(databaseEngines)('concurrent lock acquisition on $name', (engine) 
 		await new SqlProjectRepository(database).save(
 			Project.rehydrate({
 				id: projectId,
+				namespaceId: defaultNamespaceId,
 				name: 'Payments',
 				description: null,
 				validation: { lintPolicy: 'warn' },

@@ -11,6 +11,7 @@ import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { SqlImportJobRepository } from '@/modules/imports/infrastructure/repositories/sql-import-job.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
@@ -24,6 +25,7 @@ describe.each(databaseEngines)('history repositories on $name', (engine) => {
 		database = await createMigratedDatabase(engine);
 		const project = Project.rehydrate({
 			id: createEntityId(),
+			namespaceId: defaultNamespaceId,
 			name: 'Payments',
 			description: null,
 			validation: { lintPolicy: 'warn' },
@@ -171,6 +173,20 @@ describe.each(databaseEngines)('history repositories on $name', (engine) => {
 						code: 'operation-tags',
 						message: 'n',
 						path: '$',
+					},
+				],
+				environments: [
+					{
+						name: 'Staging',
+						variables: [
+							{
+								key: 'baseUrl',
+								value: 'https://staging.example.com',
+								enabled: true,
+								secret: false,
+								description: null,
+							},
+						],
 					},
 				],
 				createdAt: new Date(createdAt),

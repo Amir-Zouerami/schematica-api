@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray } from 'class-validator';
-import { IsOptional, IsString, MaxLength, MinLength, ValidateNested } from 'class-validator';
+import { IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { ValidateNested } from 'class-validator';
 
 import { ProjectLinkDto } from './project-link.dto';
 import { ProjectValidationSettingsDto } from './project-validation-settings.dto';
@@ -11,6 +12,10 @@ import { ProjectValidationSettingsDto } from './project-validation-settings.dto'
  * still run inside the Project aggregate to protect non-HTTP callers such as import jobs.
  */
 export class CreateProjectDto {
+	@ApiProperty({ format: 'uuid', description: 'The namespace to file the project in.' })
+	@IsUUID('4')
+	readonly namespaceId!: string;
+
 	@ApiProperty({ example: 'Payments API', maxLength: 120 })
 	@IsString()
 	@MinLength(1)

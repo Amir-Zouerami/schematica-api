@@ -63,6 +63,7 @@ export class ProjectsController {
 		const actor = this.currentActor.getRequiredActor();
 		const project = await this.createProject.execute({
 			actor,
+			namespaceId: parseEntityId(body.namespaceId),
 			name: body.name,
 			...(body.description === undefined ? {} : { description: body.description }),
 			...(body.validation === undefined ? {} : { validation: body.validation }),
@@ -120,6 +121,9 @@ export class ProjectsController {
 			actor,
 			expectedEtag: ifMatch,
 			...(body.links === undefined ? {} : { links: body.links }),
+			...(body.namespaceId === undefined
+				? {}
+				: { namespaceId: parseEntityId(body.namespaceId) }),
 			...(body.name === undefined ? {} : { name: body.name }),
 			...(body.description === undefined ? {} : { description: body.description }),
 			...(body.validation === undefined ? {} : { validation: body.validation }),

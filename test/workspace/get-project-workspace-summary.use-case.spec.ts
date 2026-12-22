@@ -30,6 +30,7 @@ import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { ProjectInvitation } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { GetProjectWorkspaceSummaryUseCase } from '@/modules/workspace/application/use-cases/get-project-workspace-summary.use-case';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
@@ -167,6 +168,14 @@ class StaticProjectRepository implements ProjectRepository {
 
 	async save(): Promise<void> {}
 
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
+
 	async findById(selectedProjectId: EntityId): Promise<Project | null> {
 		return selectedProjectId === this.storedProject.id ? this.storedProject : null;
 	}
@@ -194,6 +203,14 @@ class StaticMembershipRepository implements ProjectMembershipRepository {
 	constructor(private readonly memberships: readonly ProjectMembership[]) {}
 
 	async save(): Promise<void> {}
+
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
 
 	async findByProjectAndUser(
 		selectedProjectId: EntityId,
@@ -246,6 +263,14 @@ class StaticApiEnvironmentRepository implements ApiEnvironmentRepository {
 
 	async save(): Promise<void> {}
 
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
+
 	async findById(): Promise<ApiEnvironment | null> {
 		return null;
 	}
@@ -271,6 +296,14 @@ class StaticCommentThreadRepository implements CommentThreadRepository {
 	constructor(private readonly threads: readonly CommentThread[]) {}
 
 	async save(): Promise<void> {}
+
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
 
 	async findById(): Promise<CommentThread | null> {
 		return null;
@@ -300,6 +333,14 @@ class StaticNotificationRepository implements ProjectNotificationRepository {
 	constructor(private readonly unreadCount: number) {}
 
 	async save(): Promise<void> {}
+
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
 
 	async saveMany(): Promise<void> {}
 
@@ -355,6 +396,14 @@ class StaticInvitationRepository implements ProjectInvitationRepository {
 
 	async save(): Promise<void> {}
 
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
+
 	async deleteByProject(): Promise<void> {}
 }
 
@@ -362,6 +411,14 @@ class StaticImportJobRepository implements ImportJobRepository {
 	constructor(private readonly importJobs: readonly ImportJob[]) {}
 
 	async save(): Promise<void> {}
+
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
 
 	async findById(): Promise<ImportJob | null> {
 		return null;
@@ -376,6 +433,14 @@ class StaticExportJobRepository implements ExportJobRepository {
 	constructor(private readonly exportJobs: readonly ExportJob[]) {}
 
 	async save(): Promise<void> {}
+
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
 
 	async findById(): Promise<ExportJob | null> {
 		return null;
@@ -397,6 +462,7 @@ class StaticExportJobRepository implements ExportJobRepository {
 function project(selectedProjectId: EntityId): Project {
 	return Project.rehydrate({
 		id: selectedProjectId,
+		namespaceId: defaultNamespaceId,
 		name: 'Schematica',
 		description: 'API docs',
 		validation: { lintPolicy: 'warn' },

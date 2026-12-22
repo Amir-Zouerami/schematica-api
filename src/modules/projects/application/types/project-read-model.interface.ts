@@ -8,10 +8,13 @@ import type { EntityId } from '@/shared/domain/types/entity-id.type';
  */
 export interface ProjectReadModel {
 	readonly id: EntityId;
+	readonly namespaceId: EntityId;
 	readonly name: string;
 	readonly description: string | null;
 	readonly validation: ProjectValidationSettings;
 	readonly links: readonly ProjectLink[];
+	/** The operations in the project's current API document, 0 before one is imported. */
+	readonly operationCount: number;
 	readonly createdAt: string;
 	readonly updatedAt: string;
 }

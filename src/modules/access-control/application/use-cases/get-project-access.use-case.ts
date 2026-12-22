@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import type { ProjectAccessList } from '@/modules/access-control/domain/types/project-access-list.interface';
+import type { ProjectAccessView } from '@/modules/access-control/domain/types/project-access-list.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 import type { EntityId } from '@/shared/domain/types/entity-id.type';
@@ -21,7 +21,7 @@ export interface GetProjectAccessQuery {
 }
 
 @Injectable()
-export class GetProjectAccessUseCase implements UseCase<GetProjectAccessQuery, ProjectAccessList> {
+export class GetProjectAccessUseCase implements UseCase<GetProjectAccessQuery, ProjectAccessView> {
 	constructor(
 		@Inject(PROJECT_AUTHORIZER)
 		private readonly authorizer: ProjectAuthorizer,
@@ -31,17 +31,19 @@ export class GetProjectAccessUseCase implements UseCase<GetProjectAccessQuery, P
 		private readonly grants: ProjectGrantRepository,
 	) {}
 
-	async execute({ actor, projectId }: GetProjectAccessQuery): Promise<ProjectAccessList> {
+	async execute({ actor, projectId }: GetProjectAccessQuery): Promise<ProjectAccessView> {
 		await this.authorizer.execute({
 			projectId,
 			actorUserId: actor.userId,
 			permission: 'project.members.read',
 		});
-		const [members, grants] = await Promise.all([
+		const [members, grants, inherited] = await Promise.all([
 			this.memberships.listByProjectId(projectId),
 			this.grants.get(projectId),
+			this.grants.getInheritedAccess(projectId),
 		]);
 		return {
+			inherited,
 			members: members.map((member) => ({ userId: member.userId, role: member.role })),
 			...grants,
 		};

@@ -114,4 +114,29 @@ describe('sample projects', () => {
 		expect(result).toEqual({ accounts: 1 });
 		expect(await projectsOf(token)).toHaveLength(2);
 	});
+
+	it('gives no samples while an administrator has closed the default namespace', async () => {
+		const admin = administrator ?? '';
+		const listed = z
+			.object({
+				items: z.array(
+					z.object({ id: z.string(), etag: z.string(), isDefault: z.boolean() }),
+				),
+			})
+			.parse(await read('/admin/namespaces', admin));
+		const fallback = listed.items.find((namespace) => namespace.isDefault);
+		await fetch(`${baseUrl}/admin/namespaces/${fallback?.id}`, {
+			method: 'PATCH',
+			headers: {
+				'content-type': 'application/json',
+				authorization: `Bearer ${admin}`,
+				'if-match': fallback?.etag ?? '',
+			},
+			body: JSON.stringify({ openCreation: false }),
+		});
+
+		const token = await register('fourth@example.com');
+
+		expect(await projectsOf(token)).toEqual([]);
+	});
 });

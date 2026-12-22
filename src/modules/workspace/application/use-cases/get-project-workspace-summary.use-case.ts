@@ -111,7 +111,7 @@ export class GetProjectWorkspaceSummaryUseCase implements UseCase<
 		]);
 
 		return {
-			project: toProjectReadModel(project),
+			project: toProjectReadModel(project, document?.document.operationCount ?? 0),
 			actor: {
 				role: role,
 				permissions: getProjectPermissionsForRole(role),

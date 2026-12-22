@@ -49,7 +49,28 @@ export class WriteProjectAccessDto {
 	readonly deniedUserIds!: string[];
 }
 
+export class InheritedAccessDto {
+	@ApiProperty({ format: 'uuid' })
+	readonly namespaceId!: string;
+
+	@ApiProperty()
+	readonly namespaceName!: string;
+
+	@ApiProperty({ type: [AccessMemberDto] })
+	readonly members!: readonly AccessMemberDto[];
+
+	@ApiProperty({ type: [AccessTeamDto] })
+	readonly teams!: readonly AccessTeamDto[];
+}
+
 export class ProjectAccessResponseDto extends WriteProjectAccessDto {
+	@ApiProperty({
+		type: InheritedAccessDto,
+		description:
+			'What the namespace gives people. It applies to anyone the project gives no access of its own.',
+	})
+	readonly inherited!: InheritedAccessDto;
+
 	@ApiProperty()
 	readonly etag!: string;
 }

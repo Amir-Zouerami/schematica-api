@@ -51,8 +51,14 @@ export class ListProjectsUseCase implements UseCase<
 				? await this.projectRepository.list(page)
 				: await this.projectRepository.listByIds(projectIds, page);
 
+		const counts = await this.projectRepository.operationCounts(
+			projects.items.map((project) => project.id),
+		);
+
 		return {
-			items: projects.items.map(toProjectReadModel),
+			items: projects.items.map((project) =>
+				toProjectReadModel(project, counts.get(project.id) ?? 0),
+			),
 			meta: projects.meta,
 		};
 	}

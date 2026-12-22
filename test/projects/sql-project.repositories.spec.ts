@@ -6,6 +6,7 @@ import { ProjectMembership } from '@/modules/access-control/domain/project-membe
 import { SqlProjectMembershipRepository } from '@/modules/access-control/infrastructure/repositories/sql-project-membership.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
@@ -13,7 +14,8 @@ import { createMigratedDatabase, databaseEngines } from '../database/engines';
 function project(createdAt: string, overrides: { readonly name?: string } = {}): Project {
 	return Project.rehydrate({
 		id: createEntityId(),
-		name: overrides.name ?? 'Payments API',
+		namespaceId: defaultNamespaceId,
+		name: overrides.name ?? `Payments API ${createdAt}`,
 		description: null,
 		validation: { lintPolicy: 'warn' },
 		links: [],
@@ -56,6 +58,7 @@ describe.each(databaseEngines)('project repositories on $name', (engine) => {
 		it('round-trips a project including its validation settings', async () => {
 			const saved = Project.rehydrate({
 				id: createEntityId(),
+				namespaceId: defaultNamespaceId,
 				name: 'Ledger',
 				description: 'Core ledger',
 				validation: { lintPolicy: 'strict' },
@@ -66,6 +69,14 @@ describe.each(databaseEngines)('project repositories on $name', (engine) => {
 			await projects.save(saved);
 
 			expect((await projects.findById(saved.id))?.toState()).toEqual(saved.toState());
+		});
+
+		it('tells the person which name is taken when two projects share one in a namespace', async () => {
+			await projects.save(project('2026-06-01T00:00:00.000Z', { name: 'Billing' }));
+
+			await expect(
+				projects.save(project('2026-06-02T00:00:00.000Z', { name: 'billing' })),
+			).rejects.toThrow('A project named "billing" already exists in this namespace');
 		});
 
 		it('updates in place and reports whether a delete removed anything', async () => {

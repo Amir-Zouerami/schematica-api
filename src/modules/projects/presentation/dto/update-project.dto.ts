@@ -1,7 +1,8 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray } from 'class-validator';
-import { IsOptional, IsString, MaxLength, MinLength, ValidateNested } from 'class-validator';
+import { IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { ValidateNested } from 'class-validator';
 
 import { ProjectLinkDto } from './project-link.dto';
 import { UpdateProjectValidationSettingsDto } from './update-project-validation-settings.dto';
@@ -11,6 +12,11 @@ import { UpdateProjectValidationSettingsDto } from './update-project-validation-
  * is normalized by the domain layer into a cleared description.
  */
 export class UpdateProjectDto {
+	@ApiPropertyOptional({ format: 'uuid', description: 'Move the project to this namespace.' })
+	@IsOptional()
+	@IsUUID('4')
+	readonly namespaceId?: string;
+
 	@ApiPropertyOptional({ example: 'Payments API', maxLength: 120 })
 	@IsOptional()
 	@IsString()

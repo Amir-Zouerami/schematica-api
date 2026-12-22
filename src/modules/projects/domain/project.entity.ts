@@ -25,6 +25,7 @@ export class Project {
 
 	static create(input: {
 		readonly id: EntityId;
+		readonly namespaceId: EntityId;
 		readonly name: string;
 		readonly description?: string | null;
 		readonly validation?: Partial<ProjectValidationSettings>;
@@ -36,6 +37,7 @@ export class Project {
 
 		return new Project({
 			id: input.id,
+			namespaceId: input.namespaceId,
 			name: normalizedName,
 			description: normalizedDescription,
 			validation: normalizeValidation(input.validation),
@@ -58,6 +60,10 @@ export class Project {
 
 	get id(): EntityId {
 		return this.state.id;
+	}
+
+	get namespaceId(): EntityId {
+		return this.state.namespaceId;
 	}
 
 	get name(): string {
@@ -90,6 +96,7 @@ export class Project {
 			...this.state,
 			updatedAt,
 			...(input.links === undefined ? {} : { links: normalizeLinks(input.links) }),
+			...(input.namespaceId === undefined ? {} : { namespaceId: input.namespaceId }),
 			...(input.name === undefined ? {} : { name: normalizeName(input.name) }),
 			...(input.description === undefined
 				? {}
@@ -123,9 +130,13 @@ function normalizeName(value: string): string {
 	}
 
 	if (normalized.length > maximumNameLength) {
-		throw new DomainError('DOMAIN_RULE_VIOLATION', 'Project name is too long.', {
-			maximumLength: maximumNameLength,
-		});
+		throw new DomainError(
+			'DOMAIN_RULE_VIOLATION',
+			`Project name is too long: at most ${String(maximumNameLength)} characters.`,
+			{
+				maximumLength: maximumNameLength,
+			},
+		);
 	}
 
 	return normalized;
@@ -138,9 +149,13 @@ function normalizeDescription(value: string | null): string | null {
 	if (normalized.length === 0) return null;
 
 	if (normalized.length > maximumDescriptionLength) {
-		throw new DomainError('DOMAIN_RULE_VIOLATION', 'Project description is too long.', {
-			maximumLength: maximumDescriptionLength,
-		});
+		throw new DomainError(
+			'DOMAIN_RULE_VIOLATION',
+			`Project description is too long: at most ${String(maximumDescriptionLength)} characters.`,
+			{
+				maximumLength: maximumDescriptionLength,
+			},
+		);
 	}
 
 	return normalized;

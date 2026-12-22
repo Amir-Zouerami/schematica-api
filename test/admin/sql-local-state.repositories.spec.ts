@@ -11,6 +11,7 @@ import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
 import { latestSchemaVersion, schemaMigrations } from '@/platform/database/migrations';
 import { RowReader } from '@/platform/database/sql/row-reader';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import {
@@ -24,6 +25,7 @@ import { deferred } from '../fixtures/deferred';
 async function seedProject(database: SqlDatabase, name: string): Promise<EntityId> {
 	const project = Project.rehydrate({
 		id: createEntityId(),
+		namespaceId: defaultNamespaceId,
 		name,
 		description: null,
 		validation: { lintPolicy: 'warn' },
@@ -141,7 +143,8 @@ describe.each(databaseEngines)('local state maintenance on $name', (engine) => {
 			valid: true,
 			malformedRecordCount: 0,
 		});
-		expect(report.recordCount).toBe(2);
+		// The project, its membership and the default namespace every database starts with.
+		expect(report.recordCount).toBe(3);
 	});
 
 	it('flags a row whose JSON column cannot be parsed', async () => {
@@ -302,6 +305,111 @@ describe.each(databaseEngines)('local state snapshots on $name', (engine) => {
 		await snapshots.restoreSnapshot({ snapshot, mode: 'replace', dryRun: false });
 
 		expect(await countRows(database, 'projects')).toBe(1);
+	});
+
+	it('restores a snapshot made before namespaces into the default namespace', async () => {
+		const project = (id: string, name: string, createdAt: string) => ({
+			id,
+			name,
+			description: null,
+			lint_policy: 'warn',
+			created_at: createdAt,
+			updated_at: createdAt,
+		});
+		const snapshot = {
+			version: 1,
+			exportedAt: '2026-06-01T00:00:00.000Z',
+			collections: [
+				{
+					name: 'projects',
+					records: [
+						project(createEntityId(), 'payments', '2026-01-02T00:00:00.000Z'),
+						project(createEntityId(), 'Payments', '2026-01-01T00:00:00.000Z'),
+					],
+				},
+			],
+		};
+
+		const result = await snapshots.restoreSnapshot({
+			snapshot,
+			mode: 'replace',
+			dryRun: false,
+		});
+
+		expect(result.valid).toBe(true);
+		const rows = await database.all(
+			'SELECT name, namespace_id FROM projects ORDER BY created_at',
+		);
+		expect(rows.map((row) => [row['name'], row['namespace_id']])).toEqual([
+			['Payments', defaultNamespaceId],
+			['payments (2)', defaultNamespaceId],
+		]);
+	});
+
+	it('restores the import jobs of a snapshot made before imports carried environments', async () => {
+		const project = await seedProject(database, 'Imports');
+		const snapshot = {
+			version: 1,
+			exportedAt: '2026-06-01T00:00:00.000Z',
+			collections: [
+				{
+					name: 'import_jobs',
+					records: [
+						{
+							id: createEntityId(),
+							project_id: project,
+							source_format: 'openapi-json',
+							status: 'previewed',
+							title: 'Old',
+							version: '1',
+							openapi_version: '3.1',
+							path_count: 0,
+							operation_count: 0,
+							schema_count: 0,
+							document: '{}',
+							warnings: '[]',
+							created_at: '2026-01-01T00:00:00.000Z',
+							applied_at: null,
+						},
+					],
+				},
+			],
+		};
+
+		const result = await snapshots.restoreSnapshot({ snapshot, mode: 'merge', dryRun: false });
+
+		expect(result.valid).toBe(true);
+		expect(await database.all('SELECT environments FROM import_jobs')).toEqual([
+			{ environments: '[]' },
+		]);
+	});
+
+	it('refuses a project that names a key but no namespace', async () => {
+		const snapshot = {
+			version: 1,
+			exportedAt: '2026-06-01T00:00:00.000Z',
+			collections: [
+				{
+					name: 'projects',
+					records: [
+						{
+							id: createEntityId(),
+							name: 'Payments',
+							description: null,
+							lint_policy: 'warn',
+							created_at: 'x',
+							updated_at: 'x',
+							name_key: 'payments',
+						},
+					],
+				},
+			],
+		};
+
+		const result = await snapshots.restoreSnapshot({ snapshot, mode: 'replace', dryRun: true });
+
+		expect(result.valid).toBe(false);
+		expect(result.issues[0]?.message).toContain('namespace_id');
 	});
 
 	it('rolls back the whole restore when a row cannot be applied', async () => {

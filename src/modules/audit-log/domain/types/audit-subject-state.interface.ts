@@ -3,6 +3,7 @@ import type { EntityId } from '@/shared/domain/types/entity-id.type';
 export const auditSubjectTypes = [
 	'project',
 	'team',
+	'namespace',
 	'user',
 	'project_invitation',
 	'import_job',

@@ -134,6 +134,29 @@ export const stateTables: readonly StateTable[] = [
 		],
 	},
 	{
+		name: 'namespaces',
+		primaryKey: ['id'],
+		columns: [
+			text('id'),
+			text('name'),
+			text('name_key'),
+			optionalText('description'),
+			integer('open_creation'),
+			text('created_at'),
+			text('updated_at'),
+		],
+	},
+	{
+		name: 'namespace_memberships',
+		primaryKey: ['namespace_id', 'user_id'],
+		columns: [text('namespace_id'), text('user_id'), text('role')],
+	},
+	{
+		name: 'namespace_team_grants',
+		primaryKey: ['namespace_id', 'team_id'],
+		columns: [text('namespace_id'), text('team_id'), text('role')],
+	},
+	{
 		name: 'projects',
 		primaryKey: ['id'],
 		columns: [
@@ -143,6 +166,8 @@ export const stateTables: readonly StateTable[] = [
 			text('lint_policy'),
 			text('created_at'),
 			text('updated_at'),
+			optionalText('namespace_id'),
+			text('name_key'),
 		],
 	},
 	{
@@ -255,6 +280,7 @@ export const stateTables: readonly StateTable[] = [
 			json('warnings'),
 			text('created_at'),
 			optionalText('applied_at'),
+			json('environments'),
 		],
 	},
 	{

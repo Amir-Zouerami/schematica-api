@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectGrantRepository } from '@/modules/access-control/application/types/project-grant-repository.interface';
+import type { InheritedAccess } from '@/modules/access-control/domain/types/project-access-list.interface';
 import type { ProjectGrants } from '@/modules/access-control/domain/types/project-grants.interface';
 import type { ProjectRole } from '@/modules/access-control/domain/types/project-role.type';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
@@ -70,12 +71,81 @@ export class SqlProjectGrantRepository implements ProjectGrantRepository {
 		return rows.map((row) => new RowReader(row).oneOf('role', projectRoles));
 	}
 
-	async listProjectIdsByTeamMember(userId: EntityId): Promise<readonly EntityId[]> {
+	async listNamespaceRoles(
+		projectId: EntityId,
+		userId: EntityId,
+	): Promise<readonly ProjectRole[]> {
 		const rows = await this.database.all(
-			`SELECT DISTINCT g.project_id FROM project_team_grants g
-			 JOIN team_members m ON m.team_id = g.team_id
-			 WHERE m.user_id = ?`,
-			[userId],
+			`SELECT m.role FROM projects p
+			 JOIN namespace_memberships m ON m.namespace_id = p.namespace_id
+			 WHERE p.id = ? AND m.user_id = ?
+			 UNION ALL
+			 SELECT g.role FROM projects p
+			 JOIN namespace_team_grants g ON g.namespace_id = p.namespace_id
+			 JOIN team_members t ON t.team_id = g.team_id
+			 WHERE p.id = ? AND t.user_id = ?`,
+			[projectId, userId, projectId, userId],
+		);
+		return rows.map((row) => new RowReader(row).oneOf('role', projectRoles));
+	}
+
+	async getInheritedAccess(projectId: EntityId): Promise<InheritedAccess> {
+		const [namespaces, members, teams] = await Promise.all([
+			this.database.all(
+				`SELECT n.id, n.name FROM projects p JOIN namespaces n ON n.id = p.namespace_id
+				 WHERE p.id = ?`,
+				[projectId],
+			),
+			this.database.all(
+				`SELECT m.user_id, m.role FROM projects p
+				 JOIN namespace_memberships m ON m.namespace_id = p.namespace_id
+				 WHERE p.id = ? ORDER BY m.user_id`,
+				[projectId],
+			),
+			this.database.all(
+				`SELECT g.team_id, g.role FROM projects p
+				 JOIN namespace_team_grants g ON g.namespace_id = p.namespace_id
+				 WHERE p.id = ? ORDER BY g.team_id`,
+				[projectId],
+			),
+		]);
+		const [namespace] = namespaces.map((row) => new RowReader(row));
+		if (namespace === undefined) {
+			throw new Error('A project belongs to a namespace.');
+		}
+		return {
+			namespaceId: namespace.entityId('id'),
+			namespaceName: namespace.text('name'),
+			members: members.map((row) => {
+				const reader = new RowReader(row);
+				return {
+					userId: reader.entityId('user_id'),
+					role: reader.oneOf('role', projectRoles),
+				};
+			}),
+			teams: teams.map((row) => {
+				const reader = new RowReader(row);
+				return {
+					teamId: reader.entityId('team_id'),
+					role: reader.oneOf('role', projectRoles),
+				};
+			}),
+		};
+	}
+
+	async listProjectIdsGrantedTo(userId: EntityId): Promise<readonly EntityId[]> {
+		const rows = await this.database.all(
+			`SELECT g.project_id AS project_id FROM project_team_grants g
+			 JOIN team_members m ON m.team_id = g.team_id WHERE m.user_id = ?
+			 UNION
+			 SELECT p.id AS project_id FROM projects p
+			 WHERE p.namespace_id IN (
+				SELECT namespace_id FROM namespace_memberships WHERE user_id = ?
+				UNION
+				SELECT g.namespace_id FROM namespace_team_grants g
+				JOIN team_members m ON m.team_id = g.team_id WHERE m.user_id = ?
+			 )`,
+			[userId, userId, userId],
 		);
 		return rows.map((row) => new RowReader(row).entityId('project_id'));
 	}
@@ -86,6 +156,19 @@ export class SqlProjectGrantRepository implements ProjectGrantRepository {
 			 JOIN team_members m ON m.team_id = g.team_id
 			 WHERE g.project_id = ?`,
 			[projectId],
+		);
+		return rows.map((row) => new RowReader(row).entityId('user_id'));
+	}
+
+	async listNamespaceUserIds(projectId: EntityId): Promise<readonly EntityId[]> {
+		const rows = await this.database.all(
+			`SELECT m.user_id FROM projects p
+			 JOIN namespace_memberships m ON m.namespace_id = p.namespace_id WHERE p.id = ?
+			 UNION
+			 SELECT t.user_id FROM projects p
+			 JOIN namespace_team_grants g ON g.namespace_id = p.namespace_id
+			 JOIN team_members t ON t.team_id = g.team_id WHERE p.id = ?`,
+			[projectId, projectId],
 		);
 		return rows.map((row) => new RowReader(row).entityId('user_id'));
 	}

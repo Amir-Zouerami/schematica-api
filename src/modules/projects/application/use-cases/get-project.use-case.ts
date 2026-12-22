@@ -37,6 +37,8 @@ export class GetProjectUseCase implements UseCase<GetProjectQuery, ProjectReadMo
 			permission: 'project.read',
 		});
 
-		return toProjectReadModel(project);
+		const counts = await this.projectRepository.operationCounts([project.id]);
+
+		return toProjectReadModel(project, counts.get(project.id) ?? 0);
 	}
 }

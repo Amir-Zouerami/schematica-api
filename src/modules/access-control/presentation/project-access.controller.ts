@@ -20,7 +20,7 @@ import { CURRENT_ACTOR_PROVIDER } from '@/shared/application/tokens/current-acto
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 import type { ProjectRoleResolver } from '../application/types/project-role-resolver.interface';
-import type { ProjectAccessList } from '../domain/types/project-access-list.interface';
+import type { ProjectAccessView } from '../domain/types/project-access-list.interface';
 
 import { PROJECT_ROLE_RESOLVER } from '../application/tokens/access-control.tokens';
 import { GetProjectAccessUseCase } from '../application/use-cases/get-project-access.use-case';
@@ -103,7 +103,7 @@ export class ProjectAccessController {
 	}
 }
 
-function respond(access: ProjectAccessList, response: Response): ProjectAccessResponseDto {
+function respond(access: ProjectAccessView, response: Response): ProjectAccessResponseDto {
 	const etag = projectAccessEtag(access);
 	response.setHeader('ETag', etag);
 	return {
@@ -111,5 +111,11 @@ function respond(access: ProjectAccessList, response: Response): ProjectAccessRe
 		members: [...access.members],
 		teams: [...access.teams],
 		deniedUserIds: [...access.deniedUserIds],
+		inherited: {
+			namespaceId: access.inherited.namespaceId,
+			namespaceName: access.inherited.namespaceName,
+			members: [...access.inherited.members],
+			teams: [...access.inherited.teams],
+		},
 	};
 }

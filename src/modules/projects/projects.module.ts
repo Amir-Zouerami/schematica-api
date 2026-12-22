@@ -9,6 +9,7 @@ import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiEnvironmentsPersistenceModule } from '../api-environments/api-environments-persistence.module';
 import { CommentsPersistenceModule } from '../comments/comments-persistence.module';
 import { ExportsPersistenceModule } from '../exports/exports-persistence.module';
+import { NamespacesApplicationModule } from '../namespaces/namespaces-application.module';
 import { NotificationsPersistenceModule } from '../notifications/notifications-persistence.module';
 import { ProjectInvitationsPersistenceModule } from '../project-invitations/project-invitations-persistence.module';
 import { DeleteProjectUseCase } from './application/use-cases/delete-project.use-case';
@@ -30,6 +31,7 @@ import { ProjectsPersistenceModule } from './projects-persistence.module';
 		ClockModule,
 		IdentityModule,
 		AccessControlModule,
+		NamespacesApplicationModule,
 		ApiEnvironmentsPersistenceModule,
 		ProjectsPersistenceModule,
 		ProjectsApplicationModule,

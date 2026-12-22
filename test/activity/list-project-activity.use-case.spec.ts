@@ -13,6 +13,7 @@ import { ListProjectActivityUseCase } from '@/modules/activity/application/use-c
 import { AuditEvent } from '@/modules/audit-log/domain/audit-event.entity';
 import { CommentThread } from '@/modules/comments/domain/comment-thread.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { rolesFromMemberships } from '../fixtures/project-roles.fixture';
@@ -100,10 +101,19 @@ describe('ListProjectActivityUseCase', () => {
 class StaticProjectRepository implements ProjectRepository {
 	async save(): Promise<void> {}
 
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
+
 	async findById(selectedProjectId: EntityId): Promise<Project | null> {
 		if (selectedProjectId !== projectId) return null;
 		return Project.create({
 			id: projectId,
+			namespaceId: defaultNamespaceId,
 			name: 'Payments',
 			createdAt: new Date('2026-06-26T10:00:00.000Z'),
 		});
@@ -159,6 +169,14 @@ class StaticCommentRepository implements CommentThreadRepository {
 
 	async save(): Promise<void> {}
 
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
+
 	async findById(threadId: EntityId): Promise<CommentThread | null> {
 		return this.threads.find((thread) => thread.id === threadId) ?? null;
 	}
@@ -178,6 +196,14 @@ class StaticMembershipRepository implements ProjectMembershipRepository {
 	constructor(private readonly memberships: readonly ProjectMembership[]) {}
 
 	async save(): Promise<void> {}
+
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
 
 	async findByProjectAndUser(
 		selectedProjectId: EntityId,

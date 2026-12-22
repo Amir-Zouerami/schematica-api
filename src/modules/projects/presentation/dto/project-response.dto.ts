@@ -7,6 +7,9 @@ export class ProjectResponseDto {
 	@ApiProperty({ format: 'uuid' })
 	readonly id!: string;
 
+	@ApiProperty({ format: 'uuid' })
+	readonly namespaceId!: string;
+
 	@ApiProperty()
 	readonly name!: string;
 
@@ -24,6 +27,12 @@ export class ProjectResponseDto {
 
 	@ApiProperty({ type: [ProjectLinkDto] })
 	readonly links!: readonly ProjectLinkDto[];
+
+	@ApiProperty({
+		description: 'Operations in the current API document: 0 until one is imported.',
+		example: 12,
+	})
+	readonly operationCount!: number;
 
 	@ApiProperty({ description: 'Sent back as If-Match when updating the project.' })
 	readonly etag!: string;

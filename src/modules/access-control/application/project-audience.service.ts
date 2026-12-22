@@ -21,13 +21,18 @@ export class ProjectAudienceService implements ProjectAudience {
 	) {}
 
 	async listUserIds(projectId: EntityId): Promise<readonly EntityId[]> {
-		const [members, teamMembers, grants] = await Promise.all([
+		const [members, teamMembers, namespaceMembers, grants] = await Promise.all([
 			this.memberships.listByProjectId(projectId),
 			this.grants.listTeamMemberIds(projectId),
+			this.grants.listNamespaceUserIds(projectId),
 			this.grants.get(projectId),
 		]);
 		const denied = new Set(grants.deniedUserIds);
-		const everyone = [...members.map((member) => member.userId), ...teamMembers];
+		const everyone = [
+			...members.map((member) => member.userId),
+			...teamMembers,
+			...namespaceMembers,
+		];
 		return [...new Set(everyone)].filter((userId) => !denied.has(userId));
 	}
 }

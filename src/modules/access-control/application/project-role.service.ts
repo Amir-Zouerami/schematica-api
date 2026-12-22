@@ -28,28 +28,30 @@ export class ProjectRoleService implements ProjectRoleResolver {
 	) {}
 
 	async resolve(projectId: EntityId, userId: EntityId): Promise<ProjectRole | null> {
-		const [isAdmin, denied, membership, teamRoles] = await Promise.all([
+		const [isAdmin, denied, membership, teamRoles, namespaceRoles] = await Promise.all([
 			this.isAdmin(userId),
 			this.grants.isDenied(projectId, userId),
 			this.memberships.findByProjectAndUser(projectId, userId),
 			this.grants.listTeamRoles(projectId, userId),
+			this.grants.listNamespaceRoles(projectId, userId),
 		]);
 		return resolveProjectRole({
 			isAdmin,
 			denied,
 			directRole: membership?.role ?? null,
 			teamRoles,
+			namespaceRoles,
 		});
 	}
 
 	async listProjectIds(userId: EntityId): Promise<readonly EntityId[]> {
-		const [direct, viaTeams, denied] = await Promise.all([
+		const [direct, granted, denied] = await Promise.all([
 			this.memberships.listProjectIdsByUser(userId),
-			this.grants.listProjectIdsByTeamMember(userId),
+			this.grants.listProjectIdsGrantedTo(userId),
 			this.grants.listDeniedProjectIds(userId),
 		]);
 		const shut = new Set(denied);
-		return [...new Set([...direct, ...viaTeams])].filter((id) => !shut.has(id));
+		return [...new Set([...direct, ...granted])].filter((id) => !shut.has(id));
 	}
 
 	private async isAdmin(userId: EntityId): Promise<boolean> {

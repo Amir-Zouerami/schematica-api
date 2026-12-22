@@ -11,3 +11,11 @@ export function projectNotFound(projectId: EntityId): ApplicationError {
 		details: { projectId },
 	});
 }
+
+/** Names are unique within a namespace, so the person is told which one to change. */
+export function projectNameTaken(name: string): ApplicationError {
+	return new ApplicationError(
+		'RESOURCE_CONFLICT',
+		`A project named "${name}" already exists in this namespace. Choose a different name.`,
+	);
+}

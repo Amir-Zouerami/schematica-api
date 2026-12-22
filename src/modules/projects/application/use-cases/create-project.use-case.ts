@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectOwnerGranter } from '@/modules/access-control/application/types/project-owner-granter.interface';
 import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
+import type { NamespaceAccess } from '@/modules/namespaces/application/types/namespace-access.interface';
 import type { ProjectCreator } from '@/modules/projects/application/types/project-creator.interface';
 import type { AccountDirectory } from '@/shared/application/types/account-directory.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
@@ -10,6 +11,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { PROJECT_OWNER_GRANTER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
+import { NAMESPACE_ACCESS } from '@/modules/namespaces/application/tokens/namespaces.tokens';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { ApplicationError } from '@/shared/application/application-error';
 import { ACCOUNT_DIRECTORY } from '@/shared/application/tokens/account-directory.token';
@@ -21,6 +23,7 @@ import type { CreateProjectCommand } from '../types/create-project.command';
 import type { ProjectReadModel } from '../types/project-read-model.interface';
 import type { ProjectRepository } from '../types/project-repository.interface';
 
+import { assertNameIsFree } from '../assert-name-is-free';
 import { toProjectReadModel } from '../project.mapper';
 import { PROJECT_REPOSITORY } from '../types/project-repository.token';
 
@@ -43,6 +46,8 @@ export class CreateProjectUseCase
 		private readonly audit: AuditRecorder,
 		@Inject(ACCOUNT_DIRECTORY)
 		private readonly accounts: AccountDirectory,
+		@Inject(NAMESPACE_ACCESS)
+		private readonly namespaceAccess: NamespaceAccess,
 	) {}
 
 	async execute(command: CreateProjectCommand): Promise<ProjectReadModel> {
@@ -51,8 +56,14 @@ export class CreateProjectUseCase
 			throw new ApplicationError('FORBIDDEN', 'Guests cannot create projects.');
 		}
 
+		await this.namespaceAccess.requireCanCreateProjects(
+			command.namespaceId,
+			command.actor.userId,
+		);
+
 		const project = Project.create({
 			id: createEntityId(),
+			namespaceId: command.namespaceId,
 			name: command.name,
 			description: command.description ?? null,
 			...(command.validation === undefined ? {} : { validation: command.validation }),
@@ -62,6 +73,10 @@ export class CreateProjectUseCase
 
 		await this.transactions.withTransaction(
 			async () => {
+				assertNameIsFree(
+					await this.projectRepository.findByName(project.namespaceId, project.name),
+					project,
+				);
 				await this.projectRepository.save(project);
 				await this.grantProjectOwner.execute({
 					projectId: project.id,
@@ -82,6 +97,6 @@ export class CreateProjectUseCase
 			{ label: 'project.create' },
 		);
 
-		return toProjectReadModel(project);
+		return toProjectReadModel(project, 0);
 	}
 }

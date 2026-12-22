@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import type { ProjectAccessList } from '@/modules/access-control/domain/types/project-access-list.interface';
+import type {
+	ProjectAccessList,
+	ProjectAccessView,
+} from '@/modules/access-control/domain/types/project-access-list.interface';
 import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { AuthenticatedActor } from '@/shared/application/types/authenticated-actor.interface';
 import type { Clock } from '@/shared/application/types/clock.interface';
@@ -37,7 +40,7 @@ export interface ReplaceProjectAccessCommand {
 @Injectable()
 export class ReplaceProjectAccessUseCase implements UseCase<
 	ReplaceProjectAccessCommand,
-	ProjectAccessList
+	ProjectAccessView
 > {
 	constructor(
 		@Inject(PROJECT_AUTHORIZER)
@@ -54,7 +57,7 @@ export class ReplaceProjectAccessUseCase implements UseCase<
 		private readonly transactions: TransactionManager,
 	) {}
 
-	async execute(command: ReplaceProjectAccessCommand): Promise<ProjectAccessList> {
+	async execute(command: ReplaceProjectAccessCommand): Promise<ProjectAccessView> {
 		const { actor, projectId, access } = command;
 		await this.authorizer.execute({
 			projectId,
@@ -108,7 +111,7 @@ export class ReplaceProjectAccessUseCase implements UseCase<
 						after: access,
 					},
 				});
-				return access;
+				return { ...access, inherited: await this.grants.getInheritedAccess(projectId) };
 			},
 			{ label: 'project.replace_access' },
 		);

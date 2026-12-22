@@ -13,10 +13,12 @@ import type { ProjectResponseDto } from '../dto/project-response.dto';
 export function toProjectResponseDto(project: ProjectReadModel): ProjectResponseDto {
 	return {
 		id: project.id,
+		namespaceId: project.namespaceId,
 		name: project.name,
 		description: project.description,
 		validation: { ...project.validation },
 		links: project.links.map((link) => ({ ...link })),
+		operationCount: project.operationCount,
 		etag: projectEtag(project.updatedAt),
 		createdAt: project.createdAt,
 		updatedAt: project.updatedAt,

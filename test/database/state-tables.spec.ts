@@ -95,6 +95,9 @@ describe.each(databaseEngines)('state table registry on $name', (engine) => {
 		const position = (name: string): number => order.indexOf(name);
 
 		expect(position('projects')).toBeLessThan(position('project_memberships'));
+		expect(position('namespaces')).toBeLessThan(position('projects'));
+		expect(position('namespaces')).toBeLessThan(position('namespace_memberships'));
+		expect(position('teams')).toBeLessThan(position('namespace_team_grants'));
 		expect(position('auth_users')).toBeLessThan(position('auth_sessions'));
 		expect(position('api_environments')).toBeLessThan(position('api_environment_variables'));
 	});

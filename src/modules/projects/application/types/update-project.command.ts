@@ -12,6 +12,8 @@ export interface UpdateProjectCommand {
 	readonly actor: AuthenticatedActor;
 	/** The state the caller was editing. */
 	readonly expectedEtag: string;
+	/** Moves the project. The actor needs the right to create projects in the new namespace. */
+	readonly namespaceId?: EntityId;
 	readonly name?: string;
 	readonly description?: string | null;
 	readonly validation?: Partial<ProjectValidationSettings>;

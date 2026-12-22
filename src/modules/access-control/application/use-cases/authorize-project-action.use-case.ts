@@ -27,14 +27,17 @@ export class AuthorizeProjectActionUseCase
 	async execute(command: AuthorizeProjectActionCommand): Promise<void> {
 		const role = await this.roles.resolve(command.projectId, command.actorUserId);
 		if (role === null) {
-			throw new ApplicationError('FORBIDDEN', 'You are not a member of this project.');
+			throw new ApplicationError(
+				'FORBIDDEN',
+				'You do not have access to this project. Ask an owner to give you a role in it.',
+			);
 		}
 
 		const permissions = getProjectPermissionsForRole(role);
 		if (!permissions.includes(command.permission)) {
 			throw new ApplicationError(
 				'FORBIDDEN',
-				'Your project role does not allow this operation.',
+				`Your role in this project (${role}) does not allow this. Ask an owner for a role that does.`,
 				{
 					details: {
 						role,

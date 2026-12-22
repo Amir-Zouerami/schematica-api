@@ -17,6 +17,7 @@ import type { StateRecord } from '@/platform/database/state/state-table-access';
 import type { StateColumn, StateTable } from '@/platform/database/state/state-tables';
 
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
+import { isUniqueViolation } from '@/platform/database/sql/unique-violation';
 import { upsertRow } from '@/platform/database/sql/upsert';
 import {
 	countStateRows,
@@ -24,6 +25,9 @@ import {
 	stateRecordKey,
 } from '@/platform/database/state/state-table-access';
 import { findStateTable, stateTables } from '@/platform/database/state/state-tables';
+import { ApplicationError } from '@/shared/application/application-error';
+
+import { upgradeLegacyImportJobs, upgradeLegacyProjects } from './legacy-snapshot';
 
 interface ParsedCollection {
 	readonly table: StateTable;
@@ -43,6 +47,11 @@ interface ParsedSnapshot {
  * Backup and restore of every registered table. Snapshots hold raw rows, so they can be restored onto
  * either database engine. A restore runs in one transaction: it applies completely or not at all.
  */
+const projectNameConstraint = {
+	sqlite: 'projects.name_key',
+	postgres: 'projects_namespace_name_idx',
+};
+
 @Injectable()
 export class SqlLocalStateSnapshotRepository implements LocalStateSnapshotRepository {
 	constructor(@Inject(SQL_DATABASE) private readonly database: SqlDatabase) {}
@@ -137,7 +146,24 @@ export class SqlLocalStateSnapshotRepository implements LocalStateSnapshotReposi
 		return summaries;
 	}
 
-	private write(
+	private async write(
+		collections: readonly ParsedCollection[],
+		mode: LocalStateRestoreCommand['mode'],
+	): Promise<void> {
+		try {
+			await this.apply(collections, mode);
+		} catch (error) {
+			if (isUniqueViolation(error, projectNameConstraint)) {
+				throw new ApplicationError(
+					'RESOURCE_CONFLICT',
+					'A project in the snapshot has the same name as another in its namespace. Restore in replace mode, or rename one of them first.',
+				);
+			}
+			throw error;
+		}
+	}
+
+	private apply(
 		collections: readonly ParsedCollection[],
 		mode: LocalStateRestoreCommand['mode'],
 	): Promise<void> {
@@ -253,7 +279,8 @@ function parseCollection(
 
 	const keys = new Set<string>();
 	const records: StateRecord[] = [];
-	for (const [index, raw] of value.records.entries()) {
+	const incoming = upgradeLegacyRecords(table.name, value.records);
+	for (const [index, raw] of incoming.entries()) {
 		const record = parseRecord(table, raw, index, issue);
 		if (record === null) continue;
 
@@ -295,7 +322,19 @@ function parseRecord(
 		}
 		record[column.name] = raw[column.name] === undefined ? null : toSqlValue(raw[column.name]);
 	}
+	// The column accepts NULL only because SQLite cannot add it as required; a project has a namespace.
+	if (table.name === 'projects' && record['namespace_id'] === null) {
+		issue('INVALID_RECORD', 'Column "namespace_id" is required.', table.name, index);
+		return null;
+	}
 	return record;
+}
+
+/** Snapshots from before a column existed get what the upgrade of the database gives it. */
+function upgradeLegacyRecords(table: string, records: readonly unknown[]): readonly unknown[] {
+	if (table === 'projects') return upgradeLegacyProjects(records);
+	if (table === 'import_jobs') return upgradeLegacyImportJobs(records);
+	return records;
 }
 
 function checkColumn(column: StateColumn, value: unknown): string | null {

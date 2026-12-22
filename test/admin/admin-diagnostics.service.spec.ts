@@ -17,6 +17,7 @@ import { toExportJobSummary } from '@/modules/exports/application/support/export
 import { ExportJob } from '@/modules/exports/domain/export-job.entity';
 import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { parseEntityId } from '@/shared/domain/entity-id';
 
 /** Admin diagnostics aggregate platform health, document metrics, and import/export history. */
@@ -24,6 +25,7 @@ describe('AdminDiagnosticsService', () => {
 	it('summarizes projects, OpenAPI documents, jobs, and recent warnings', async () => {
 		const alpha = Project.create({
 			id: parseEntityId('11111111-1111-4111-8111-111111111111'),
+			namespaceId: defaultNamespaceId,
 			name: 'Alpha',
 			validation: { lintPolicy: 'strict' },
 			links: [],
@@ -31,6 +33,7 @@ describe('AdminDiagnosticsService', () => {
 		});
 		const beta = Project.create({
 			id: parseEntityId('22222222-2222-4222-8222-222222222222'),
+			namespaceId: defaultNamespaceId,
 			name: 'Beta',
 			createdAt: new Date('2026-01-02T00:00:00.000Z'),
 		});
@@ -108,6 +111,8 @@ describe('AdminDiagnosticsService', () => {
 function createProjectRepository(projects: readonly Project[]): ProjectRepository {
 	return {
 		save: async () => undefined,
+		findByName: async () => null,
+		operationCounts: async () => new Map(),
 		findById: async (projectId) =>
 			projects.find((candidate) => candidate.id === projectId) ?? null,
 		list: async () => ({

@@ -7,6 +7,8 @@ import { instanceSettingsMigration } from './0004-instance-settings';
 import { sharedCollaborationMigration } from './0005-shared-collaboration';
 import { signInAttemptsMigration } from './0006-sign-in-attempts';
 import { emailVerificationMigration } from './0007-email-verification';
+import { namespacesMigration } from './0008-namespaces';
+import { importEnvironmentsMigration } from './0009-import-environments';
 
 /** Every schema change, oldest first. Append new migrations; never edit one that has shipped. */
 export const schemaMigrations: readonly Migration[] = [
@@ -17,6 +19,8 @@ export const schemaMigrations: readonly Migration[] = [
 	sharedCollaborationMigration,
 	signInAttemptsMigration,
 	emailVerificationMigration,
+	namespacesMigration,
+	importEnvironmentsMigration,
 ];
 
 export const latestSchemaVersion = Math.max(

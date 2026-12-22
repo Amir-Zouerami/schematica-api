@@ -9,6 +9,8 @@ import type { ProjectValidationSettings } from './project-validation-settings.in
  */
 export interface ProjectState {
 	readonly id: EntityId;
+	/** The namespace the project is filed in. Names are unique within one. */
+	readonly namespaceId: EntityId;
 	readonly name: string;
 	readonly description: string | null;
 	readonly validation: ProjectValidationSettings;

@@ -19,6 +19,7 @@ import { ProjectMembership } from '@/modules/access-control/domain/project-membe
 import { GetDashboardSummaryUseCase } from '@/modules/dashboard/application/use-cases/get-dashboard-summary.use-case';
 import { ProjectInvitation } from '@/modules/project-invitations/domain/project-invitation.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
@@ -129,6 +130,14 @@ class StaticMembershipRepository implements ProjectMembershipRepository {
 
 	async save(): Promise<void> {}
 
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
+
 	async findByProjectAndUser(
 		projectId: EntityId,
 		selectedUserId: EntityId,
@@ -160,6 +169,14 @@ class StaticProjectRepository implements ProjectRepository {
 	constructor(private readonly projects: readonly Project[]) {}
 
 	async save(): Promise<void> {}
+
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
 
 	async findById(projectId: EntityId): Promise<Project | null> {
 		return this.projects.find((projectItem) => projectItem.id === projectId) ?? null;
@@ -206,6 +223,14 @@ class StaticNotificationRepository implements ProjectNotificationRepository {
 	constructor(private readonly unreadCounts: ReadonlyMap<EntityId, number>) {}
 
 	async save(): Promise<void> {}
+
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
 
 	async saveMany(): Promise<void> {}
 
@@ -263,6 +288,14 @@ class StaticInvitationRepository implements ProjectInvitationRepository {
 
 	async save(): Promise<void> {}
 
+	async findByName(): Promise<Project | null> {
+		return null;
+	}
+
+	async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+		return new Map();
+	}
+
 	async deleteByProject(): Promise<void> {}
 }
 
@@ -283,6 +316,7 @@ function paginate<TItem>(items: readonly TItem[], input: PaginationInput): Pagin
 function project(projectId: EntityId, name: string, updatedAt: Date): Project {
 	return Project.rehydrate({
 		id: projectId,
+		namespaceId: defaultNamespaceId,
 		name,
 		description: null,
 		validation: { lintPolicy: 'warn' },
