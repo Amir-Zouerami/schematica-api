@@ -1,7 +1,14 @@
-import { type ArgumentMetadata, Injectable, ValidationPipe } from '@nestjs/common';
+import {
+	type ArgumentMetadata,
+	BadRequestException,
+	Injectable,
+	ValidationPipe,
+} from '@nestjs/common';
 
 import { ApplicationError } from '@/shared/application/application-error';
 import { isWithinJsonNesting, jsonNestingRefusal } from '@/shared/utils/json-nesting';
+
+import { describeValidationErrors } from './validation-messages';
 
 /**
  * Validation for every request, which hands free-form JSON on exactly as it was sent. The framework
@@ -11,7 +18,12 @@ import { isWithinJsonNesting, jsonNestingRefusal } from '@/shared/utils/json-nes
 @Injectable()
 export class RequestValidationPipe extends ValidationPipe {
 	constructor() {
-		super({ transform: true, whitelist: true });
+		super({
+			transform: true,
+			whitelist: true,
+			// The framework's own shape, an array of problems, with each one worded to be acted on.
+			exceptionFactory: (errors) => new BadRequestException(describeValidationErrors(errors)),
+		});
 	}
 
 	override async transform(value: unknown, metadata: ArgumentMetadata): Promise<unknown> {

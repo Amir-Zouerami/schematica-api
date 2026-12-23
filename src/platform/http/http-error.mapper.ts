@@ -95,14 +95,33 @@ function isClientRequestError(exception: unknown): exception is Error & { status
 	return typeof status === 'number' && status >= 400 && status < 500 && expose === true;
 }
 
+/** What the framework's own checks say, for the ones that name nothing a person could act on. */
+const frameworkMessages: readonly (readonly [RegExp, string])[] = [
+	[
+		/^Validation failed \(uuid( v \d)? is expected\)$/,
+		'An id in the address is not a valid UUID.',
+	],
+	[/^Validation failed \(numeric string is expected\)$/, 'A number in the address is not valid.'],
+	[/^Cannot (GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) (.+)$/, 'There is no such address: $1 $2.'],
+];
+
 function extractHttpExceptionMessage(response: string | object, fallback: string): string {
+	const message = readMessage(response, fallback);
+	for (const [pattern, replacement] of frameworkMessages) {
+		if (pattern.test(message)) return message.replace(pattern, replacement);
+	}
+	return message;
+}
+
+/** The specific message, not the status name ("Bad Request") the framework puts beside it. */
+function readMessage(response: string | object, fallback: string): string {
 	if (typeof response === 'string') return response;
 	if (typeof response !== 'object' || response === null) return fallback;
 
 	const responseObject = response as Record<string, unknown>;
-	if (typeof responseObject.error === 'string') return responseObject.error;
 	if (typeof responseObject.message === 'string') return responseObject.message;
 	if (Array.isArray(responseObject.message)) return responseObject.message.join('; ');
+	if (typeof responseObject.error === 'string') return responseObject.error;
 
 	return fallback;
 }

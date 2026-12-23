@@ -18,7 +18,7 @@ export async function assertCurrentRevision(
 
 	throw new ApplicationError(
 		'PRECONDITION_FAILED',
-		'Active API document revision does not match If-Match.',
+		'The API document changed since you loaded it, so this edit was not applied. Reload it and make the change again.',
 		{ details: { expectedRevision, currentRevision } },
 	);
 }

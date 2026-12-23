@@ -42,7 +42,7 @@ export class ListApiWebhooksUseCase implements UseCase<ListApiWebhooksQuery, Api
 		if (currentDocument === null) {
 			throw new ApplicationError(
 				'RESOURCE_NOT_FOUND',
-				'Project does not have an imported API document.',
+				'This project has no API document yet. Import one first.',
 			);
 		}
 

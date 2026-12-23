@@ -23,6 +23,7 @@ import { BasicOpenApiStructuralValidatorService } from '@/modules/openapi-core/i
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
 import { SqlTransactionManager } from '@/platform/database/sql-transaction-manager.service';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
@@ -60,6 +61,7 @@ describe.each(databaseEngines)('concurrent document edits on $name', (engine) =>
 
 		const project = Project.rehydrate({
 			id: createEntityId(),
+			namespaceId: defaultNamespaceId,
 			name: 'Payments',
 			description: null,
 			validation: { lintPolicy: 'warn' },

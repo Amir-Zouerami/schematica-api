@@ -70,13 +70,13 @@ export class UpsertApiParameterContentUseCase implements UseCase<
 				if (currentDocument === null) {
 					throw new ApplicationError(
 						'RESOURCE_NOT_FOUND',
-						'Project does not have an imported API document.',
+						'This project has no API document yet. Import one first.',
 					);
 				}
 				if (currentDocument.revision !== command.expectedRevision) {
 					throw new ApplicationError(
 						'PRECONDITION_FAILED',
-						'Active API document revision does not match If-Match.',
+						'The API document changed since you loaded it, so this edit was not applied. Reload it and make the change again.',
 						{
 							details: {
 								expectedRevision: command.expectedRevision,

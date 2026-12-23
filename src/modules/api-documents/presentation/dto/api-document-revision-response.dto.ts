@@ -17,7 +17,7 @@ export class ApiDocumentRevisionResponseDto {
 	@ApiProperty()
 	readonly version!: string;
 
-	@ApiProperty({ enum: ['3.0', '3.1'] })
+	@ApiProperty({ enum: ['3.0', '3.1', '3.2'] })
 	readonly openapiVersion!: string;
 
 	@ApiProperty({ minimum: 0 })

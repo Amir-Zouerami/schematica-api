@@ -6,6 +6,7 @@ import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 import { SqlApiDocumentRepository } from '@/modules/api-documents/infrastructure/repositories/sql-api-document.repository';
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
@@ -31,6 +32,7 @@ describe.each(databaseEngines)('API document repository on $name', (engine) => {
 		documents = new SqlApiDocumentRepository(database);
 		const project = Project.rehydrate({
 			id: createEntityId(),
+			namespaceId: defaultNamespaceId,
 			name: 'Payments',
 			description: null,
 			validation: { lintPolicy: 'warn' },
