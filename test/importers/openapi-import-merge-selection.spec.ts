@@ -301,3 +301,54 @@ function readObject(value: unknown): OpenApiJsonObject {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
 	return value as OpenApiJsonObject;
 }
+
+describe('the version of a merged document', () => {
+	const document = (openapi: string, paths: Record<string, unknown> = {}) =>
+		createCurrentApiDocumentFixture({
+			document: {
+				openapi,
+				info: { title: 'API', version: '1.0.0' },
+				paths: {
+					'/health': { get: { responses: { '200': { description: 'ok' } } } },
+					...paths,
+				},
+			},
+		}).document;
+	const search = {
+		'/search': { query: { responses: { '200': { description: 'hits' } } } },
+	};
+	const merge = (
+		current: ReturnType<typeof document>,
+		incoming: ReturnType<typeof document>,
+		selection?: Parameters<OpenApiImportMergeService['buildNextDocument']>[0]['selection'],
+	) =>
+		new OpenApiImportMergeService().buildNextDocument({
+			current,
+			incoming,
+			mode: 'merge',
+			deleteMissing: false,
+			...(selection === undefined ? {} : { selection }),
+		}).openapi;
+
+	it('becomes 3.2 when a 3.2 file is merged into a 3.1 document', () => {
+		expect(merge(document('3.1.0'), document('3.2.0', search))).toBe('3.2.0');
+	});
+
+	it('stays 3.2 when an older file is merged into a 3.2 document', () => {
+		expect(merge(document('3.2.0', search), document('3.1.0'))).toBe('3.2.0');
+		expect(merge(document('3.1.0'), document('3.0.3'))).toBe('3.1.0');
+	});
+
+	it('becomes 3.2 when a selected import brings a QUERY operation, though it leaves the metadata', () => {
+		expect(
+			merge(document('3.1.0'), document('3.2.0', search), {
+				operations: [{ path: '/search', method: 'query' }],
+			}),
+		).toBe('3.2.0');
+		expect(
+			merge(document('3.1.0'), document('3.2.0', search), {
+				operations: [{ path: '/health', method: 'get' }],
+			}),
+		).toBe('3.1.0');
+	});
+});

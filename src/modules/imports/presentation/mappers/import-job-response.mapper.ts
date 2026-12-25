@@ -35,6 +35,7 @@ export function toImportDetailResponseDto(result: GetImportJobResult): ImportDet
 		summary: toImportDocumentSummaryDto(result.document),
 		normalizedDocument: result.document.document as Record<string, unknown>,
 		warnings: result.warnings,
+		environments: result.environments.map((environment) => ({ ...environment })),
 		createdAt: result.createdAt,
 		appliedAt: result.appliedAt,
 	};

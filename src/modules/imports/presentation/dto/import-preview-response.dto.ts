@@ -3,6 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
 
 import { ImportDocumentSummaryDto } from './import-document-summary.dto';
+import { ImportEnvironmentSummaryDto } from './import-environments.dto';
 import { ImportWarningDto } from './import-warning.dto';
 import { OpenApiImportDiffDto } from './openapi-import-diff.dto';
 
@@ -12,6 +13,7 @@ const supportedImportFormats = [
 	'curl',
 	'postman-collection',
 	'insomnia-collection',
+	'tapa-archive',
 ] as const;
 
 /**
@@ -39,4 +41,12 @@ export class ImportPreviewResponseDto {
 
 	@ApiProperty({ type: OpenApiImportDiffDto })
 	readonly diff!: OpenApiImportDiffDto;
+
+	@ApiProperty({
+		type: ImportEnvironmentSummaryDto,
+		isArray: true,
+		description:
+			'Environments the file carries. They are created when the import is applied by an owner of the project.',
+	})
+	readonly environments!: readonly ImportEnvironmentSummaryDto[];
 }

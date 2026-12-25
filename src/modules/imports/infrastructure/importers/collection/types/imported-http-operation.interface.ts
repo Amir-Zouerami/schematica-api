@@ -1,3 +1,4 @@
+import type { ImportedEnvironment } from '@/modules/imports/domain/types/imported-environment.interface';
 import type {
 	OpenApiJsonObject,
 	OpenApiJsonValue,
@@ -9,6 +10,8 @@ import type {
  */
 export interface ImportedHttpOperation {
 	readonly name: string;
+	/** What the format says about the operation, in Markdown. */
+	readonly description?: string;
 	readonly method: string;
 	readonly path: string;
 	readonly pathParameters: readonly ImportedParameter[];
@@ -19,6 +22,8 @@ export interface ImportedHttpOperation {
 	readonly responseExamples: readonly ImportedResponseExample[];
 	readonly securitySchemes: readonly ImportedSecurityScheme[];
 	readonly securityRequirements: readonly OpenApiJsonObject[];
+	/** Where the format grouped the request, such as the folders it was in. */
+	readonly tags?: readonly string[];
 }
 
 export interface ImportedParameter {
@@ -26,6 +31,7 @@ export interface ImportedParameter {
 	readonly example: string;
 	readonly rawExample?: string;
 	readonly valueOmitted?: boolean;
+	readonly description?: string;
 }
 
 export interface ImportedRequestBody {
@@ -58,4 +64,11 @@ export interface ParsedCollectionImport {
 	readonly title: string;
 	readonly operations: readonly ImportedHttpOperation[];
 	readonly warnings: readonly CollectionImportWarning[];
+	/** What the format says about the whole collection, in Markdown. */
+	readonly description?: string;
+	/** What the format says about a tag, by the tag's name. */
+	readonly tagDescriptions?: Readonly<Record<string, string>>;
+	/** Addresses the requests were sent to, when the format says. */
+	readonly servers?: readonly string[];
+	readonly environments?: readonly ImportedEnvironment[];
 }

@@ -3,12 +3,21 @@ import type { ProjectMembershipRepository } from '@/modules/access-control/appli
 import type { AccountDirectory } from '@/shared/application/types/account-directory.interface';
 
 import { ProjectRoleService } from '@/modules/access-control/application/project-role.service';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 
 export const noGrants: ProjectGrantRepository = {
 	get: async () => ({ teams: [], deniedUserIds: [] }),
 	replace: async () => undefined,
 	listTeamRoles: async () => [],
-	listProjectIdsByTeamMember: async () => [],
+	listProjectIdsGrantedTo: async () => [],
+	listNamespaceRoles: async () => [],
+	listNamespaceUserIds: async () => [],
+	getInheritedAccess: async () => ({
+		namespaceId: defaultNamespaceId,
+		namespaceName: 'Default',
+		members: [],
+		teams: [],
+	}),
 	isDenied: async () => false,
 	listDeniedProjectIds: async () => [],
 	listTeamMemberIds: async () => [],

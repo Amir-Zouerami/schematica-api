@@ -8,6 +8,7 @@ import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import { GetImportJobUseCase } from '@/modules/imports/application/use-cases/get-import-job.use-case';
 import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { Project } from '@/modules/projects/domain/project.entity';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
@@ -19,6 +20,7 @@ describe('GetImportJobUseCase', () => {
 		const actorUserId = createEntityId();
 		const project = Project.create({
 			id: projectId,
+			namespaceId: defaultNamespaceId,
 			name: 'Schematica',
 			createdAt: new Date('2026-01-01T00:00:00.000Z'),
 		});
@@ -40,6 +42,12 @@ describe('GetImportJobUseCase', () => {
 		const authorizations: string[] = [];
 		const projects: ProjectRepository = {
 			async save(): Promise<void> {},
+			async findByName(): Promise<Project | null> {
+				return null;
+			},
+			async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+				return new Map();
+			},
 			async findById(candidateProjectId: EntityId): Promise<Project | null> {
 				return candidateProjectId === projectId ? project : null;
 			},

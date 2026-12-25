@@ -4,6 +4,7 @@ import type { ImportApplyMode } from '@/modules/imports/domain/types/import-appl
 
 import { ImportApplySelectionSummaryDto } from './import-apply-selection-summary.dto';
 import { ImportDocumentSummaryDto } from './import-document-summary.dto';
+import { ImportEnvironmentOutcomeDto } from './import-environments.dto';
 import { OpenApiImportDiffDto } from './openapi-import-diff.dto';
 
 /**
@@ -42,4 +43,7 @@ export class ApplyImportResponseDto {
 
 	@ApiProperty({ type: OpenApiImportDiffDto })
 	readonly diff!: OpenApiImportDiffDto;
+
+	@ApiProperty({ type: ImportEnvironmentOutcomeDto })
+	readonly environments!: ImportEnvironmentOutcomeDto;
 }

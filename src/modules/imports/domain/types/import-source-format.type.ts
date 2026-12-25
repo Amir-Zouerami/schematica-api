@@ -4,6 +4,7 @@ export const importSourceFormats = [
 	'curl',
 	'postman-collection',
 	'insomnia-collection',
+	'tapa-archive',
 ] as const;
 
 /**

@@ -1,0 +1,216 @@
+const kv = (key: string, value: string, extra: Record<string, unknown> = {}) => ({
+	id: `kv-${key}`,
+	key,
+	value,
+	enabled: true,
+	...extra,
+});
+
+const noAuth = { type: 'none' };
+const inherit = { type: 'inherit' };
+
+const request = (fields: Record<string, unknown>) => ({
+	id: 'r',
+	collectionId: 'c1',
+	name: 'Request',
+	method: 'GET',
+	url: '{{baseUrl}}/',
+	queryParams: [],
+	pathParams: [],
+	headers: [],
+	cookies: [],
+	auth: inherit,
+	bodyFormat: 'none',
+	body: '',
+	graphQL: { query: '', variables: '' },
+	formData: [],
+	timeoutMs: 30000,
+	followRedirects: true,
+	position: 0,
+	updatedAt: '2026-06-01T00:00:00Z',
+	...fields,
+});
+
+/** What TAPA writes for Export → TAPA archive: two folders, every body kind, examples, environments. */
+export function tapaArchive(): Record<string, unknown> {
+	return {
+		version: '1.0',
+		exportedAt: '2026-06-02T10:00:00Z',
+		collections: [
+			{
+				id: 'c1',
+				name: 'Pet Shop',
+				description: 'Everything the shop sells.',
+				sharedAuth: { type: 'bearer', bearerToken: '' },
+				sharedHeaders: [kv('X-Team', 'pets')],
+				variables: [kv('baseUrl', 'https://api.petshop.example/v2'), kv('limit', '10')],
+				position: 0,
+				updatedAt: '2026-06-01T00:00:00Z',
+			},
+		],
+		folders: [
+			{
+				id: 'f-pets',
+				collectionId: 'c1',
+				name: 'Pets',
+				description: 'Looking after the animals.',
+				// A folder that sets none carries an empty type, which means inherit.
+				sharedAuth: { type: '' },
+				sharedHeaders: [],
+				position: 0,
+			},
+			{
+				id: 'f-admin',
+				collectionId: 'c1',
+				parentId: 'f-pets',
+				name: 'Admin',
+				sharedAuth: { type: 'basic' },
+				sharedHeaders: [],
+				position: 0,
+			},
+		],
+		requests: [
+			request({
+				id: 'r-list',
+				folderId: 'f-pets',
+				name: 'List pets',
+				description: 'Every pet that is **available** or sold.',
+				url: '{{baseUrl}}/pets?limit=10',
+				queryParams: [
+					kv('status', 'available', { description: 'Filter by status' }),
+					kv('draft', 'x', { enabled: false }),
+				],
+				headers: [kv('Accept', 'application/json'), kv('X-Trace', 'abc')],
+				position: 0,
+				testScript: 'Tapa.test("ok", () => {})',
+			}),
+			request({
+				id: 'r-get',
+				folderId: 'f-pets',
+				name: 'Get a pet',
+				url: '{{baseUrl}}/pets/:petId',
+				pathParams: [kv('petId', '42')],
+				headers: [
+					kv('X-Secret', 'hunter2', { isSecret: true }),
+					kv('X-Api-Key', '***REDACTED***'),
+				],
+				position: 1,
+			}),
+			request({
+				id: 'r-create',
+				folderId: 'f-pets',
+				name: 'Add a pet',
+				method: 'POST',
+				url: '{{baseUrl}}/pets',
+				bodyFormat: 'json',
+				body: '{"name":"Rex","tags":["good"]}',
+				position: 2,
+			}),
+			request({
+				id: 'r-list-again',
+				folderId: 'f-pets',
+				name: 'List pets, sold',
+				url: '{{baseUrl}}/pets',
+				queryParams: [kv('status', 'sold')],
+				position: 9,
+			}),
+			request({
+				id: 'r-purge',
+				folderId: 'f-admin',
+				name: 'Purge pets',
+				method: 'DELETE',
+				url: '{{baseUrl}}/admin/pets',
+				position: 0,
+			}),
+			request({
+				id: 'r-login',
+				name: 'Log in',
+				method: 'POST',
+				url: 'https://auth.petshop.example/login',
+				auth: noAuth,
+				bodyFormat: 'x-www-form-urlencoded',
+				formData: [
+					{ id: 'u1', key: 'user', value: 'me', fieldType: 'text', enabled: true },
+					{ id: 'u2', key: 'password', value: 'pw', fieldType: 'text', enabled: true },
+					{ id: 'u3', key: 'skip', value: 'x', fieldType: 'text', enabled: false },
+				],
+				position: 5,
+			}),
+			request({
+				id: 'r-upload',
+				name: 'Upload photo',
+				method: 'POST',
+				url: '{{baseUrl}}/photos',
+				bodyFormat: 'form-data',
+				formData: [
+					{ id: 'f1', key: 'caption', value: 'hi', fieldType: 'text', enabled: true },
+					{
+						id: 'f2',
+						key: 'photo',
+						value: '',
+						fieldType: 'file',
+						filePath: '/home/me/rex.png',
+						contentType: 'image/png',
+						enabled: true,
+					},
+				],
+				position: 6,
+			}),
+			request({
+				id: 'r-gql',
+				name: 'Pets by GraphQL',
+				method: 'POST',
+				url: '{{baseUrl}}/graphql',
+				bodyFormat: 'graphql',
+				graphQL: { query: '{ pets { id } }', variables: '{"first":3}' },
+				position: 7,
+			}),
+			request({
+				id: 'r-tunnel',
+				name: 'Open a tunnel',
+				method: 'CONNECT',
+				url: '{{baseUrl}}/tunnel',
+				position: 10,
+			}),
+			request({
+				id: 'r-query',
+				name: 'Search with QUERY',
+				method: 'QUERY',
+				url: '{{baseUrl}}/search',
+				position: 8,
+			}),
+		],
+		environments: [
+			{
+				id: 'e1',
+				name: 'Staging',
+				variables: [
+					kv('baseUrl', 'https://staging.petshop.example'),
+					kv('apiKey', '', { isSecret: true }),
+					kv('sessionToken', '***REDACTED***'),
+					kv('bad key', 'x'),
+				],
+			},
+		],
+		examples: [
+			{
+				id: 'x1',
+				requestId: 'r-get',
+				name: 'found',
+				statusCode: 200,
+				headers: [kv('Content-Type', 'application/json; charset=utf-8')],
+				body: '{"id":42,"name":"Rex"}',
+				createdAt: '2026-06-01T00:00:00Z',
+			},
+			{
+				id: 'x2',
+				requestId: 'r-get',
+				name: 'gone',
+				statusCode: 404,
+				headers: [],
+				body: '{"error":"no such pet"}',
+				createdAt: '2026-06-01T00:00:00Z',
+			},
+		],
+	};
+}

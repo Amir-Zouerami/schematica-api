@@ -35,6 +35,7 @@ export function toImportPreviewResponseDto(result: ImportPreviewResult): ImportP
 		normalizedDocument: result.document.document as Record<string, unknown>,
 		warnings: result.warnings,
 		diff: toOpenApiImportDiffDto(result.diff),
+		environments: result.environments.map((environment) => ({ ...environment })),
 	};
 }
 
@@ -50,5 +51,9 @@ export function toApplyImportResponseDto(result: ApplyImportResult): ApplyImport
 		etag: formatApiDocumentEtag(result.revision),
 		summary: toImportDocumentSummaryDto(result.document),
 		diff: toOpenApiImportDiffDto(result.diff),
+		environments: {
+			created: [...result.environments.created],
+			skipped: result.environments.skipped.map((entry) => ({ ...entry })),
+		},
 	};
 }

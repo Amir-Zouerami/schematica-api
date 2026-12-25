@@ -12,6 +12,7 @@ const supportedImportFormats = [
 	'curl',
 	'postman-collection',
 	'insomnia-collection',
+	'tapa-archive',
 ] as const;
 
 /** Import history row. */

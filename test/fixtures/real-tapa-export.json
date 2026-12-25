@@ -1,0 +1,263 @@
+{
+	"version": "1.0",
+	"exportedAt": "2026-06-02T10:00:00Z",
+	"collections": [
+		{
+			"id": "col-bc3ee34b08b44a93",
+			"name": "Shop",
+			"sharedAuth": {
+				"type": "bearer",
+				"bearerToken": "***REDACTED***"
+			},
+			"sharedHeaders": null,
+			"variables": [
+				{
+					"id": "cv-a4398c045eb463b2",
+					"key": "baseUrl",
+					"value": "https://api.shop.example/v1",
+					"enabled": true
+				},
+				{
+					"id": "cv-bb92e4774099cd80",
+					"key": "token",
+					"value": "***REDACTED***",
+					"enabled": true
+				}
+			],
+			"position": 0,
+			"updatedAt": "2026-06-01T00:00:00Z"
+		}
+	],
+	"folders": [
+		{
+			"id": "fld-9d0c7333b25a66f8",
+			"collectionId": "col-bc3ee34b08b44a93",
+			"name": "Orders",
+			"sharedAuth": {
+				"type": ""
+			},
+			"sharedHeaders": null,
+			"position": 0,
+			"updatedAt": "2026-06-01T00:00:00Z"
+		}
+	],
+	"requests": [
+		{
+			"id": "req-72b33972c76d3628",
+			"collectionId": "col-bc3ee34b08b44a93",
+			"folderId": "fld-9d0c7333b25a66f8",
+			"name": "Create order",
+			"method": "POST",
+			"url": "{{baseUrl}}/orders",
+			"queryParams": null,
+			"pathParams": null,
+			"headers": [
+				{
+					"id": "hd-97926ed71ad51733",
+					"key": "Content-Type",
+					"value": "application/json",
+					"enabled": true
+				},
+				{
+					"id": "hd-768ab465dae9b197",
+					"key": "X-Api-Key",
+					"value": "***REDACTED***",
+					"enabled": true
+				}
+			],
+			"cookies": null,
+			"auth": {
+				"type": "inherit"
+			},
+			"bodyFormat": "json",
+			"body": "{\n  \"qty\": 2,\n  \"sku\": \"a1\"\n}",
+			"graphQL": {
+				"query": "",
+				"variables": ""
+			},
+			"formData": null,
+			"timeoutMs": 30000,
+			"followRedirects": true,
+			"maxRedirects": 10,
+			"stripReferer": false,
+			"verifySsl": true,
+			"autoEncodeUrl": true,
+			"position": 0,
+			"updatedAt": "2026-06-01T00:00:00Z"
+		},
+		{
+			"id": "req-cb5babf43f1b8fd0",
+			"collectionId": "col-bc3ee34b08b44a93",
+			"folderId": "fld-9d0c7333b25a66f8",
+			"name": "Login",
+			"method": "POST",
+			"url": "{{baseUrl}}/login",
+			"queryParams": null,
+			"pathParams": null,
+			"headers": null,
+			"cookies": null,
+			"auth": {
+				"type": "inherit"
+			},
+			"bodyFormat": "x-www-form-urlencoded",
+			"body": "",
+			"graphQL": {
+				"query": "",
+				"variables": ""
+			},
+			"formData": [
+				{
+					"id": "fd-fa1112e0087580b9",
+					"key": "user",
+					"value": "me",
+					"fieldType": "text",
+					"enabled": true
+				},
+				{
+					"id": "fd-7f3ce917082cd765",
+					"key": "password",
+					"value": "***REDACTED***",
+					"fieldType": "text",
+					"enabled": true
+				}
+			],
+			"timeoutMs": 30000,
+			"followRedirects": true,
+			"maxRedirects": 10,
+			"stripReferer": false,
+			"verifySsl": true,
+			"autoEncodeUrl": true,
+			"position": 1,
+			"updatedAt": "2026-06-01T00:00:00Z"
+		},
+		{
+			"id": "req-13224f1e561152a5",
+			"collectionId": "col-bc3ee34b08b44a93",
+			"folderId": "fld-9d0c7333b25a66f8",
+			"name": "Upload",
+			"method": "POST",
+			"url": "{{baseUrl}}/files",
+			"queryParams": null,
+			"pathParams": null,
+			"headers": null,
+			"cookies": null,
+			"auth": {
+				"type": "inherit"
+			},
+			"bodyFormat": "form-data",
+			"body": "",
+			"graphQL": {
+				"query": "",
+				"variables": ""
+			},
+			"formData": [
+				{
+					"id": "fd-3c39daab46503c3b",
+					"key": "caption",
+					"value": "hi",
+					"fieldType": "text",
+					"enabled": true
+				},
+				{
+					"id": "fd-0a3116c4c17bc97c",
+					"key": "file",
+					"value": "",
+					"fieldType": "file",
+					"filePath": "/tmp/a.png",
+					"enabled": true
+				}
+			],
+			"timeoutMs": 30000,
+			"followRedirects": true,
+			"maxRedirects": 10,
+			"stripReferer": false,
+			"verifySsl": true,
+			"autoEncodeUrl": true,
+			"position": 2,
+			"updatedAt": "2026-06-01T00:00:00Z"
+		},
+		{
+			"id": "req-e47f76faf44feb7b",
+			"collectionId": "col-bc3ee34b08b44a93",
+			"folderId": "fld-9d0c7333b25a66f8",
+			"name": "Get order",
+			"method": "GET",
+			"url": "{{baseUrl}}/orders/:id?expand=items",
+			"queryParams": [
+				{
+					"id": "qp-9561160fff2ad672",
+					"key": "expand",
+					"value": "items",
+					"enabled": true
+				}
+			],
+			"pathParams": [
+				{
+					"id": "pp-a4b1cb774cc62854",
+					"key": "id",
+					"value": "7",
+					"enabled": true
+				}
+			],
+			"headers": null,
+			"cookies": null,
+			"auth": {
+				"type": "inherit"
+			},
+			"bodyFormat": "none",
+			"body": "",
+			"graphQL": {
+				"query": "",
+				"variables": ""
+			},
+			"formData": null,
+			"timeoutMs": 30000,
+			"followRedirects": true,
+			"maxRedirects": 10,
+			"stripReferer": false,
+			"verifySsl": true,
+			"autoEncodeUrl": true,
+			"position": 3,
+			"updatedAt": "2026-06-01T00:00:00Z"
+		}
+	],
+	"environments": [
+		{
+			"id": "e1",
+			"name": "Prod",
+			"variables": [
+				{
+					"id": "",
+					"key": "baseUrl",
+					"value": "https://prod.shop.example",
+					"enabled": true
+				},
+				{
+					"id": "",
+					"key": "apiToken",
+					"value": "***REDACTED***",
+					"enabled": true
+				}
+			],
+			"updatedAt": "0001-01-01T00:00:00Z"
+		}
+	],
+	"examples": [
+		{
+			"id": "ex1",
+			"requestId": "req-e47f76faf44feb7b",
+			"name": "ok",
+			"statusCode": 200,
+			"headers": [
+				{
+					"id": "",
+					"key": "Content-Type",
+					"value": "application/json",
+					"enabled": true
+				}
+			],
+			"body": "{\n  \"id\": 7\n}",
+			"createdAt": "0001-01-01T00:00:00Z"
+		}
+	]
+}

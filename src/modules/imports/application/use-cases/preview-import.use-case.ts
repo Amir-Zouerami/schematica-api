@@ -20,6 +20,7 @@ import type { ImportPreviewCommand } from '../types/import-preview.command';
 import type { ImportPreviewResult } from '../types/import-preview.result';
 import type { ImporterRegistry } from '../types/importer-registry.interface';
 
+import { summarizeEnvironments } from '../support/summarize-environments';
 import { IMPORT_JOB_REPOSITORY, IMPORTER_REGISTRY } from '../tokens/imports.tokens';
 
 /**
@@ -77,6 +78,7 @@ export class PreviewImportUseCase
 			sourceFormat: command.sourceFormat,
 			document: preview.document,
 			warnings,
+			environments: preview.environments ?? [],
 			createdAt: this.clock.now(),
 		});
 		const currentDocument = await this.documents.findCurrentByProjectId(command.projectId);
@@ -89,6 +91,7 @@ export class PreviewImportUseCase
 			sourceFormat: command.sourceFormat,
 			document: preview.document,
 			warnings,
+			environments: summarizeEnvironments(preview.environments ?? []),
 			diff: this.diffService.diff(
 				currentDocument?.document ?? null,
 				preview.document,

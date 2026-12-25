@@ -10,6 +10,7 @@ interface CreateImportJobInput {
 	readonly sourceFormat: ImportSourceFormat;
 	readonly document: ImportJobState['document'];
 	readonly warnings: ImportJobState['warnings'];
+	readonly environments?: ImportJobState['environments'];
 	readonly createdAt: Date;
 }
 
@@ -28,6 +29,7 @@ export class ImportJob {
 			status: 'previewed',
 			document: input.document,
 			warnings: input.warnings,
+			environments: input.environments ?? [],
 			createdAt: input.createdAt,
 			appliedAt: null,
 		});
@@ -59,6 +61,10 @@ export class ImportJob {
 
 	get warnings(): ImportJobState['warnings'] {
 		return this.state.warnings;
+	}
+
+	get environments(): ImportJobState['environments'] {
+		return this.state.environments;
 	}
 
 	get createdAt(): Date {

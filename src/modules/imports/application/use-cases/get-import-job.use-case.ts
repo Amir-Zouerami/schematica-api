@@ -12,6 +12,7 @@ import type { GetImportJobQuery } from '../types/get-import-job.query';
 import type { GetImportJobResult } from '../types/get-import-job.result';
 import type { ImportJobRepository } from '../types/import-job-repository.interface';
 
+import { summarizeEnvironments } from '../support/summarize-environments';
 import { IMPORT_JOB_REPOSITORY } from '../tokens/imports.tokens';
 
 /**
@@ -56,6 +57,7 @@ export class GetImportJobUseCase implements UseCase<GetImportJobQuery, GetImport
 			status: importJob.status,
 			document: importJob.document,
 			warnings: importJob.warnings,
+			environments: summarizeEnvironments(importJob.environments),
 			createdAt: importJob.createdAt.toISOString(),
 			appliedAt: importJob.appliedAt?.toISOString() ?? null,
 		};

@@ -14,6 +14,7 @@ import { SqlAuditEventRepository } from '@/modules/audit-log/infrastructure/repo
 import { Project } from '@/modules/projects/domain/project.entity';
 import { SqlProjectRepository } from '@/modules/projects/infrastructure/repositories/sql-project.repository';
 import { SqlTransactionManager } from '@/platform/database/sql-transaction-manager.service';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createMigratedDatabase, databaseEngines } from '../database/engines';
@@ -36,6 +37,7 @@ describe.each(databaseEngines)('concurrent environment creation on $name', (engi
 		database = await createMigratedDatabase(engine);
 		const project = Project.rehydrate({
 			id: createEntityId(),
+			namespaceId: defaultNamespaceId,
 			name: 'Payments',
 			description: null,
 			validation: { lintPolicy: 'warn' },

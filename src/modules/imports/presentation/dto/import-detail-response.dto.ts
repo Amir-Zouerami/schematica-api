@@ -4,6 +4,7 @@ import type { ImportJobStatus } from '@/modules/imports/domain/types/import-job-
 import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
 
 import { ImportDocumentSummaryDto } from './import-document-summary.dto';
+import { ImportEnvironmentSummaryDto } from './import-environments.dto';
 import { ImportWarningDto } from './import-warning.dto';
 
 const supportedImportFormats = [
@@ -12,6 +13,7 @@ const supportedImportFormats = [
 	'curl',
 	'postman-collection',
 	'insomnia-collection',
+	'tapa-archive',
 ] as const;
 const importStatuses = ['previewed', 'applied'] as const;
 
@@ -43,4 +45,7 @@ export class ImportDetailResponseDto {
 
 	@ApiProperty({ format: 'date-time', nullable: true })
 	readonly appliedAt!: string | null;
+
+	@ApiProperty({ type: ImportEnvironmentSummaryDto, isArray: true })
+	readonly environments!: readonly ImportEnvironmentSummaryDto[];
 }

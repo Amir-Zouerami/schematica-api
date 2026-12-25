@@ -16,6 +16,7 @@ import { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
 import { OpenApiImportMergeService } from '@/modules/imports/domain/services/openapi-import-merge.service';
 import { Project } from '@/modules/projects/domain/project.entity';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 import { createEntityId } from '@/shared/domain/entity-id';
 
 import { createCurrentApiDocumentFixture } from '../fixtures/current-api-document.fixture';
@@ -30,7 +31,8 @@ describe('ApplyImportUseCase revision preconditions', () => {
 			harness.useCase.execute(harness.command({ expectedRevision: 3 })),
 		).rejects.toMatchObject({
 			code: 'PRECONDITION_FAILED',
-			message: 'Active API document revision does not match If-Match.',
+			message:
+				'The API document changed since you loaded it, so this edit was not applied. Reload it and make the change again.',
 		});
 		expect(harness.savedDocuments).toHaveLength(0);
 		expect(harness.savedImportJobs).toHaveLength(0);
@@ -68,6 +70,7 @@ function createHarness(options: { readonly currentRevision: number | null }) {
 	const actorUserId = createEntityId();
 	const project = Project.create({
 		id: projectId,
+		namespaceId: defaultNamespaceId,
 		name: 'Schematica',
 		createdAt: new Date('2026-01-01T00:00:00.000Z'),
 	});
@@ -92,6 +95,12 @@ function createHarness(options: { readonly currentRevision: number | null }) {
 	const auditActions: string[] = [];
 	const projects: ProjectRepository = {
 		async save(): Promise<void> {},
+		async findByName(): Promise<Project | null> {
+			return null;
+		},
+		async operationCounts(): Promise<ReadonlyMap<EntityId, number>> {
+			return new Map();
+		},
 		async findById(candidateProjectId: EntityId): Promise<Project | null> {
 			return candidateProjectId === projectId ? project : null;
 		},
@@ -161,6 +170,7 @@ function createHarness(options: { readonly currentRevision: number | null }) {
 		new OpenApiImportMergeService(),
 		new OpenApiImportDiffService(),
 		recordAuditEvent,
+		{ execute: () => Promise.reject(new Error('No environments are created here.')) },
 	);
 	const command = (input: { readonly expectedRevision: number }): ApplyImportCommand => ({
 		projectId,

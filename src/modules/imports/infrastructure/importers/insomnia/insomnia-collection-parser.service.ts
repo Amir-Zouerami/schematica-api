@@ -12,6 +12,7 @@ import type {
 	ParsedCollectionImport,
 } from '../collection/types/imported-http-operation.interface';
 
+import { keepDescribableOperations } from '../collection/collection-operations.helpers';
 import {
 	asObjectArray,
 	maybeParseJson,
@@ -36,9 +37,13 @@ export class InsomniaCollectionParserService {
 				? 'Imported Insomnia Collection'
 				: (readString(workspace, 'name') ?? 'Imported Insomnia Collection');
 		const warnings: CollectionImportWarning[] = [];
-		const operations = resources
-			.filter((resource) => readString(resource, '_type') === 'request')
-			.map((request, index) => buildOperation(request, index, warnings));
+		const operations = keepDescribableOperations(
+			resources
+				.filter((resource) => readString(resource, '_type') === 'request')
+				.map((request, index) => buildOperation(request, index, warnings)),
+			warnings,
+			{ prefix: 'INSOMNIA', path: '$.resources' },
+		);
 
 		if (operations.length === 0) {
 			warnings.push({

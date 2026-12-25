@@ -11,8 +11,8 @@ export class ImportDocumentSummaryDto {
 	@ApiProperty({ example: '1.0.0' })
 	readonly version!: string;
 
-	@ApiProperty({ enum: ['3.0', '3.1'], example: '3.1' })
-	readonly openapiVersion!: '3.0' | '3.1';
+	@ApiProperty({ enum: ['3.0', '3.1', '3.2'], example: '3.1' })
+	readonly openapiVersion!: '3.0' | '3.1' | '3.2';
 
 	@ApiProperty({ example: 12 })
 	readonly pathCount!: number;

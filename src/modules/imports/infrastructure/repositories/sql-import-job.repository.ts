@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import type { ImportJobRepository } from '@/modules/imports/application/types/import-job-repository.interface';
 import type { ImportWarning } from '@/modules/imports/domain/types/import-warning.interface';
+import type { ImportedEnvironment } from '@/modules/imports/domain/types/imported-environment.interface';
 import type { OpenApiDocumentState } from '@/modules/openapi-core/domain/types/openapi-document-state.interface';
 import type { RowReader } from '@/platform/database/sql/row-reader';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
@@ -32,6 +33,21 @@ const warningsSchema: z.ZodType<readonly ImportWarning[]> = z.array(
 	}),
 );
 
+const environmentsSchema: z.ZodType<readonly ImportedEnvironment[]> = z.array(
+	z.object({
+		name: z.string(),
+		variables: z.array(
+			z.object({
+				key: z.string(),
+				value: z.string(),
+				enabled: z.boolean(),
+				secret: z.boolean(),
+				description: z.string().nullable(),
+			}),
+		),
+	}),
+);
+
 /**
  * Import jobs keep the normalized OpenAPI snapshot taken at preview time, so applying a job later is
  * deterministic even after a restart or after the project's document has changed.
@@ -58,6 +74,7 @@ export class SqlImportJobRepository implements ImportJobRepository {
 				schema_count: state.document.schemaCount,
 				document: toJsonText(state.document.document),
 				warnings: toJsonText(state.warnings),
+				environments: toJsonText(state.environments),
 				created_at: toIsoText(state.createdAt),
 				applied_at: toNullableIsoText(state.appliedAt),
 			},
@@ -98,6 +115,7 @@ function toImportJob(row: RowReader): ImportJob {
 		status: row.oneOf('status', importJobStatuses),
 		document,
 		warnings: row.json('warnings', warningsSchema),
+		environments: row.json('environments', environmentsSchema),
 		createdAt: row.date('created_at'),
 		appliedAt: row.nullableDate('applied_at'),
 	});

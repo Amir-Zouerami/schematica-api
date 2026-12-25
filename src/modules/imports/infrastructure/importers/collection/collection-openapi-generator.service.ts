@@ -9,6 +9,9 @@ import type {
 	ParsedCollectionImport,
 } from './types/imported-http-operation.interface';
 
+/** What TAPA writes in place of a value it will not export. */
+const withheldValue = '***REDACTED***';
+
 /** Converts normalized collection operations to a conservative OpenAPI document. */
 export class CollectionOpenApiGeneratorService {
 	generate(parsed: ParsedCollectionImport): OpenApiJsonObject {
@@ -20,6 +23,12 @@ export class CollectionOpenApiGeneratorService {
 			const method = operation.method.toLowerCase();
 			pathItem[method] = {
 				summary: operation.name,
+				...(operation.description === undefined || operation.description === ''
+					? {}
+					: { description: operation.description }),
+				...(operation.tags === undefined || operation.tags.length === 0
+					? {}
+					: { tags: [...operation.tags] }),
 				operationId: stableOperationId(operation.method, operation.path, operation.name),
 				parameters: [
 					...toParameters(operation.pathParameters, 'path'),
@@ -53,11 +62,32 @@ export class CollectionOpenApiGeneratorService {
 		}
 
 		const document: Record<string, OpenApiJsonValue> = {
-			openapi: '3.1.0',
+			// QUERY is a 3.2 operation, so a collection that has one makes a 3.2 document.
+			openapi: parsed.operations.some(
+				(operation) => operation.method.toUpperCase() === 'QUERY',
+			)
+				? '3.2.0'
+				: '3.1.0',
 			info: {
 				title: parsed.title,
 				version: '1.0.0',
+				...(parsed.description === undefined || parsed.description === ''
+					? {}
+					: { description: parsed.description }),
 			},
+			...(declaredTags(parsed).length === 0
+				? {}
+				: {
+						tags: declaredTags(parsed).map((name) => ({
+							name,
+							...(parsed.tagDescriptions?.[name] === undefined
+								? {}
+								: { description: parsed.tagDescriptions[name] }),
+						})),
+					}),
+			...(parsed.servers === undefined || parsed.servers.length === 0
+				? {}
+				: { servers: parsed.servers.map((url) => ({ url })) }),
 			paths,
 		};
 
@@ -108,10 +138,17 @@ function toParameters(
 		const values = examples.map((example) => example.example);
 		const rawValues = examples.map((example) => example.rawExample ?? example.example);
 		const repeated = values.length > 1;
-		const valueOmitted = examples.some((example) => example.valueOmitted === true);
+		// A value TAPA withheld on export is marked, and is no more a value here than one that was left out.
+		const valueOmitted = examples.some(
+			(example) => example.valueOmitted === true || example.example === withheldValue,
+		);
+		const description = examples.find(
+			(example) => (example.description ?? '') !== '',
+		)?.description;
 		const output: Record<string, OpenApiJsonValue> = {
 			name,
 			in: location,
+			...(description === undefined ? {} : { description }),
 			required: location === 'path',
 			schema: repeated ? { type: 'array', items: { type: 'string' } } : { type: 'string' },
 			...(valueOmitted
@@ -212,4 +249,9 @@ function stableOperationId(method: string, path: string, name: string): string {
 		.replace(/^_+|_+$/gu, '');
 
 	return cleaned.length > 0 ? cleaned : 'imported_operation';
+}
+
+/** Every tag the operations use, each once, so the document declares what it uses. */
+function declaredTags(parsed: ParsedCollectionImport): readonly string[] {
+	return [...new Set(parsed.operations.flatMap((operation) => operation.tags ?? []))];
 }

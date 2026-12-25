@@ -25,6 +25,7 @@ describe('import HTTP contract mappers', () => {
 			document: documentState,
 			warnings: [],
 			diff: diffState(null),
+			environments: [],
 		} satisfies ImportPreviewResult);
 
 		expect(preview.diff.summary.currentRevision).toBeNull();
@@ -57,6 +58,7 @@ describe('import HTTP contract mappers', () => {
 			revision: 13,
 			document: documentState,
 			diff: diffState(12),
+			environments: { created: [], skipped: [] },
 		} satisfies ApplyImportResult);
 
 		expect(applied.revision).toBe(13);

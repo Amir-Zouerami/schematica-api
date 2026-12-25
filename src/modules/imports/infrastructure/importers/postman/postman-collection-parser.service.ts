@@ -14,6 +14,14 @@ import type {
 } from '../collection/types/imported-http-operation.interface';
 
 import {
+	buildObjectExample,
+	buildObjectSchema,
+	inferJsonSchema,
+	inferMediaType,
+	isReservedHeader,
+} from '../collection/collection-body.helpers';
+import { keepDescribableOperations } from '../collection/collection-operations.helpers';
+import {
 	asObjectArray,
 	maybeParseJson,
 	normalizePathFromUrl,
@@ -36,11 +44,15 @@ export class PostmanCollectionParserService {
 				: (readString(info, 'name') ?? 'Imported Postman Collection');
 		const warnings: CollectionImportWarning[] = [];
 		const rootAuth = readPostmanAuth(readObject(root, 'auth'), warnings, '$.auth');
-		const operations = collectItems(
-			asObjectArray(readArray(root, 'item')),
+		const operations = keepDescribableOperations(
+			collectItems(
+				asObjectArray(readArray(root, 'item')),
+				warnings,
+				'$.item',
+				rootAuth ?? emptyPostmanAuth(),
+			),
 			warnings,
-			'$.item',
-			rootAuth ?? emptyPostmanAuth(),
+			{ prefix: 'POSTMAN', path: '$.item' },
 		);
 
 		if (operations.length === 0) {
@@ -432,62 +444,6 @@ function readPostmanVariableList(values: readonly OpenApiJsonValue[]): Map<strin
 			return key === null ? [] : [[key, value]];
 		}),
 	);
-}
-
-function inferMediaType(raw: string): string {
-	const parsed = maybeParseJson(raw);
-	return typeof parsed === 'string' ? 'text/plain' : 'application/json';
-}
-
-function inferJsonSchema(value: OpenApiJsonValue): OpenApiJsonObject {
-	if (value === null) return { nullable: true };
-	if (Array.isArray(value)) return { type: 'array', items: inferJsonSchema(value[0] ?? null) };
-	if (typeof value === 'object') {
-		const properties: Record<string, OpenApiJsonObject> = {};
-		for (const [key, child] of Object.entries(value)) {
-			properties[key] = inferJsonSchema(child);
-		}
-		return { type: 'object', properties, additionalProperties: false };
-	}
-	return { type: typeof value };
-}
-
-function buildObjectExample(parameters: readonly ImportedParameter[]): OpenApiJsonObject {
-	const grouped = new Map<string, string[]>();
-	for (const parameter of parameters) {
-		grouped.set(parameter.name, [...(grouped.get(parameter.name) ?? []), parameter.example]);
-	}
-
-	const output: Record<string, OpenApiJsonValue> = {};
-	for (const [name, values] of grouped.entries()) {
-		output[name] = values.length > 1 ? values : (values[0] ?? '');
-	}
-	return output;
-}
-
-function buildObjectSchema(
-	parameters: readonly ImportedParameter[],
-	binaryFieldNames: ReadonlySet<string> = new Set(),
-): OpenApiJsonObject {
-	const grouped = new Map<string, number>();
-	for (const parameter of parameters) {
-		grouped.set(parameter.name, (grouped.get(parameter.name) ?? 0) + 1);
-	}
-
-	const properties: Record<string, OpenApiJsonObject> = {};
-	for (const [name, count] of grouped.entries()) {
-		properties[name] = binaryFieldNames.has(name)
-			? { type: 'string', format: 'binary' }
-			: count > 1
-				? { type: 'array', items: { type: 'string' } }
-				: { type: 'string' };
-	}
-
-	return { type: 'object', properties, additionalProperties: false };
-}
-
-function isReservedHeader(name: string): boolean {
-	return ['accept', 'content-type', 'authorization', 'cookie'].includes(name.toLowerCase());
 }
 
 function isJsonObject(value: unknown): value is OpenApiJsonObject {

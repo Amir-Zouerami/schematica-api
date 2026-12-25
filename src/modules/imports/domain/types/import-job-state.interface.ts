@@ -4,6 +4,7 @@ import type { EntityId } from '@/shared/domain/types/entity-id.type';
 import type { ImportJobStatus } from './import-job-status.type';
 import type { ImportSourceFormat } from './import-source-format.type';
 import type { ImportWarning } from './import-warning.interface';
+import type { ImportedEnvironment } from './imported-environment.interface';
 
 /**
  * Persistable import job state. It stores the normalized document snapshot produced at preview time
@@ -16,6 +17,8 @@ export interface ImportJobState {
 	readonly status: ImportJobStatus;
 	readonly document: OpenApiDocumentState;
 	readonly warnings: readonly ImportWarning[];
+	/** Created in the project when the import is applied, if the person applying may manage environments. */
+	readonly environments: readonly ImportedEnvironment[];
 	readonly createdAt: Date;
 	readonly appliedAt: Date | null;
 }

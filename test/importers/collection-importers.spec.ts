@@ -216,4 +216,52 @@ describe('Postman collection import normalization', () => {
 			'POSTMAN_MULTIPART_FILE_OMITTED',
 		);
 	});
+
+	it('leaves out a value TAPA withheld, in a Postman collection it exported', () => {
+		const collection = {
+			info: { name: 'From TAPA' },
+			item: [
+				{
+					name: 'Secret header',
+					request: {
+						method: 'GET',
+						url: 'https://api.example.com/x',
+						header: [{ key: 'X-Api-Key', value: '***REDACTED***' }],
+					},
+				},
+			],
+		};
+		const generated = new CollectionOpenApiGeneratorService().generate(
+			new PostmanCollectionParserService().parse(JSON.stringify(collection)),
+		);
+		const operation = readFixtureObject(
+			readFixtureObject(readFixtureObject(generated.paths)['/x']).get,
+		);
+		expect(readFixtureArray(operation.parameters).map(readFixtureObject)[0]).toMatchObject({
+			name: 'X-Api-Key',
+			'x-schematica-value-omitted': true,
+		});
+		expect(JSON.stringify(generated)).not.toContain('REDACTED');
+	});
+
+	it('skips a request OpenAPI cannot describe and a second request to the same operation, and says so', () => {
+		const collection = {
+			info: { name: 'Odd' },
+			item: [
+				{
+					name: 'Tunnel',
+					request: { method: 'CONNECT', url: 'https://api.example.com/s' },
+				},
+				{ name: 'One', request: { method: 'GET', url: 'https://api.example.com/p' } },
+				{ name: 'Two', request: { method: 'GET', url: 'https://api.example.com/p' } },
+			],
+		};
+		const parsed = new PostmanCollectionParserService().parse(JSON.stringify(collection));
+
+		expect(parsed.operations.map((operation) => operation.name)).toEqual(['One']);
+		expect(parsed.warnings.map((warning) => warning.code)).toEqual([
+			'POSTMAN_METHOD_UNSUPPORTED',
+			'POSTMAN_DUPLICATE_OPERATION',
+		]);
+	});
 });

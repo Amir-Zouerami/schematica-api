@@ -6,6 +6,7 @@ import { ClockModule } from '@/platform/clock/clock.module';
 
 import { AccessControlModule } from '../access-control/access-control.module';
 import { ApiDocumentsPersistenceModule } from '../api-documents/api-documents-persistence.module';
+import { ApiEnvironmentsApplicationModule } from '../api-environments/api-environments-application.module';
 import { AuditLogModule } from '../audit-log/audit-log.module';
 import { OpenApiCoreModule } from '../openapi-core/openapi-core.module';
 import { ProjectsPersistenceModule } from '../projects/projects-persistence.module';
@@ -18,6 +19,7 @@ import {
 	OPENAPI_YAML_IMPORTER,
 	POSTMAN_COLLECTION_IMPORTER,
 	REGISTERED_IMPORTERS,
+	TAPA_ARCHIVE_IMPORTER,
 } from './application/tokens/imports.tokens';
 import { ApplyImportUseCase } from './application/use-cases/apply-import.use-case';
 import { PreviewImportUseCase } from './application/use-cases/preview-import.use-case';
@@ -29,12 +31,14 @@ import { InsomniaCollectionImporter } from './infrastructure/importers/insomnia-
 import { OpenApiJsonImporter } from './infrastructure/importers/openapi-json.importer';
 import { OpenApiYamlImporter } from './infrastructure/importers/openapi-yaml.importer';
 import { PostmanCollectionImporter } from './infrastructure/importers/postman-collection.importer';
+import { TapaArchiveImporter } from './infrastructure/importers/tapa-archive.importer';
 
 /** The preview and apply pipeline with its importers, usable without the import routes. */
 @Module({
 	imports: [
 		AccessControlModule,
 		ApiDocumentsPersistenceModule,
+		ApiEnvironmentsApplicationModule,
 		AuditLogModule,
 		ClockModule,
 		OpenApiCoreModule,
@@ -53,6 +57,7 @@ import { PostmanCollectionImporter } from './infrastructure/importers/postman-co
 		{ provide: CURL_IMPORTER, useClass: CurlImporter },
 		{ provide: POSTMAN_COLLECTION_IMPORTER, useClass: PostmanCollectionImporter },
 		{ provide: INSOMNIA_COLLECTION_IMPORTER, useClass: InsomniaCollectionImporter },
+		{ provide: TAPA_ARCHIVE_IMPORTER, useClass: TapaArchiveImporter },
 		{
 			provide: REGISTERED_IMPORTERS,
 			useFactory: (
@@ -61,12 +66,14 @@ import { PostmanCollectionImporter } from './infrastructure/importers/postman-co
 				curlImporter: CurlImporter,
 				postmanCollectionImporter: PostmanCollectionImporter,
 				insomniaCollectionImporter: InsomniaCollectionImporter,
+				tapaArchiveImporter: TapaArchiveImporter,
 			) => [
 				openApiJsonImporter,
 				openApiYamlImporter,
 				curlImporter,
 				postmanCollectionImporter,
 				insomniaCollectionImporter,
+				tapaArchiveImporter,
 			],
 			inject: [
 				OPENAPI_JSON_IMPORTER,
@@ -74,6 +81,7 @@ import { PostmanCollectionImporter } from './infrastructure/importers/postman-co
 				CURL_IMPORTER,
 				POSTMAN_COLLECTION_IMPORTER,
 				INSOMNIA_COLLECTION_IMPORTER,
+				TAPA_ARCHIVE_IMPORTER,
 			],
 		},
 		{ provide: IMPORTER_REGISTRY, useClass: DefaultImporterRegistry },

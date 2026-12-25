@@ -16,4 +16,11 @@ export interface ApplyImportResult {
 	readonly revision: number;
 	readonly document: OpenApiDocumentState;
 	readonly diff: OpenApiImportDiffState;
+	readonly environments: ImportedEnvironmentOutcome;
+}
+
+/** What became of the environments an import carried: made, or left out and why. */
+export interface ImportedEnvironmentOutcome {
+	readonly created: readonly string[];
+	readonly skipped: readonly { readonly name: string; readonly reason: string }[];
 }

@@ -2,8 +2,10 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import type { ProjectAuthorizer } from '@/modules/access-control/application/types/project-authorizer.interface';
 import type { ApiDocumentRepository } from '@/modules/api-documents/application/types/api-document-repository.interface';
+import type { ApiEnvironmentCreator } from '@/modules/api-environments/application/types/api-environment-creator.interface';
 import type { AuditRecorder } from '@/modules/audit-log/application/types/audit-recorder.interface';
 import type { ImportApplier } from '@/modules/imports/application/types/import-applier.interface';
+import type { ImportJob } from '@/modules/imports/domain/import-job.entity';
 import type { ImportApplyMode } from '@/modules/imports/domain/types/import-apply-mode.type';
 import type { ImportApplySelection } from '@/modules/imports/domain/types/import-apply-selection.interface';
 import type { ImportSourceFormat } from '@/modules/imports/domain/types/import-source-format.type';
@@ -16,6 +18,7 @@ import type { UseCase } from '@/shared/application/types/use-case.interface';
 import { PROJECT_AUTHORIZER } from '@/modules/access-control/application/tokens/access-control.tokens';
 import { assertCurrentRevision } from '@/modules/api-documents/application/support/assert-current-revision';
 import { API_DOCUMENT_REPOSITORY } from '@/modules/api-documents/application/tokens/api-documents.tokens';
+import { API_ENVIRONMENT_CREATOR } from '@/modules/api-environments/application/tokens/api-environments.tokens';
 import { toAuditActor } from '@/modules/audit-log/application/to-audit-actor';
 import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log.tokens';
 import { OpenApiImportDiffService } from '@/modules/imports/domain/services/openapi-import-diff.service';
@@ -27,7 +30,7 @@ import { CLOCK } from '@/shared/application/tokens/clock.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
 
 import type { ApplyImportCommand } from '../types/apply-import.command';
-import type { ApplyImportResult } from '../types/apply-import.result';
+import type { ApplyImportResult, ImportedEnvironmentOutcome } from '../types/apply-import.result';
 import type { ImportApplySelectionSummary } from '../types/import-apply-selection-summary.interface';
 import type { ImportJobRepository } from '../types/import-job-repository.interface';
 
@@ -61,6 +64,8 @@ export class ApplyImportUseCase
 		private readonly diffService: OpenApiImportDiffService,
 		@Inject(AUDIT_RECORDER)
 		private readonly recordAuditEvent: AuditRecorder,
+		@Inject(API_ENVIRONMENT_CREATOR)
+		private readonly environmentCreator: ApiEnvironmentCreator,
 	) {}
 
 	async execute(command: ApplyImportCommand): Promise<ApplyImportResult> {
@@ -128,7 +133,7 @@ export class ApplyImportUseCase
 		if (currentDocument !== null && currentDocument.revision !== command.expectedRevision) {
 			throw new ApplicationError(
 				'PRECONDITION_FAILED',
-				'Active API document revision does not match If-Match.',
+				'The API document changed since you loaded it, so this edit was not applied. Reload it and make the change again.',
 				{
 					details: {
 						expectedRevision: command.expectedRevision,
@@ -168,7 +173,7 @@ export class ApplyImportUseCase
 		const nextRevision = currentDocument === null ? 1 : currentDocument.revision + 1;
 		const appliedJob = importJob.markApplied(importedAt);
 
-		await this.transactions.withTransaction(
+		const environments = await this.transactions.withTransaction(
 			async () => {
 				await assertCurrentRevision(
 					this.documents,
@@ -184,6 +189,7 @@ export class ApplyImportUseCase
 					updatedAt: importedAt,
 				});
 				await this.importJobs.save(appliedJob);
+				const outcome = await this.importEnvironments(command, importJob);
 				await this.recordAuditEvent.execute({
 					projectId: command.projectId,
 					action: 'project.import_applied',
@@ -202,8 +208,10 @@ export class ApplyImportUseCase
 						revision: nextRevision,
 						warningCount: importJob.warnings.length,
 						diffSummary: diff.summary,
+						environmentsCreated: outcome.created.length,
 					},
 				});
+				return outcome;
 			},
 			{ label: 'import.apply' },
 		);
@@ -218,7 +226,75 @@ export class ApplyImportUseCase
 			revision: nextRevision,
 			document: parsed.document,
 			diff,
+			environments,
 		};
+	}
+
+	/**
+	 * Creates the environments the import carried, for people who may manage them. An import is open
+	 * to editors, environments are not, so for an editor they are left out and said to be.
+	 */
+	private async importEnvironments(
+		command: ApplyImportCommand,
+		importJob: ImportJob,
+	): Promise<ImportedEnvironmentOutcome> {
+		const created: string[] = [];
+		const skipped: { name: string; reason: string }[] = [];
+		const leaveOut = (reason: string) => {
+			skipped.push(...importJob.environments.map(({ name }) => ({ name, reason })));
+			return { created, skipped };
+		};
+		if (importJob.environments.length === 0) return { created, skipped };
+		if (command.selection !== undefined) {
+			return leaveOut('Environments are only created when the whole file is applied.');
+		}
+		if (!(await this.mayManageEnvironments(command))) {
+			return leaveOut('Only an owner of the project can create environments.');
+		}
+
+		for (const environment of importJob.environments) {
+			try {
+				await this.environmentCreator.execute({
+					actor: command.actor,
+					projectId: command.projectId,
+					name: environment.name,
+					variables: environment.variables.map(
+						({ key, value, enabled, secret, description }) => ({
+							key,
+							value,
+							enabled,
+							secret,
+							description,
+						}),
+					),
+				});
+				created.push(environment.name);
+			} catch (error) {
+				if (!(error instanceof ApplicationError) || error.code === 'FORBIDDEN') throw error;
+				skipped.push({
+					name: environment.name,
+					reason:
+						error.code === 'RESOURCE_CONFLICT'
+							? 'The project already has an environment with this name.'
+							: error.message,
+				});
+			}
+		}
+		return { created, skipped };
+	}
+
+	private async mayManageEnvironments(command: ApplyImportCommand): Promise<boolean> {
+		try {
+			await this.authorizeProjectAction.execute({
+				projectId: command.projectId,
+				actorUserId: command.actor.userId,
+				permission: 'environment.manage',
+			});
+			return true;
+		} catch (error) {
+			if (error instanceof ApplicationError && error.code === 'FORBIDDEN') return false;
+			throw error;
+		}
 	}
 }
 
@@ -242,6 +318,7 @@ const importedThings: Record<ImportSourceFormat, string> = {
 	curl: 'a cURL command',
 	'postman-collection': 'a Postman collection',
 	'insomnia-collection': 'an Insomnia collection',
+	'tapa-archive': 'a TAPA archive',
 };
 
 function describeImport(format: ImportSourceFormat, mode: ImportApplyMode, first: boolean): string {

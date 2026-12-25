@@ -72,9 +72,55 @@ export class OpenApiImportMergeService {
 		mergeComponents(base, incoming, input.deleteMissing);
 		mergeWebhooks(base, incoming, input.deleteMissing);
 		mergeVendorExtensions(base, incoming);
+		base.openapi = mergedVersion(
+			input.current.document.openapi,
+			input.incoming.document.openapi,
+			input.selection === undefined || input.selection.includeMetadata === true,
+			base,
+		);
 
 		return base;
 	}
+}
+
+/**
+ * The version a merged document is written as: the newer of the two it came from, so merging an
+ * older file never takes a 3.2 document back to 3.1, and never less than 3.2 once it holds a QUERY
+ * operation, which only 3.2 has. A selected import that leaves the metadata behind keeps the
+ * document's own version unless it brought a QUERY operation.
+ */
+function mergedVersion(
+	current: OpenApiJsonValue | undefined,
+	incoming: OpenApiJsonValue | undefined,
+	incomingCounts: boolean,
+	merged: OpenApiJsonObject,
+): string {
+	const own = typeof current === 'string' ? current : '3.1.0';
+	const candidates = [own, ...(incomingCounts && typeof incoming === 'string' ? [incoming] : [])];
+	let version = candidates.reduce((newest, next) =>
+		compareVersions(next, newest) > 0 ? next : newest,
+	);
+	if (hasQueryOperation(merged) && compareVersions(version, '3.2.0') < 0) version = '3.2.0';
+	return version;
+}
+
+function compareVersions(left: string, right: string): number {
+	const parts = (version: string) =>
+		version.split('.').map((part) => Number.parseInt(part, 10) || 0);
+	const [a, b] = [parts(left), parts(right)];
+	for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+		const difference = (a[index] ?? 0) - (b[index] ?? 0);
+		if (difference !== 0) return difference;
+	}
+	return 0;
+}
+
+function hasQueryOperation(document: OpenApiJsonObject): boolean {
+	return ['paths', 'webhooks'].some((section) =>
+		Object.values(asObject(document[section]) ?? {}).some(
+			(item) => asObject(item)?.query !== undefined,
+		),
+	);
 }
 
 function buildSelectedIncomingDocument(

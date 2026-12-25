@@ -5,8 +5,8 @@ import { IdentityModule } from '@/platform/identity/identity.module';
 
 import { AccessControlModule } from '../access-control/access-control.module';
 import { AuditLogModule } from '../audit-log/audit-log.module';
+import { ApiEnvironmentsApplicationModule } from './api-environments-application.module';
 import { ApiEnvironmentsPersistenceModule } from './api-environments-persistence.module';
-import { CreateApiEnvironmentUseCase } from './application/use-cases/create-api-environment.use-case';
 import { DeleteApiEnvironmentUseCase } from './application/use-cases/delete-api-environment.use-case';
 import { GetApiEnvironmentUseCase } from './application/use-cases/get-api-environment.use-case';
 import { ListApiEnvironmentsUseCase } from './application/use-cases/list-api-environments.use-case';
@@ -24,12 +24,12 @@ import { ApiEnvironmentsController } from './presentation/api-environments.contr
 		AccessControlModule,
 		AuditLogModule,
 		ApiEnvironmentsPersistenceModule,
+		ApiEnvironmentsApplicationModule,
 	],
 	controllers: [ApiEnvironmentsController],
 	providers: [
 		ListApiEnvironmentsUseCase,
 		GetApiEnvironmentUseCase,
-		CreateApiEnvironmentUseCase,
 		UpdateApiEnvironmentUseCase,
 		DeleteApiEnvironmentUseCase,
 	],

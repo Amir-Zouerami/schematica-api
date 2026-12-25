@@ -103,7 +103,8 @@ export function maybeParseJson(value: string): OpenApiJsonValue {
 }
 
 export function isHttpMethod(value: string): boolean {
-	return ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE'].includes(
+	// QUERY is OpenAPI 3.2's: a document with one is written as 3.2.
+	return ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE', 'QUERY'].includes(
 		value.toUpperCase(),
 	);
 }
@@ -160,7 +161,8 @@ function normalizeOpenApiPath(value: string): string {
 		: `/${withoutProtocolHost}`;
 	const withoutTrailing = path.length > 1 ? path.replace(/\/+$/u, '') : path;
 
-	return withoutTrailing.replace(/:([A-Za-z0-9_.-]+)/gu, '{$1}');
+	// A name may be in any script: TAPA allows `:شناسه` as it allows `:id`.
+	return withoutTrailing.replace(/:([\p{L}\p{N}_.-]+)/gu, '{$1}');
 }
 
 function decodeUriSafely(value: string): string {
