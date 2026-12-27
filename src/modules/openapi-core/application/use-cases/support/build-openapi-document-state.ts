@@ -41,6 +41,7 @@ function countOperations(paths: OpenApiJsonObject): number {
 
 function readOpenApiVersion(value: unknown): SupportedOpenApiVersion {
 	const version = typeof value === 'string' ? value : '';
+	if (version.startsWith('3.2.')) return '3.2';
 	if (version.startsWith('3.1.')) return '3.1';
 	return '3.0';
 }

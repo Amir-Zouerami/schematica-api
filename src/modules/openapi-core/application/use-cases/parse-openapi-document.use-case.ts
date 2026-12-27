@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { OpenApiDocumentParser } from '@/modules/openapi-core/application/types/openapi-document-parser.interface';
+import type { OpenApiValidationIssue } from '@/modules/openapi-core/application/types/openapi-validation-report.interface';
 import type { UseCase } from '@/shared/application/types/use-case.interface';
 
 import { OpenApiDocument } from '@/modules/openapi-core/domain/openapi-document.entity';
@@ -69,7 +70,7 @@ export class ParseOpenApiDocumentUseCase
 		if (structuralErrors.length > 0) {
 			throw new ApplicationError(
 				'VALIDATION_FAILED',
-				'The document is not a usable OpenAPI specification.',
+				`The document is not a usable OpenAPI specification: ${describeFirstIssue(structuralErrors)}`,
 				{
 					details: { issues: structuralErrors },
 				},
@@ -84,7 +85,7 @@ export class ParseOpenApiDocumentUseCase
 		if (lintPolicyResult.blockingIssues.length > 0) {
 			throw new ApplicationError(
 				'VALIDATION_FAILED',
-				'The document failed the configured OpenAPI lint policy.',
+				`The document was refused by the strict validation setting: ${describeFirstIssue(lintPolicyResult.blockingIssues)} Set the project's validation of imported files to Warn to import it anyway.`,
 				{
 					details: { issues: lintPolicyResult.blockingIssues },
 				},
@@ -116,4 +117,17 @@ export class ParseOpenApiDocumentUseCase
 			},
 		);
 	}
+}
+
+/** The first problem, with where it is, and how many more there are. */
+function describeFirstIssue(issues: readonly OpenApiValidationIssue[]): string {
+	const [first] = issues;
+	if (first === undefined) return 'no details were given.';
+	const where = first.path === '' ? '' : ` (at ${first.path})`;
+	const others = issues.length - 1;
+	const more =
+		others === 0
+			? ''
+			: ` ${String(others)} other problem${others === 1 ? '' : 's'} follow${others === 1 ? 's' : ''}.`;
+	return `${first.message.replace(/\.$/, '')}${where}.${more}`;
 }

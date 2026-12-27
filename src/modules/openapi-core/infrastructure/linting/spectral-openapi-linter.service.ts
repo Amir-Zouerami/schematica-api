@@ -8,6 +8,7 @@ import type { OpenApiLinter } from '@/modules/openapi-core/application/types/ope
 import type { OpenApiValidationIssue } from '@/modules/openapi-core/application/types/openapi-validation-report.interface';
 import type { OpenApiJsonObject } from '@/modules/openapi-core/domain/types/openapi-json.type';
 
+import { forLinting } from './lintable-document';
 import { createLocalOnlyReferenceResolver } from './local-only-reference-resolver';
 import { categorizeRule, severityForRule } from './spectral-rule-categories';
 
@@ -29,8 +30,14 @@ export class SpectralOpenApiLinterService implements OpenApiLinter {
 
 	async lint(document: OpenApiJsonObject): Promise<readonly OpenApiValidationIssue[]> {
 		try {
-			const diagnostics = await this.spectral.run(withStandIns(document));
-			return limitFindings(diagnostics.map((diagnostic) => realNames(toIssue(diagnostic))));
+			const lintable = forLinting(document);
+			const diagnostics = await this.spectral.run(withStandIns(lintable.document));
+			return limitFindings(
+				diagnostics.map((diagnostic) => {
+					const issue = realNames(toIssue(diagnostic));
+					return { ...issue, path: lintable.respell(issue.path) };
+				}),
+			);
 		} catch {
 			// Should the engine fail on some other valid document, saving it must still work.
 			return [lintUnavailable];

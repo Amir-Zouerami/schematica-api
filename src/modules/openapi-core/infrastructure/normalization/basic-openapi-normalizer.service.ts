@@ -25,8 +25,30 @@ export class BasicOpenApiNormalizerService implements OpenApiNormalizer {
 			cloned.paths = {};
 		}
 
+		// QUERY is an OpenAPI 3.2 operation. A document that has one, whether a file said so or an
+		// editor just added it, is a 3.2 document, whatever version it was labelled with.
+		if (usesOlderVersion(cloned.openapi) && hasQueryOperation(cloned)) {
+			cloned.openapi = '3.2.0';
+		}
+
 		return cloned;
 	}
+}
+
+function usesOlderVersion(version: OpenApiJsonValue | undefined): boolean {
+	return (
+		typeof version === 'string' && (version.startsWith('3.0.') || version.startsWith('3.1.'))
+	);
+}
+
+function hasQueryOperation(document: OpenApiJsonObject): boolean {
+	return ['paths', 'webhooks'].some((section) => {
+		const items = document[section];
+		return (
+			isJsonObject(items) &&
+			Object.values(items).some((item) => isJsonObject(item) && item.query !== undefined)
+		);
+	});
 }
 
 function cloneJsonObject(value: OpenApiJsonObject): MutableOpenApiJsonObject {

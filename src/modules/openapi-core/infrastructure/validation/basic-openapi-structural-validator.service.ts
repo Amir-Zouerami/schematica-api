@@ -19,7 +19,7 @@ export class BasicOpenApiStructuralValidatorService implements OpenApiStructural
 	validate(document: OpenApiJsonObject): OpenApiValidationReport {
 		const issues: OpenApiValidationIssue[] = [];
 
-		this.validateOpenApiVersion(document.openapi, issues);
+		this.validateOpenApiVersion(document, issues);
 		this.validateInfo(document.info, issues);
 		this.validatePaths(document.paths, issues);
 
@@ -30,26 +30,30 @@ export class BasicOpenApiStructuralValidatorService implements OpenApiStructural
 	}
 
 	private validateOpenApiVersion(
-		value: OpenApiJsonValue | undefined,
+		document: OpenApiJsonObject,
 		issues: OpenApiValidationIssue[],
 	): void {
+		const value = document.openapi;
 		if (typeof value !== 'string') {
 			issues.push({
 				severity: 'error',
 				category: 'structure',
 				code: 'OPENAPI_VERSION_MISSING',
-				message: 'The document must contain an openapi version string.',
+				message:
+					typeof document.swagger === 'string'
+						? `This is a Swagger ${document.swagger} document. Schematica reads OpenAPI 3.0 and 3.1: convert it first, for example with swagger-converter.`
+						: 'The document must contain an openapi version string, such as "openapi": "3.1.0".',
 				path: '$.openapi',
 			});
 			return;
 		}
 
-		if (!value.startsWith('3.0.') && !value.startsWith('3.1.')) {
+		if (!['3.0.', '3.1.', '3.2.'].some((family) => value.startsWith(family))) {
 			issues.push({
 				severity: 'error',
 				category: 'structure',
 				code: 'OPENAPI_VERSION_UNSUPPORTED',
-				message: 'Only OpenAPI 3.0.x and 3.1.x documents are supported in this rewrite.',
+				message: `This document is OpenAPI ${value}, but Schematica reads only OpenAPI 3.0.x, 3.1.x and 3.2.x.`,
 				path: '$.openapi',
 			});
 		}
