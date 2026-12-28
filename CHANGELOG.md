@@ -2,7 +2,7 @@
 
 All notable changes to the Schematica server are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.1.0] - 2026-12-29
 
 ### Added
 
@@ -66,6 +66,6 @@ Version 3 is a rewrite of the server and the web app. Nothing is migrated from v
 - SQLite or PostgreSQL.
 - Layouts for phones and tablets, and GitHub's colours in the code editors.
 
-[Unreleased]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.0.1...HEAD
+[3.1.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/Amir-Zouerami/schematica-api/releases/tag/v3.0.0
