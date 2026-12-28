@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { CommentThreadRepository } from '@/modules/comments/application/types/comment-thread-repository.interface';
 
 import { COMMENT_THREAD_REPOSITORY } from '@/modules/comments/application/tokens/comments.tokens';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 
 import { type HttpApp, startHttpApp, testPassword } from '../fixtures/http-app.fixture';
 
@@ -19,7 +20,10 @@ describe('changes to one note at the same time', () => {
 			password: testPassword,
 		});
 		token = String(first.body['accessToken']);
-		const project = await app.call('POST', '/projects', token, { name: 'Notes' });
+		const project = await app.call('POST', '/projects', token, {
+			namespaceId: defaultNamespaceId,
+			name: 'Notes',
+		});
 		notes = `/projects/${String(project.body['id'])}/comments`;
 	});
 

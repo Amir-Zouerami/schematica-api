@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
+
 import { type HttpApp, startHttpApp, testPassword } from '../fixtures/http-app.fixture';
 
 describe('what the changelog says', () => {
@@ -15,7 +17,10 @@ describe('what the changelog says', () => {
 			password: testPassword,
 		});
 		token = String(first.body['accessToken']);
-		const project = await app.call('POST', '/projects', token, { name: 'Words' });
+		const project = await app.call('POST', '/projects', token, {
+			namespaceId: defaultNamespaceId,
+			name: 'Words',
+		});
 		root = `/projects/${String(project.body['id'])}`;
 	});
 

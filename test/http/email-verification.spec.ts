@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { OutgoingMail } from '@/shared/application/types/mail-sender.interface';
 
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
+
 import {
 	gitlabSignIn,
 	type HttpApp,
@@ -24,7 +26,10 @@ async function signUp(app: HttpApp, email: string) {
 async function prepare(app: HttpApp) {
 	admin.token = await signUp(app, admin.email);
 	await app.call('PATCH', '/admin/sign-up-settings', admin.token, { password: true });
-	const project = await app.call('POST', '/projects', admin.token, { name: 'Invitations' });
+	const project = await app.call('POST', '/projects', admin.token, {
+		namespaceId: defaultNamespaceId,
+		name: 'Invitations',
+	});
 	return async (email: string) => {
 		await app.call('POST', `/projects/${String(project.body['id'])}/invitations`, admin.token, {
 			email,

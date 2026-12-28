@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SqlDatabase } from '@/platform/database/sql/sql-database.port';
 
 import { SQL_DATABASE } from '@/platform/database/sql/sql-database.token';
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 
 import { type HttpApp, type Reply, startHttpApp } from '../fixtures/http-app.fixture';
 
@@ -55,7 +56,14 @@ describe('access, accounts and notifications over HTTP', () => {
 
 	it('stops guests creating projects and reading other addresses', async () => {
 		const guest = await account('guest@example.com', 'Guest', 'guest');
-		expect((await call('POST', '/projects', guest.token, { name: 'Nope' })).status).toBe(403);
+		expect(
+			(
+				await call('POST', '/projects', guest.token, {
+					namespaceId: defaultNamespaceId,
+					name: 'Nope',
+				})
+			).status,
+		).toBe(403);
 
 		const directory = await call('GET', '/users', guest.token);
 		const people = directory.body['items'] as unknown as { id: string; email: string | null }[];
@@ -66,6 +74,7 @@ describe('access, accounts and notifications over HTTP', () => {
 
 	it('protects project edits with If-Match and refuses script links', async () => {
 		const created = await call('POST', '/projects', owner.token, {
+			namespaceId: defaultNamespaceId,
 			name: 'Payments',
 			links: [{ name: 'Wiki', url: 'https://wiki.example.com' }],
 		});

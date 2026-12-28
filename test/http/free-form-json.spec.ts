@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
+
 import { type HttpApp, startHttpApp, testPassword } from '../fixtures/http-app.fixture';
 
 /** Names that mean something to JavaScript but are ordinary field names in an API. */
@@ -30,7 +32,10 @@ describe('free-form JSON sent to the API', () => {
 			password: testPassword,
 		});
 		token = String(first.body['accessToken']);
-		const project = await app.call('POST', '/projects', token, { name: 'Words' });
+		const project = await app.call('POST', '/projects', token, {
+			namespaceId: defaultNamespaceId,
+			name: 'Words',
+		});
 		root = `/projects/${String(project.body['id'])}`;
 		const preview = await importPreview('openapi-json', minimal);
 		const diff = preview.body['diff'] as { summary: { applyPreconditionEtag: string } };

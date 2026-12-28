@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { defaultNamespaceId } from '@/shared/domain/default-namespace';
+
 import { type HttpApp, startHttpApp, testPassword } from '../fixtures/http-app.fixture';
 
 describe('deleting something that changed since it was shown', () => {
@@ -22,7 +24,10 @@ describe('deleting something that changed since it was shown', () => {
 		app.call('DELETE', path, token, undefined, etag === undefined ? {} : { 'if-match': etag });
 
 	const project = async (name: string) => {
-		const reply = await app.call('POST', '/projects', token, { name });
+		const reply = await app.call('POST', '/projects', token, {
+			namespaceId: defaultNamespaceId,
+			name,
+		});
 		return { path: `/projects/${String(reply.body['id'])}`, etag: String(reply.body['etag']) };
 	};
 
