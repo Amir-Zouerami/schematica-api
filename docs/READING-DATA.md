@@ -15,7 +15,10 @@ A token can do whatever its account can do; there are no narrower tokens. An own
 and delete the project and reveal its secrets. So give the program an account of its own:
 
 1. As an administrator, create an account with the role `guest`.
-2. In each project it should read, add that account under Access as a `viewer`.
+2. In each project it should read, add that account under Access as a `viewer`. To give it every
+   project of a namespace at once, add it to the namespace instead (Admin → Namespaces). A
+   role given on a project itself replaces the namespace's roles for that project, and a denial
+   beats both.
 
 Such a token sees only those projects, cannot change them and cannot read environments. It can still
 add comments and create exports.
@@ -62,7 +65,7 @@ api() { curl -sS --fail-with-body -H "authorization: Bearer $SCHEMATICA_TOKEN" "
 Find the project:
 
 ```bash
-api /projects | jq '.items[] | {id, name}'
+api /projects | jq '.items[] | {id, name, namespaceId, operationCount}'
 PROJECT=$(api /projects | jq -r '.items[0].id')
 ```
 

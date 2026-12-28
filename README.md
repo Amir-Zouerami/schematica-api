@@ -120,13 +120,43 @@ an administrator and GitLab accounts are confirmed already; someone who register
 With `SMTP_HOST` and `MAIL_FROM` set (see `.env.example`) they are sent a link, valid for a day.
 Without a mail server an administrator confirms the address under Admin → Users.
 
+## OpenAPI versions
+
+Schematica reads OpenAPI 3.0, 3.1 and 3.2, and keeps the version a document has. The rule checks know up to 3.1, so a 3.2 document is checked as the 3.1 document it otherwise is: what 3.2 added (such as the `QUERY` method, `additionalOperations` or a tag's `kind`) is accepted, a `QUERY` operation is still checked, and the other 3.2-only members are not. Swagger 2 documents have to be converted first.
+
+## Importing
+
+A project imports OpenAPI (JSON or YAML), Postman and Insomnia collections, cURL commands and TAPA
+archives (`.tapa`, TAPA's workspace backup), always through a preview that shows what would change.
+Collections become operations; a TAPA archive also brings its folders (as tags), saved examples (as
+response examples), base URLs (as servers) and environments. Environments are created when the person
+applying the import may manage them (an owner); for anyone else they are listed as left out. Secrets
+come as empty variables, because no secret travels in an archive. Scripts, tests and transport
+settings have no place in OpenAPI and are named in the preview's warnings.
+
 ## Roles
 
 An account is an `admin`, a `member` or a `guest` (who cannot create projects). In a project a person
 is an `owner`, `editor` or `viewer`, given directly or through a team; the stronger of the two
 applies. A deny list beats both, and administrators have full access. Only owners see environments.
-Edits to the document, projects, access lists, environments and teams require `If-Match`, and so
-does deleting a project or an environment.
+Edits to the document, projects, access lists, environments, teams and namespaces require `If-Match`,
+and so does deleting a project or an environment.
+
+## Namespaces
+
+Every project is filed in a namespace, and a project's name is unique inside its namespace. Only
+administrators create and manage namespaces (`/admin/namespaces`, or Admin → Namespaces). A person or
+team given a role on a namespace holds it on every project in it, including projects added later.
+
+Access given on a project is more specific, so it wins: anyone the project gives a role to directly
+or through a team holds only the project's roles there, higher or lower than the namespace gave them.
+Only people the project gives nothing to keep the namespace's role. A deny on a project beats both.
+
+Creating a project, or moving one to another namespace, needs the `editor` or `owner` role on the
+target namespace, or a namespace that an administrator opened to everyone. Moving also needs the
+`owner` role on the project. The default namespace always exists, is open to everyone, can be renamed
+and cannot be deleted; a namespace can be deleted only while it holds no projects. New accounts get
+their sample projects in the default namespace, so they get none while an administrator has closed it.
 
 ## GitLab sign-in
 
