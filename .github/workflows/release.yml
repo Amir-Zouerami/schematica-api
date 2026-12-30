@@ -95,9 +95,8 @@ jobs:
             - name: Build and push Docker image to GHCR
               working-directory: api
               run: |
-                  owner=$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+                  image="ghcr.io/$(printf '%s' "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
                   ver="${GITHUB_REF_NAME#v}"
-                  image="ghcr.io/$owner/schematica"
                   docker build -t "$image:$ver" -t "$image:latest" .
                   docker push "$image:$ver"
                   docker push "$image:latest"
