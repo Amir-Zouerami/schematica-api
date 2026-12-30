@@ -2,6 +2,14 @@
 
 All notable changes to the Schematica server are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.4.1] - 2026-12-30
+
+### Changed
+
+- Release workflow now verifies `schematica-frontend`'s `package.json` version and `CHANGELOG.md` entry match the tag.
+- Bundled web app updated to 3.4.1 (fixes the **All namespaces** canvas heading).
+- Default `APP_VERSION` updated to `3.4.1`.
+
 ## [3.4.0] - 2026-12-30
 
 ### Changed
@@ -91,6 +99,7 @@ Version 3 is a rewrite of the server and the web app. Nothing is migrated from v
 - SQLite or PostgreSQL.
 - Layouts for phones and tablets, and GitHub's colours in the code editors.
 
+[3.4.1]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.4.0...v3.4.1
 [3.4.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.1.0...v3.2.0

@@ -33,7 +33,9 @@ jobs:
               run: |
                   ver="${GITHUB_REF_NAME#v}"
                   test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+                  test "v$(node -p "require('../web/package.json').version")" = "$GITHUB_REF_NAME"
                   awk -v v="$ver" 'index($0, "## [" v "]") == 1 { found=1 } END { exit !found }' CHANGELOG.md
+                  awk -v v="$ver" 'index($0, "## [" v "]") == 1 { found=1 } END { exit !found }' ../web/CHANGELOG.md
             - name: Build the web app
               working-directory: web
               run: |
