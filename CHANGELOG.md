@@ -2,6 +2,17 @@
 
 All notable changes to the Schematica server are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-12-30
+
+### Changed
+
+- Release workflow extracts release notes directly from `CHANGELOG.md` using exact version matching instead of separate files in `docs/releases/`.
+- Bundled web app updated to 3.2.0 (full-page `/admin` console, namespace filter rail, backup download/delete wiring, and mobile layout improvements).
+
+### Removed
+
+- Duplicate release note files under `docs/releases/` (now kept solely in `CHANGELOG.md`).
+
 ## [3.1.0] - 2026-12-29
 
 ### Added
@@ -66,6 +77,7 @@ Version 3 is a rewrite of the server and the web app. Nothing is migrated from v
 - SQLite or PostgreSQL.
 - Layouts for phones and tablets, and GitHub's colours in the code editors.
 
+[3.2.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/Amir-Zouerami/schematica-api/releases/tag/v3.0.0
