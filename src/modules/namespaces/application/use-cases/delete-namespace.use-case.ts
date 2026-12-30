@@ -12,7 +12,6 @@ import { AUDIT_RECORDER } from '@/modules/audit-log/application/tokens/audit-log
 import { ApplicationError } from '@/shared/application/application-error';
 import { INSTANCE_AUTHORIZER } from '@/shared/application/tokens/instance-authorizer.token';
 import { TRANSACTION_MANAGER } from '@/shared/application/tokens/transaction-manager.token';
-import { defaultNamespaceId } from '@/shared/domain/default-namespace';
 
 import type { NamespaceRepository } from '../types/namespace-repository.interface';
 
@@ -23,7 +22,7 @@ export interface DeleteNamespaceCommand {
 	readonly namespaceId: EntityId;
 }
 
-/** A namespace goes only when it is empty, so no project loses the access it inherited. */
+/** A namespace goes only when it is empty and another remains, so no project loses its namespace. */
 @Injectable()
 export class DeleteNamespaceUseCase implements UseCase<DeleteNamespaceCommand, void> {
 	constructor(
@@ -35,12 +34,6 @@ export class DeleteNamespaceUseCase implements UseCase<DeleteNamespaceCommand, v
 
 	async execute(command: DeleteNamespaceCommand): Promise<void> {
 		await this.instance.requireAdmin(command.actor);
-		if (command.namespaceId === defaultNamespaceId) {
-			throw new ApplicationError(
-				'RESOURCE_CONFLICT',
-				'The default namespace cannot be deleted.',
-			);
-		}
 
 		await this.transactions.withTransaction(
 			async () => {
@@ -52,6 +45,13 @@ export class DeleteNamespaceUseCase implements UseCase<DeleteNamespaceCommand, v
 					throw new ApplicationError(
 						'RESOURCE_CONFLICT',
 						'Move or delete the projects in this namespace first.',
+					);
+				}
+				const all = await this.namespaces.list();
+				if (all.length <= 1) {
+					throw new ApplicationError(
+						'RESOURCE_CONFLICT',
+						'At least one namespace must remain.',
 					);
 				}
 				await this.namespaces.delete(namespace.id);

@@ -2,6 +2,13 @@
 
 All notable changes to the Schematica server are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.3.0] - 2026-12-30
+
+### Changed
+
+- The default namespace can now be deleted once all projects are moved out of it, as long as at least one other namespace remains.
+- Default `APP_VERSION` updated to `3.3.0`.
+
 ## [3.2.0] - 2026-12-30
 
 ### Changed
@@ -77,6 +84,7 @@ Version 3 is a rewrite of the server and the web app. Nothing is migrated from v
 - SQLite or PostgreSQL.
 - Layouts for phones and tablets, and GitHub's colours in the code editors.
 
+[3.3.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/Amir-Zouerami/schematica-api/compare/v3.0.0...v3.0.1
