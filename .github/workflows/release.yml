@@ -8,6 +8,7 @@ on:
 
 permissions:
     contents: write
+    packages: write
 
 jobs:
     publish:
@@ -75,6 +76,28 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  gh release create "$GITHUB_REF_NAME" schematica-*.tar.gz schematica-*.sha256 \
-                      --repo "$GITHUB_REPOSITORY" --verify-tag \
-                      --title "Schematica ${GITHUB_REF_NAME#v}" --notes-file notes.md
+                  if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+                      gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+                          --title "Schematica ${GITHUB_REF_NAME#v}" --notes-file notes.md
+                      gh release upload "$GITHUB_REF_NAME" schematica-*.tar.gz schematica-*.sha256 \
+                          --repo "$GITHUB_REPOSITORY" --clobber
+                  else
+                      gh release create "$GITHUB_REF_NAME" schematica-*.tar.gz schematica-*.sha256 \
+                          --repo "$GITHUB_REPOSITORY" --verify-tag \
+                          --title "Schematica ${GITHUB_REF_NAME#v}" --notes-file notes.md
+                  fi
+            - name: Log in to GitHub Container Registry
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - name: Build and push Docker image to GHCR
+              working-directory: api
+              run: |
+                  owner=$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+                  ver="${GITHUB_REF_NAME#v}"
+                  image="ghcr.io/$owner/schematica"
+                  docker build -t "$image:$ver" -t "$image:latest" .
+                  docker push "$image:$ver"
+                  docker push "$image:latest"
